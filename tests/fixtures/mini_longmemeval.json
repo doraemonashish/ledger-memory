@@ -1,0 +1,1260 @@
+[
+ {
+  "question_id": "fx000",
+  "question_type": "single-session-user",
+  "question": "What is the name of my dog?",
+  "answer": "Max",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_0_0",
+   "filler_0_1",
+   "answer_0_0",
+   "filler_0_3",
+   "filler_0_4",
+   "filler_0_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I adopted a beagle last month and named him Max.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Max is a lovely name for a beagle!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_0_0"
+  ]
+ },
+ {
+  "question_id": "fx001",
+  "question_type": "single-session-user",
+  "question": "What instrument am I learning?",
+  "answer": "the cello",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_1_0",
+   "answer_1_0",
+   "filler_1_2",
+   "filler_1_3",
+   "filler_1_4",
+   "filler_1_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I have started learning the cello at a music school near my office.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "The cello is a great choice."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_1_0"
+  ]
+ },
+ {
+  "question_id": "fx002",
+  "question_type": "single-session-assistant",
+  "question": "Which hill station did you suggest for my trip?",
+  "answer": "Kodaikanal",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_2_0",
+   "filler_2_1",
+   "filler_2_2",
+   "answer_2_0",
+   "filler_2_4",
+   "filler_2_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I want a quiet hill station for a long weekend in May."
+    },
+    {
+     "role": "assistant",
+     "content": "I suggest Kodaikanal, it is calm and has lovely lake walks.",
+     "has_answer": true
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_2_0"
+  ]
+ },
+ {
+  "question_id": "fx003",
+  "question_type": "single-session-assistant",
+  "question": "What book did you recommend for learning statistics?",
+  "answer": "The Art of Statistics",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_3_0",
+   "filler_3_1",
+   "filler_3_2",
+   "filler_3_3",
+   "filler_3_4",
+   "answer_3_0"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Any book to learn statistics intuitively?"
+    },
+    {
+     "role": "assistant",
+     "content": "I recommend The Art of Statistics by David Spiegelhalter.",
+     "has_answer": true
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_3_0"
+  ]
+ },
+ {
+  "question_id": "fx004",
+  "question_type": "single-session-preference",
+  "question": "Can you suggest a dinner recipe for tonight?",
+  "answer": "The user would prefer vegan recipes.",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_4_0",
+   "filler_4_1",
+   "filler_4_2",
+   "filler_4_3",
+   "filler_4_4",
+   "filler_4_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I am vegan, so I never eat dairy or eggs.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Got it, I will keep that in mind."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_4_0"
+  ]
+ },
+ {
+  "question_id": "fx005",
+  "question_type": "single-session-preference",
+  "question": "Any weekend activity ideas for me?",
+  "answer": "The user would prefer outdoor activities like hiking.",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_5_0",
+   "filler_5_1",
+   "filler_5_2",
+   "filler_5_3",
+   "filler_5_4",
+   "filler_5_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I love hiking and being outdoors on weekends.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Hiking is great exercise."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_5_0"
+  ]
+ },
+ {
+  "question_id": "fx006",
+  "question_type": "multi-session",
+  "question": "How many plants did I buy in total?",
+  "answer": "5",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_6_0",
+   "filler_6_1",
+   "filler_6_2",
+   "filler_6_3",
+   "answer_6_1",
+   "filler_6_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I bought 2 plants for my balcony today.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Nice, balcony plants brighten a home."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I bought 3 more plants at the weekend market.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Your balcony garden is growing!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_6_0",
+   "answer_6_1"
+  ]
+ },
+ {
+  "question_id": "fx007",
+  "question_type": "multi-session",
+  "question": "How many countries have I visited this year?",
+  "answer": "3",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_7_0",
+   "filler_7_1",
+   "answer_7_0",
+   "filler_7_3",
+   "answer_7_1",
+   "filler_7_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I just got back from Japan, my first trip this year.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Welcome back!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I visited Vietnam and Thailand on one trip last week.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Two countries in one trip, impressive."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_7_0",
+   "answer_7_1"
+  ]
+ },
+ {
+  "question_id": "fx008",
+  "question_type": "knowledge-update",
+  "question": "Where do I work now?",
+  "answer": "Flipkart",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_8_0",
+   "filler_8_1",
+   "filler_8_2",
+   "filler_8_3",
+   "answer_8_1",
+   "filler_8_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I work at Infosys as a data analyst.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "That sounds interesting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I left Infosys and joined Flipkart this month.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Congratulations on the new job at Flipkart!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_8_0",
+   "answer_8_1"
+  ]
+ },
+ {
+  "question_id": "fx009",
+  "question_type": "knowledge-update",
+  "question": "How many push-ups can I do now?",
+  "answer": "40",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_9_0",
+   "answer_9_1",
+   "filler_9_2",
+   "filler_9_3",
+   "filler_9_4",
+   "filler_9_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I can do 20 push-ups in a row.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Good baseline."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Update: I can now do 40 push-ups in a row.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Doubling is great progress."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_9_0",
+   "answer_9_1"
+  ]
+ },
+ {
+  "question_id": "fx010",
+  "question_type": "temporal-reasoning",
+  "question": "How many days ago did I start guitar lessons?",
+  "answer": "14 days",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_10_0",
+   "filler_10_1",
+   "filler_10_2",
+   "filler_10_3",
+   "filler_10_4",
+   "filler_10_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I started guitar lessons today!",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Exciting, enjoy learning guitar."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_10_0"
+  ]
+ },
+ {
+  "question_id": "fx011",
+  "question_type": "temporal-reasoning",
+  "question": "Which did I do first, the pottery class or the salsa class?",
+  "answer": "the pottery class",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_11_0",
+   "filler_11_1",
+   "filler_11_2",
+   "answer_11_0",
+   "filler_11_4",
+   "answer_11_1"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Give me a quick summary of the French Revolution."
+    },
+    {
+     "role": "assistant",
+     "content": "It began in 1789 and ended the absolute monarchy in France."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I took my first pottery class this morning.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Pottery is relaxing."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I went to a salsa class tonight.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Salsa is fun."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_11_0",
+   "answer_11_1"
+  ]
+ },
+ {
+  "question_id": "fx100_abs",
+  "question_type": "single-session-user",
+  "question": "What is the name of my cat?",
+  "answer": "The user never mentioned this.",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "filler_0_0",
+   "filler_0_1",
+   "answer_0_0",
+   "filler_0_3",
+   "filler_0_4",
+   "filler_0_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I adopted a beagle last month and named him Max.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Max is a lovely name for a beagle!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_0_0"
+  ]
+ },
+ {
+  "question_id": "fx101_abs",
+  "question_type": "knowledge-update",
+  "question": "Where did I work before Infosys?",
+  "answer": "The user never mentioned this.",
+  "question_date": "2023/03/15 (Wed) 12:00",
+  "haystack_session_ids": [
+   "answer_8_0",
+   "filler_8_1",
+   "filler_8_2",
+   "filler_8_3",
+   "answer_8_1",
+   "filler_8_5"
+  ],
+  "haystack_dates": [
+   "2023/03/01 (Wed) 10:00",
+   "2023/03/03 (Wed) 10:01",
+   "2023/03/05 (Wed) 10:02",
+   "2023/03/07 (Wed) 10:03",
+   "2023/03/09 (Wed) 10:04",
+   "2023/03/11 (Wed) 10:05"
+  ],
+  "haystack_sessions": [
+   [
+    {
+     "role": "user",
+     "content": "I work at Infosys as a data analyst.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "That sounds interesting."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What causes rainbows?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sunlight refracts and reflects inside raindrops, splitting into colours."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "Can you explain how photosynthesis works?"
+    },
+    {
+     "role": "assistant",
+     "content": "Plants turn light, water and carbon dioxide into glucose and oxygen."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What's a good way to learn SQL joins?"
+    },
+    {
+     "role": "assistant",
+     "content": "Start with inner joins on two small tables, then try left joins."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "I left Infosys and joined Flipkart this month.",
+     "has_answer": true
+    },
+    {
+     "role": "assistant",
+     "content": "Congratulations on the new job at Flipkart!"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I make my code more readable?"
+    },
+    {
+     "role": "assistant",
+     "content": "Use clear names, small functions and consistent formatting."
+    }
+   ]
+  ],
+  "answer_session_ids": [
+   "answer_8_0",
+   "answer_8_1"
+  ]
+ }
+]
