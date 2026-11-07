@@ -1,0 +1,24 @@
+# Keep-or-drop run: every Ledger component switched off one at a time, on the 50 dev
+# questions, judged with the dev judge. scripts/keep_plan.py turns the results into
+# configs/experiments/keep.yaml with a rule fixed before the run (see that script).
+extends: dev.yaml
+name: keep_dev
+ledger_file: null            # always start from everything on, whatever keep.yaml says
+ledger: {}
+budgets: [8000]
+main_budget: 8000
+reference: L
+systems:
+  - {name: L,               type: ledger}
+  - {name: L-programs,      type: ledger, overrides: {use_programs: false}}
+  - {name: L-provenance,    type: ledger, overrides: {use_provenance: false}}
+  - {name: L-lexical,       type: ledger, overrides: {verify_lexical: false}}
+  - {name: L-verifier,      type: ledger, overrides: {use_verifier: false}}
+  - {name: L-analysis,      type: ledger, overrides: {use_query_analysis: false}}
+  - {name: L-time,          type: ledger, overrides: {use_time: false}}
+  - {name: L-supersession,  type: ledger, overrides: {use_supersession: false}}
+  - {name: L-facts,         type: ledger, overrides: {use_facts: false}}
+  - {name: L-notes,         type: ledger, overrides: {reader_mode: direct}}
+  - {name: L-core,          type: ledger, overrides: {use_programs: false, use_provenance: false, verify_lexical: false}}
+  - {name: B4,              type: hybrid_rag, k: 50}
+  - {name: B4P,             type: hybrid_rag, k: 50, programs: true}

@@ -73,3 +73,18 @@ iteration log in DESIGN.md at the end.
     superseded the real address (the expected MINJA-style failure; planned: provenance types).
   - The answer log now keeps the reader's draft, so "the verifier changed a right answer"
     becomes a countable failure stage.
+
+- Seven additions, each behind a switch so its contribution is measured, not assumed:
+  answer programs (reader states arithmetic, code computes; offered to every system, with
+  B4P = B4 + programs as a baseline so memory gains are separated from arithmetic gains),
+  provenance types (origin per fact from the extractor's `quoted` flag OR a deterministic
+  quoted-span detector; applied only at read time, so on/off share one store), as-of
+  questions, a cross-user isolation test, the erase-and-re-ask citation audit, selective
+  answering (risk-coverage from verifier confidence, no extra calls), and judge validation
+  (blind sheet, adversarial answers with known labels, kappa).
+- Keep-or-drop: configs/experiments/keep_dev.yaml switches each component off in turn on
+  the 50 dev questions; scripts/keep_plan.py applies a rule fixed in its docstring before
+  any paid run (new features must gain >= 1 net question or tie with a gain on their target
+  types; safety may cost at most 1; cost-savers must not lose; core parts stay unless
+  removing them gains >= 2) and writes configs/experiments/keep.yaml, which test runs read.
+  The rule's commit precedes the results, so it is pre-registered in git history.

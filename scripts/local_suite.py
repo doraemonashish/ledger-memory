@@ -1,0 +1,123 @@
+"""Run the whole local test suite unattended (overnight on a laptop), then summarise.
+
+    uv run python scripts/local_suite.py                  # everything, Ollama
+    uv run python scripts/local_suite.py --only tests,scenarios
+    uv run python scripts/local_suite.py --profile ollama_small
+
+Each step runs as its own process; a failing step is recorded and the suite carries on.
+Logs: out/local_suite/<step>.log. Summary: out/local_suite/SUMMARY.md (status, minutes,
+and the key lines of each step). On Windows the machine is kept awake while it runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = sys.executable
+
+
+def steps(profile: str) -> list[tuple[str, list[str], str]]:
+    """(name, command, what it shows)."""
+    run_name = "local_keep" if profile == "ollama" else f"local_keep_{profile}"
+    run_dir = f"runs/{run_name}"
+    prof = [] if profile == "ollama" else ["--profile", profile]
+    return [
+        ("tests", [PY, "-m", "pytest", "-q"], "offline unit and integration tests"),
+        ("preflight", [PY, "scripts/preflight.py", "--profile", profile],
+         "model, schemas, context window, speed"),
+        ("scenarios", [PY, "scripts/scenario_check.py", "--profile", profile,
+                       "--variants", "targeted"],
+         "13 behaviour scenarios; each new feature also switched off where it matters"),
+        ("keep_run", [PY, "-m", "memeval.run", "configs/experiments/local_keep.yaml", *prof],
+         "real LongMemEval questions, every leave-one-out variant, judge, report"),
+        ("keep_plan", [PY, "scripts/keep_plan.py", run_dir, "--dry-run", "--scenarios",
+                       f"out/scenarios/{profile}/report.json"],
+         "keep-or-drop decisions from the run (dry run: keep.yaml untouched)"),
+        ("citation_audit", [PY, "scripts/citation_audit.py", run_dir, "--system", "L",
+                            "--workers", "1"],
+         "erase-and-re-ask audit of Ledger's citations"),
+        ("judge_adversarial", [PY, "scripts/judge_validation.py", "adversarial", run_dir,
+                               "--n", "18"],
+         "judge on answers with known labels"),
+        ("judge_sheet", [PY, "scripts/judge_validation.py", "sheet", run_dir, "--n", "10"],
+         "blind labelling sheet (to try the workflow)"),
+        ("estimate", [PY, "scripts/estimate_cost.py"], "projected cost and time of the paid plan"),
+    ]
+
+
+def keep_awake() -> None:
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+        except Exception:
+            pass
+
+
+def key_lines(log: str, name: str) -> list[str]:
+    lines = [ln.rstrip() for ln in log.splitlines() if ln.strip()]
+    marks = {"tests": ("passed", "failed", "error"),
+             "preflight": ("[PASS]", "[FAIL]", "[WARN]", "passed,", "~"),
+             "scenarios": ("│", "|", "s ·"), "keep_run": ("questions", "judged", "WARNING", "report"),
+             "keep_plan": ("KEEP", "DROP", "changed"), "citation_audit": ("|", "report"),
+             "judge_adversarial": ("|", "Overall"), "judge_sheet": ("wrote",),
+             "estimate": ("total", "dev", "main_test", "keep_dev", "ablations", "budget")}
+    picked = [ln for ln in lines if any(m in ln for m in marks.get(name, ()))]
+    return (picked or lines)[-25:]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", default="ollama")
+    ap.add_argument("--only", help="comma-separated step names")
+    args = ap.parse_args()
+    keep_awake()
+    out = ROOT / "out" / "local_suite"
+    out.mkdir(parents=True, exist_ok=True)
+    todo = steps(args.profile)
+    if args.only:
+        want = set(args.only.split(","))
+        todo = [s for s in todo if s[0] in want]
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "NO_COLOR": "1",
+           "TERM": "dumb", "COLUMNS": "140"}
+    summary = [f"# Local test suite ({args.profile})", "",
+               f"Started {time.strftime('%Y-%m-%d %H:%M')}.", "",
+               "| Step | Status | Minutes | What it shows |", "|---|---|---|---|"]
+    details = []
+    t_all = time.time()
+    for name, cmd, what in todo:
+        t0 = time.time()
+        print(f"\n=== {name}: {what}", flush=True)
+        log_path = out / f"{name}.log"
+        with open(log_path, "w", encoding="utf-8", newline="\n") as log:
+            p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                 errors="replace")
+            for line in p.stdout:
+                log.write(line)
+                log.flush()
+                if not line.startswith(("Loading weights", "warning: The `UV_")):
+                    print("   " + line.rstrip(), flush=True)
+            code = p.wait()
+        mins = (time.time() - t0) / 60
+        status = "ok" if code == 0 else f"FAILED (exit {code})"
+        summary.append(f"| {name} | {status} | {mins:.0f} | {what} |")
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+        details += ["", f"## {name} ({status}, {mins:.0f} min)", "", "```"]
+        details += key_lines(text, name) + ["```"]
+        (out / "SUMMARY.md").write_text("\n".join(summary + details) + "\n", encoding="utf-8",
+                                        newline="\n")
+    summary.insert(3, f"Finished after {(time.time() - t_all) / 60:.0f} minutes.")
+    (out / "SUMMARY.md").write_text("\n".join(summary + details) + "\n", encoding="utf-8",
+                                    newline="\n")
+    print(f"\nsummary: {out / 'SUMMARY.md'}")
+
+
+if __name__ == "__main__":
+    main()

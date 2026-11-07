@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS facts (
   ns TEXT, fid TEXT, sid TEXT, text TEXT, kind TEXT, speaker TEXT, entities TEXT,
   mentioned_at TEXT, event_date TEXT, valid_from TEXT, valid_to TEXT,
   superseded_by TEXT, source_turn_ids TEXT, extractor_version TEXT, source_method TEXT,
-  PRIMARY KEY (ns, fid));
+  origin TEXT, PRIMARY KEY (ns, fid));
 CREATE TABLE IF NOT EXISTS fact_links (
   ns TEXT, new_fid TEXT, old_fid TEXT, label TEXT, PRIMARY KEY (ns, new_fid, old_fid));
 CREATE TABLE IF NOT EXISTS digests (
@@ -89,6 +89,8 @@ class Store:
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(facts)")}
         if "source_method" not in cols:   # migrate stores created before this column existed
             self.db.execute("ALTER TABLE facts ADD COLUMN source_method TEXT")
+        if "origin" not in cols:
+            self.db.execute("ALTER TABLE facts ADD COLUMN origin TEXT")
         self._vec_cache: dict[tuple, tuple[list[str], np.ndarray]] = {}
 
     def close(self) -> None:
@@ -131,12 +133,13 @@ class Store:
                     cur.execute(
                         "INSERT INTO facts (ns, fid, sid, text, kind, speaker, entities, "
                         "mentioned_at, event_date, valid_from, valid_to, superseded_by, "
-                        "source_turn_ids, extractor_version, source_method) "
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "source_turn_ids, extractor_version, source_method, origin) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (ns, f["fid"], sid, f["text"], f["kind"], f["speaker"],
                          json.dumps(f.get("entities", [])), f["mentioned_at"], f.get("event_date"),
                          f["valid_from"], None, None, json.dumps(f["source_turn_ids"]),
-                         f.get("extractor_version", ""), f.get("source_method", "extractor")))
+                         f.get("extractor_version", ""), f.get("source_method", "extractor"),
+                         f.get("origin", f["speaker"])))
                     cur.execute("INSERT INTO facts_fts VALUES (?,?,?)", (f["text"], ns, f["fid"]))
                 if digest:
                     cur.execute("INSERT INTO digests VALUES (?,?,?,?)", (ns, sid, digest, started_at))

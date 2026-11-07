@@ -3,7 +3,7 @@ PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
 
-.PHONY: setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local eval-local-dev results clean
+.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -43,10 +43,16 @@ eval-dev-smoke:   ## first paid run: 20 dev questions, all systems (a few dollar
 eval-dev:         ## all 50 dev questions (tuning)
 	uv run python -m memeval.run configs/experiments/dev.yaml
 
+keep-dev:         ## leave-one-out run on dev: what each Ledger component contributes
+	uv run python -m memeval.run configs/experiments/keep_dev.yaml
+
+keep-plan:        ## apply the pre-registered keep/drop rule; writes configs/experiments/keep.yaml
+	uv run python scripts/keep_plan.py runs/keep_dev --scenarios out/scenarios/openai/report.json
+
 freeze:           ## freeze configs before any test run
 	git tag v-frozen && echo "tagged v-frozen at $$(git rev-parse --short HEAD)"
 
-eval: eval-main eval-ablations eval-sweep eval-m results  ## THE one command: every test-set experiment, then all tables
+eval: eval-main eval-ablations eval-sweep eval-m audit judge-adversarial results  ## THE one command: every test-set experiment, then all tables
 
 eval-main:
 	uv run python -m memeval.run configs/experiments/main_test.yaml
@@ -56,6 +62,22 @@ eval-sweep:
 	uv run python -m memeval.run configs/experiments/budget_sweep.yaml
 eval-m:
 	uv run python -m memeval.run configs/experiments/m_slice.yaml
+audit:            ## erase-and-re-ask citation audit of Ledger and the strongest baseline
+	uv run python scripts/citation_audit.py runs/main_test --system L
+	uv run python scripts/citation_audit.py runs/main_test --system B4P
+
+judge-adversarial: ## the judge on answers with known labels
+	uv run python scripts/judge_validation.py adversarial runs/main_test --n 36
+
+judge-sheet:      ## blind labelling sheet for 50 judged answers (fill your_label)
+	uv run python scripts/judge_validation.py sheet runs/main_test --n 50
+
+judge-score:      ## agreement between you and the judge
+	uv run python scripts/judge_validation.py score runs/main_test
+
+local-suite:      ## everything local, unattended (Ollama): tests, scenarios, keep run, audit, judge
+	uv run python scripts/local_suite.py
+
 eval-local:       ## small fully local run with Ollama (no API key)
 	uv run python -m memeval.run configs/experiments/local_smoke.yaml
 

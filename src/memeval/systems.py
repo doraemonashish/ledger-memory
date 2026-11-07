@@ -42,13 +42,16 @@ def _all_turns(sessions: list[tuple[str, Session]]) -> list[TurnRec]:
     return out
 
 
-def _answer_from_context(ctx: Ctx, context: str, context_ids: set[str], t0: float,
+def _answer_from_context(system, ctx: Ctx, context: str, context_ids: set[str], t0: float,
                          usage: Usage | None = None, excerpts: list | None = None,
                          debug: dict | None = None) -> Answer:
     usage = usage or Usage()
     rr = read(ctx.llm, ctx.q.question, ctx.q.question_date, context, context_ids,
+              programs=bool(system.params.get("programs", False)),
               stub_input={"excerpts": excerpts or []})
     usage.add(rr.usage)
+    if rr.calc:
+        debug = {**(debug or {}), "calc": rr.calc}
     return Answer(text=rr.text, claims=rr.claims, abstain=rr.abstain,
                   context_ids=sorted(context_ids), context_tokens=count_tokens(context),
                   usage=usage, latency_ms=(time.time() - t0) * 1000, notes=rr.notes,
@@ -88,7 +91,7 @@ class System:
 class NoMemory(System):
     def answer(self, ctx, budget):
         t0 = time.time()
-        return _answer_from_context(ctx, "## Conversation excerpts\n(none)", set(), t0)
+        return _answer_from_context(self, ctx, "## Conversation excerpts\n(none)", set(), t0)
 
 
 class FullContext(System):
@@ -111,7 +114,7 @@ class FullContext(System):
         else:
             p, caps = pack_recent_tokens(turns, budget)
         ctxt = render_excerpts(p, caps)
-        return _answer_from_context(ctx, ctxt, set(p.turn_ids()), t0,
+        return _answer_from_context(self, ctx, ctxt, set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for t in turns])
 
 
@@ -125,7 +128,7 @@ class Recency(System):
         units = list(reversed(list(by_sid.values())))
         p, caps = pack_units(units, budget or 10**9, default_turn_cap=10**6,
                              top_turn_cap=10**6)
-        return _answer_from_context(ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
+        return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for ts in p.turns.values()
                                               for t in ts])
 
@@ -141,7 +144,7 @@ class DenseRAG(System):
         qv = emb.embed([ctx.q.question], kind="query")
         rids = dense_lists(ctx.store, ctx.q.qid, "round_raw", emb.name, qv, k)[0]
         p, caps = pack_units(_rounds_units(ctx, rids), budget or 10**9)
-        return _answer_from_context(ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
+        return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for ts in p.turns.values()
                                               for t in ts])
 
@@ -159,7 +162,7 @@ class HybridRAG(System):
                      + dense_lists(ctx.store, ctx.q.qid, "round_raw", emb.name, qv, k))
         rids = sorted(scores, key=lambda r: -scores[r])
         p, caps = pack_units(_rounds_units(ctx, rids), budget or 10**9)
-        return _answer_from_context(ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
+        return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for ts in p.turns.values()
                                               for t in ts])
 
@@ -182,7 +185,7 @@ class Summaries(System):
             lines.append(line)
             tokens += c
         ctxt = "## Session summaries\n" + ("\n".join(reversed(lines)) or "(none)")
-        return _answer_from_context(ctx, ctxt, set(), t0)
+        return _answer_from_context(self, ctx, ctxt, set(), t0)
 
 
 class Overwrite(System):
@@ -214,7 +217,7 @@ class Overwrite(System):
             lines.append(line)
             tokens += c
             src.update(ids)
-        return _answer_from_context(ctx, "\n".join(lines), src, t0)
+        return _answer_from_context(self, ctx, "\n".join(lines), src, t0)
 
 
 class Oracle(System):
@@ -229,7 +232,7 @@ class Oracle(System):
         for t in turns:
             p.turns.setdefault(t.sid, []).append(t)
             p.session_dates[t.sid] = t.date
-        return _answer_from_context(ctx, render_excerpts(p), set(p.turn_ids()), t0,
+        return _answer_from_context(self, ctx, render_excerpts(p), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for t in turns])
 
 

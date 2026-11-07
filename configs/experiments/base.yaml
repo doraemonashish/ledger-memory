@@ -11,7 +11,8 @@ extract_workers: 6
 budgets: [8000]
 main_budget: 8000
 reference: L
-ledger: {}                           # LedgerConfig overrides
+ledger_file: keep.yaml               # Ledger defaults chosen on dev by scripts/keep_plan.py
+ledger: {}                           # explicit LedgerConfig overrides (win over keep.yaml)
 systems:
   - {name: B0,  type: no_memory}
   - {name: B1,  type: full_context, unbudgeted: true, window: 120000}  # whole history up to the 128k window
@@ -19,6 +20,8 @@ systems:
   - {name: B2,  type: recency}
   - {name: B3,  type: dense_rag, k: 50}
   - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: B4P, type: hybrid_rag, k: 50, programs: true}   # B4 + answer programs: separates
+                                                           # memory gains from arithmetic gains
   - {name: B5,  type: summaries}
   - {name: B6,  type: overwrite}
   - {name: L,   type: ledger}

@@ -18,7 +18,7 @@ def test_fixture_experiment_end_to_end(tmp_path, monkeypatch):
     run_dir = runmod.main([str(cfg)])
     answers = [json.loads(l) for l in (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
     systems = {a["system"] for a in answers}
-    assert systems == {"B0", "B1", "B1t", "B2", "B3", "B4", "B5", "B6", "L", "O"}
+    assert systems == {"B0", "B1", "B1t", "B2", "B3", "B4", "B4P", "B5", "B6", "L", "O"}
     assert not (run_dir / "errors.jsonl").exists(), (run_dir / "errors.jsonl").read_text(encoding="utf-8")
     judged = (run_dir / "judge.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(judged) == len(answers)

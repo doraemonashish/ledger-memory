@@ -67,11 +67,12 @@ def _extract(inp: dict) -> dict:
                 else:
                     ents = sorted(terms & set(_STATE))[:2] or sorted(terms)[:1]
                 facts.append({"text": text, "kind": kind, "speaker": "user", "source_turns": [i],
-                              "entities": ents, "when": _when(low)})
+                              "entities": ents, "when": _when(low), "quoted": False})
             elif role == "assistant" and re.search(r"\b(recommend|suggest|try)\b", low):
                 facts.append({"text": "The assistant said: " + sent, "kind": "assistant_info",
                               "speaker": "assistant", "source_turns": [i],
-                              "entities": sorted(_terms(sent))[:1], "when": _when(low)})
+                              "entities": sorted(_terms(sent))[:1], "when": _when(low),
+                              "quoted": False})
     first_user = next((c for r, c in turns if r == "user"), "")
     return {"facts": facts[:25], "digest": " ".join(first_user.split()[:25])}
 
@@ -123,11 +124,12 @@ def _read(inp: dict) -> dict:
             ov = len(q & _terms(sent))
             if ov > best_overlap:
                 best, best_tid, best_overlap = sent, tid, ov
+    extra = {"calc": []} if inp.get("programs") else {}
     if best_overlap < 2 or best_tid is None:
         return {"notes": [], "answer": "I don't have that information in our past conversations.",
-                "claims": [], "abstain": True}
+                "claims": [], "abstain": True, **extra}
     return {"notes": [{"source": best_tid, "note": best}], "answer": best,
-            "claims": [{"text": best, "cites": [best_tid]}], "abstain": False}
+            "claims": [{"text": best, "cites": [best_tid]}], "abstain": False, **extra}
 
 
 def _verify(inp: dict) -> dict:

@@ -50,7 +50,7 @@ VERIFY_IN = 1800
 REWRITE_RATE = 0.2            # share of Ledger answers that need a rewrite
 REWRITE_IN = 900
 TIER1 = {"gpt-4o-mini-2024-07-18": (200_000, 500), "gpt-4o-2024-08-06": (30_000, 500)}
-PLAN = ["dev_smoke", "dev", "main_test", "ablations", "budget_sweep", "m_slice"]
+PLAN = ["dev_smoke", "dev", "keep_dev", "main_test", "ablations", "budget_sweep", "m_slice"]
 
 
 def schema_tokens(schema: dict) -> int:
@@ -110,6 +110,8 @@ def main() -> None:
 
     read_overhead = (count_tokens(P.READER_SYSTEM + P.READER_INSTRUCTIONS) + 60
                      + schema_tokens(P.READER_SCHEMA))
+    calc_overhead = (count_tokens(P.CALC_INSTRUCTIONS) + schema_tokens(P.READER_SCHEMA_CALC)
+                     - schema_tokens(P.READER_SCHEMA))
     extract_schema = schema_tokens(P.EXTRACT_SCHEMA)
     analyze_in = count_tokens(P.ANALYZE_SYSTEM + P.ANALYZE_INSTRUCTIONS) + 80 + \
         schema_tokens(P.ANALYZE_SCHEMA)
@@ -200,7 +202,11 @@ def main() -> None:
                            "Summaries": min(b or 10**9, n_s * 70),
                            "Overwrite": min(b or 10**9, n_s * 9 * 35),
                            "Oracle": oracle, "LedgerSystem": min(full, b or full)}[kind]
-                    tin = ctx + read_overhead + count_tokens(q.question)
+                    lflags = {**cfg.get("ledger", {}), **ov}
+                    programs = s.params.get("programs") or (
+                        kind == "LedgerSystem" and lflags.get("use_programs", True))
+                    tin = ctx + read_overhead + count_tokens(q.question) + \
+                        (calc_overhead if programs else 0)
                     M.add(m_r, "read", tin)
                     M.lat += latency(tin, OUT["read"])
                     if kind == "LedgerSystem":

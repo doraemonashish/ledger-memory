@@ -74,13 +74,22 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def load_config(path: str) -> dict:
+def load_config(path: str, _top: bool = True) -> dict:
     cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     base = cfg.pop("extends", None)
     if base:
-        parent = load_config(str(Path(base) if Path(base).is_absolute() else Path(path).parent / base))
+        parent = load_config(str(Path(base) if Path(base).is_absolute() else Path(path).parent / base),
+                             _top=False)
         parent.update(cfg)
         cfg = parent
+    if _top and cfg.get("ledger_file"):
+        # Ledger defaults decided by scripts/keep_plan.py on dev; explicit `ledger:` keys win.
+        kp = Path(path).parent / cfg["ledger_file"]
+        if not kp.exists():
+            kp = repo_root() / "configs" / "experiments" / cfg["ledger_file"]
+        if kp.exists():
+            kept = (yaml.safe_load(kp.read_text(encoding="utf-8")) or {}).get("ledger", {})
+            cfg["ledger"] = {**kept, **(cfg.get("ledger") or {})}
     return cfg
 
 
@@ -90,6 +99,8 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--split")
     ap.add_argument("--systems", help="comma-separated subset of system names")
+    ap.add_argument("--profile", help="model profile instead of the config's (runs and stores "
+                                      "get the profile name appended, so they never mix)")
     ap.add_argument("--skip-judge", action="store_true")
     ap.add_argument("--skip-report", action="store_true")
     ap.add_argument("--ingest-only", action="store_true",
@@ -104,6 +115,10 @@ def main(argv: list[str] | None = None) -> Path:
         cfg["limit"] = args.limit
     if args.split:
         cfg["split"] = args.split
+    if args.profile and args.profile != cfg.get("profile"):
+        cfg["profile"] = args.profile
+        cfg["name"] = f"{cfg['name']}_{args.profile}"
+        cfg["store_dir"] = f"{cfg.get('store_dir', 'stores/default')}_{args.profile}"
     root = repo_root()
     name = cfg["name"]
     run_dir = Path(os.environ.get("LEDGER_RUNS_DIR", root / "runs")) / name

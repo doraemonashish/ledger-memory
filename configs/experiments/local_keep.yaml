@@ -1,0 +1,13 @@
+# The keep-or-drop run on the laptop questions (Ollama): checks the whole pipeline,
+# including scripts/keep_plan.py. Three questions decide nothing; the paid keep_dev does.
+extends: keep_dev.yaml
+name: local_keep
+profile: ollama
+split: dev
+limit: 3
+haystack_fillers: 4
+store_dir: stores/local_keep      # fresh: exercises the new extraction prompt
+budgets: [4000]
+main_budget: 4000
+question_workers: 1
+extract_workers: 2

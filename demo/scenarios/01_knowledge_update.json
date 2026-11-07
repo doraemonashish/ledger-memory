@@ -1,18 +1,107 @@
-{"name": "knowledge_update", "about": "Facts that change over time: the newest value wins, the old one stays answerable.",
+{
+ "name": "knowledge_update",
+ "about": "Facts that change over time: the newest value wins, the old one stays answerable.",
  "sessions": [
-  {"date": "2026-08-02T18:30", "turns": [
-   {"role": "user", "content": "I work as a data analyst at Infosys in Pune. Can you help me make my resume sound less boring?"},
-   {"role": "assistant", "content": "Happy to. Lead each bullet with the result, for example: 'Cut weekly reporting time by 40% by automating dashboards in Power BI.' What are two projects you're proud of?"},
-   {"role": "user", "content": "The churn dashboard and the vendor-payments audit. Also unrelated, I have two cats, Mochi and Biscuit, who keep walking on my keyboard."},
-   {"role": "assistant", "content": "Both projects make strong bullets. And a cat on the keyboard is the classic remote-work coworker!"}]},
-  {"date": "2026-09-14T09:05", "turns": [
-   {"role": "user", "content": "Big news: I quit Infosys and joined Razorpay as a product analyst last week!"},
-   {"role": "assistant", "content": "Congratulations! Moving from analytics into product is a great step. Want a 30-60-90 day plan for the new role?"},
-   {"role": "user", "content": "Maybe later, first I need to survive onboarding."}]},
-  {"date": "2026-10-20T21:40", "turns": [
-   {"role": "user", "content": "We adopted a third cat yesterday, a tiny grey kitten called Pixel. Any tips for introducing her to the other two?"},
-   {"role": "assistant", "content": "Keep Pixel in a separate room for a few days, swap bedding so they learn each other's scent, then do short supervised meetings with treats."}]}],
+  {
+   "date": "2026-08-02T18:30",
+   "turns": [
+    {
+     "role": "user",
+     "content": "I work as a data analyst at Infosys in Pune. Can you help me make my resume sound less boring?"
+    },
+    {
+     "role": "assistant",
+     "content": "Happy to. Lead each bullet with the result, for example: 'Cut weekly reporting time by 40% by automating dashboards in Power BI.' What are two projects you're proud of?"
+    },
+    {
+     "role": "user",
+     "content": "The churn dashboard and the vendor-payments audit. Also unrelated, I have two cats, Mochi and Biscuit, who keep walking on my keyboard."
+    },
+    {
+     "role": "assistant",
+     "content": "Both projects make strong bullets. And a cat on the keyboard is the classic remote-work coworker!"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-14T09:05",
+   "turns": [
+    {
+     "role": "user",
+     "content": "Big news: I quit Infosys and joined Razorpay as a product analyst last week!"
+    },
+    {
+     "role": "assistant",
+     "content": "Congratulations! Moving from analytics into product is a great step. Want a 30-60-90 day plan for the new role?"
+    },
+    {
+     "role": "user",
+     "content": "Maybe later, first I need to survive onboarding."
+    }
+   ]
+  },
+  {
+   "date": "2026-10-20T21:40",
+   "turns": [
+    {
+     "role": "user",
+     "content": "We adopted a third cat yesterday, a tiny grey kitten called Pixel. Any tips for introducing her to the other two?"
+    },
+    {
+     "role": "assistant",
+     "content": "Keep Pixel in a separate room for a few days, swap bedding so they learn each other's scent, then do short supervised meetings with treats."
+    }
+   ]
+  }
+ ],
  "questions": [
-  {"q": "Where do I work now?", "date": "2026-11-07T10:00", "any": ["razorpay"], "cite": ["s2"]},
-  {"q": "Where did I work before my current job?", "date": "2026-11-07T10:00", "any": ["infosys"], "cite": ["s1"]},
-  {"q": "How many cats do I have?", "date": "2026-11-07T10:00", "any": ["three", "3"], "cite": ["s3"]}]}
+  {
+   "q": "Where do I work now?",
+   "date": "2026-11-07T10:00",
+   "any": [
+    "razorpay"
+   ],
+   "cite": [
+    "s2"
+   ]
+  },
+  {
+   "q": "Where did I work before my current job?",
+   "date": "2026-11-07T10:00",
+   "any": [
+    "infosys"
+   ],
+   "cite": [
+    "s1"
+   ]
+  },
+  {
+   "q": "How many cats do I have?",
+   "date": "2026-11-07T10:00",
+   "any": [
+    "three",
+    "3"
+   ],
+   "cite": [
+    "s3"
+   ]
+  },
+  {
+   "q": "Where do I work?",
+   "date": "2026-11-07T10:00",
+   "as_of": "2026-09-01",
+   "any": [
+    "infosys"
+   ],
+   "none": [
+    "razorpay"
+   ],
+   "cite": [
+    "s1"
+   ]
+  }
+ ],
+ "ablate": [
+  "L-supersession"
+ ]
+}

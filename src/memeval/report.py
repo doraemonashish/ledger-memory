@@ -166,6 +166,20 @@ def build_report(run_dir: str | Path) -> Path:
         _plot_sweep(sweep, groups, out / "accuracy_vs_budget.png", order)
         md += ["", "## Accuracy vs context budget", "", "![accuracy vs budget](accuracy_vs_budget.png)"]
 
+    # ------------------------------------------------------- selective answering
+    try:
+        from .results import load_judged
+        from .selective import section
+
+        ref_sys = [s for s in order if s == cfg.get("reference", "L") or s.startswith("L")]
+        sel_md, curves = section(load_judged(run_dir), ref_sys, cfg.get("main_budget"))
+        if sel_md:
+            md += sel_md
+            _plot_risk(curves, out / "risk_coverage.png")
+            md += ["", "![risk-coverage](risk_coverage.png)"]
+    except Exception as e:  # analysis must never block the main report
+        md += ["", f"(selective-answering analysis skipped: {e!r})"]
+
     (out / "README.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
 
     # ------------------------------------------------- per-question CSV + hyps
@@ -186,6 +200,36 @@ def build_report(run_dir: str | Path) -> Path:
                 f.write(json.dumps({"question_id": r["qid"], "hypothesis": r["text"]}) + "\n")
     print(f"report: {out}/README.md")
     return out
+
+
+def _plot_risk(curves: dict, path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=160)
+    fig.patch.set_facecolor(SURFACE)
+    ax.set_facecolor(SURFACE)
+    for i, (s, r) in enumerate(curves.items()):
+        n = r["n"]
+        xs = [100 * k / n for k in range(1, n + 1)]
+        ax.plot(xs, [100 * (1 - x) for x in r["risks"]], color=PALETTE[i % len(PALETTE)],
+                lw=2, label=f"{s} (AURC {r['aurc']:.3f})")
+    ax.set_xlabel("Coverage: share of answered questions kept (%)", color=INK2, fontsize=9.5)
+    ax.set_ylabel("Accuracy of kept answers (%)", color=INK2, fontsize=9.5)
+    ax.set_xlim(0, 100)
+    ax.grid(color=GRID, lw=0.8)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(AXIS)
+    ax.tick_params(colors=INK2, labelsize=8.5)
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK2)
+    ax.set_title("Most confident answers first", color=INK, fontsize=11, loc="left")
+    fig.tight_layout()
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
 
 
 def _plot_sweep(sweep: dict, groups: dict, path: Path, order: list[str]) -> None:

@@ -1,0 +1,14 @@
+{"name": "aggregation_money", "about": "Adding up amounts spread over several sessions.",
+ "ablate": ["L-programs"],
+ "sessions": [
+  {"date": "2026-07-04T18:00", "turns": [
+   {"role": "user", "content": "Spent 450 rupees on a second-hand copy of Train to Pakistan today."},
+   {"role": "assistant", "content": "A great find, it is a classic."}]},
+  {"date": "2026-08-09T12:30", "turns": [
+   {"role": "user", "content": "Went a bit overboard at the book fair, 1,200 rupees on three novels."},
+   {"role": "assistant", "content": "Book fairs are dangerous for the wallet!"}]},
+  {"date": "2026-09-21T21:15", "turns": [
+   {"role": "user", "content": "Bought the Kindle edition of The God of Small Things for 300 rupees."},
+   {"role": "assistant", "content": "Enjoy it, the prose is beautiful."}]}],
+ "questions": [
+  {"q": "How much have I spent on books in total?", "date": "2026-10-01T10:00", "any": ["1,950", "1950"]}]}

@@ -178,6 +178,8 @@ def verify(
     claims: list[Claim],
     abstain: bool,
     turns: dict[str, tuple[str, str, str]],   # tid -> (date, role, content) for context turns
+    computed: list[str] | None = None,        # answer-program results (for the rewrite)
+    lexical: bool = True,                     # accept near-verbatim claims without a model
 ) -> VerifyResult:
     usage = Usage()
     if abstain or not claims:
@@ -193,7 +195,7 @@ def verify(
     to_check, lexical = [], 0
     for c in claims:
         c.cites, missing[id(c)] = complete_cites(c.text, c.cites, turns, names)
-        if c.cites and not missing[id(c)] and \
+        if lexical and c.cites and not missing[id(c)] and \
                 lexical_support(c.text, c.cites, turns) >= LEXICAL_ACCEPT:
             c.verdict = "supported"
             lexical += 1
@@ -241,6 +243,8 @@ def verify(
             text, abstain = "I don't have enough information in our past conversations to answer that.", True
         else:
             listing = "\n".join(f"- {c.text}" for c in kept)
+            if computed:
+                listing += "\n\nComputed by code from those claims: " + "; ".join(computed)
             res = llm.complete(
                 "reader",
                 [{"role": "system", "content": P.REWRITE_SYSTEM},

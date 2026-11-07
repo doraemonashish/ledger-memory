@@ -1,11 +1,11 @@
-# The ablation grid on the same local questions (reuses local_dev's stores and cache).
+# The ablation grid on the local questions (Ollama), reusing local_keep's stores.
 extends: local_dev.yaml
 name: local_ablations
+store_dir: stores/local_keep
 systems:
-  - {name: L,      type: ledger}
-  - {name: L-A1,   type: ledger, overrides: {use_facts: false}}
-  - {name: L-A2,   type: ledger, overrides: {use_time: false}}
-  - {name: L-A3,   type: ledger, overrides: {use_supersession: false}}
-  - {name: L-A4,   type: ledger, overrides: {use_verifier: false}}
-  - {name: L-A5,   type: ledger, overrides: {reader_mode: direct}}
-  - {name: L-A6,   type: ledger, overrides: {use_query_analysis: false}}
+  - {name: L,               type: ledger}
+  - {name: L-programs,      type: ledger, overrides: {use_programs: false}}
+  - {name: L-provenance,    type: ledger, overrides: {use_provenance: false}}
+  - {name: L-lexical,       type: ledger, overrides: {verify_lexical: false}}
+  - {name: L-verifier,      type: ledger, overrides: {use_verifier: false}}
+  - {name: L-facts,         type: ledger, overrides: {use_facts: false}}

@@ -330,6 +330,11 @@ class LLMClient:
                 data = parse_json(text)
                 # Strict providers guarantee the schema; for JSON-mode providers (Ollama,
                 # Sarvam) only top-level keys are enforced here and callers coerce the rest.
+                # A missing list-valued key (e.g. an empty "calc") just means an empty list.
+                if rm.json_mode != "schema" and isinstance(data, dict):
+                    for k, sub in schema.get("properties", {}).items():
+                        if k not in data and sub.get("type") == "array":
+                            data[k] = []
                 errs = (_check_required(schema, data) if rm.json_mode == "schema" else
                         [f"$.{k}: missing" for k in schema.get("required", [])
                          if not isinstance(data, dict) or k not in data])

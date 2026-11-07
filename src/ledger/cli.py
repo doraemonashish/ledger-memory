@@ -99,11 +99,13 @@ def ingest(files: list[Path], user: str = typer.Option(..., help="whose memory")
 def ask(question: str, user: str = typer.Option(...), budget: int = 8000,
         date: str | None = typer.Option(None, help="question date, default now"),
         as_json: bool = typer.Option(False, "--json"), profile: str | None = None,
-        db: Path | None = None):
+        db: Path | None = None,
+        as_of: str | None = typer.Option(None, "--as-of",
+                                         help="answer as memory stood on this date (YYYY-MM-DD)")):
     """Answer a question from memory, with claim-level citations."""
     led, store = _open(profile, db)
     a = led.answer(user, question, parse_date(date) if date else _now(), budget=budget,
-                   save_trace=True)
+                   save_trace=True, as_of=parse_date(as_of) if as_of else None)
     if as_json:
         print(json.dumps(a.to_dict(), indent=2, ensure_ascii=False))
     else:

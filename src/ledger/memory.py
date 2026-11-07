@@ -25,6 +25,7 @@ from .llm import JSONOutputError, LLMClient
 from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
+from .provenance import origin_of
 from .temporal import fmt_day, in_window, resolve_when
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
@@ -50,6 +51,9 @@ class LedgerConfig:
     budget: int = 8000
     use_facts: bool = True            # A1 ablation: False = rounds only, no fact layer
     use_time: bool = True             # A2 ablation: False = no time window, no event dates
+    use_programs: bool = True         # reader states arithmetic, code computes it
+    use_provenance: bool = True       # pasted/quoted content cannot overwrite the user's facts
+    verify_lexical: bool = True       # near-verbatim claims accepted without a model call
     use_supersession: bool = True     # A3 ablation: False = ignore current/superseded status
     use_verifier: bool = True         # A4 ablation: False = trust reader citations
     reader_mode: str = "cn"           # A5 ablation: "direct" = no Chain-of-Note
@@ -80,6 +84,21 @@ class IngestStats:
         d["usage"] = self.usage.to_dict()
         return d
 
+
+# Leave-one-out variants: the name says what is switched off. Shared by the keep-or-drop
+# run (configs/experiments/keep_dev.yaml) and the scenario checker.
+ABLATIONS = {
+    "L-programs": {"use_programs": False},
+    "L-provenance": {"use_provenance": False},
+    "L-lexical": {"verify_lexical": False},
+    "L-verifier": {"use_verifier": False},
+    "L-analysis": {"use_query_analysis": False},
+    "L-time": {"use_time": False},
+    "L-supersession": {"use_supersession": False},
+    "L-facts": {"use_facts": False},
+    "L-notes": {"reader_mode": "direct"},
+    "L-core": {"use_programs": False, "use_provenance": False, "verify_lexical": False},
+}
 
 NO_ANALYSIS = {"rewrites": [], "time_window": {"start": None, "end": None}, "aggregate": False,
                "current_state": False, "about_assistant": False, "advice": False}
@@ -191,10 +210,13 @@ class Ledger:
                 if not src or not text:
                     st.invalid_facts += 1      # no supporting turn found: the fact is not stored
                     continue
+                q = f.get("quoted")
+                origin = origin_of(text, speaker, q is True or str(q).lower() == "true",
+                                   [turns[i]["content"] for i in idx])
                 facts.append({
                     "fid": f"{sid}:f{len(facts)}", "text": text,
                     "kind": f.get("kind") if f.get("kind") in KINDS else "user_fact",
-                    "speaker": speaker, "source_method": method,
+                    "speaker": speaker, "source_method": method, "origin": origin,
                     "entities": [str(e).strip().lower() for e in _as_list(f.get("entities"))][:4],
                     "mentioned_at": day,
                     "event_date": resolve_when(f.get("when") if isinstance(f.get("when"), dict)
@@ -320,9 +342,15 @@ class Ledger:
 
     def answer(self, ns: str, question: str, question_date: str, *, budget: int | None = None,
                config: LedgerConfig | None = None, history: list[dict] | None = None,
-               mode: str | None = None, save_trace: bool = False) -> Answer:
+               mode: str | None = None, save_trace: bool = False,
+               as_of: str | None = None) -> Answer:
+        """as_of: answer as memory stood at that date (later sessions, facts and updates are
+        invisible, and the question is read as if asked then)."""
         cfg = config or self.cfg
         budget = budget or cfg.budget
+        if as_of:
+            question_date = min(question_date, as_of) if question_date else as_of
+        cutoff = as_of[:10] if as_of else None
         t0 = time.time()
         usage = Usage()
         a = self.analyze(question, question_date, usage) if cfg.use_query_analysis else dict(NO_ANALYSIS)
@@ -337,7 +365,9 @@ class Ledger:
         rtable, rtype = ("rounds", "round_key") if cfg.use_facts else ("rounds_raw", "round_raw")
         rscore = rrf(bm25_lists(self.store, ns, rtable, queries, k_r)
                      + dense_lists(self.store, ns, rtype, emb, qvecs, k_r))
-        all_rounds = {r["rid"]: r for r in self.store.rounds(ns)}
+        all_rounds = {r["rid"]: r for r in self.store.rounds(ns)
+                      if not cutoff or r["ts"][:10] <= cutoff}
+        rscore = {rid: v for rid, v in rscore.items() if rid in all_rounds}
         if has_window:
             for rid, r in all_rounds.items():
                 if in_window(r["ts"], tw.get("start"), tw.get("end")):
@@ -349,7 +379,9 @@ class Ledger:
         if cfg.use_facts:
             fscore = rrf(bm25_lists(self.store, ns, "facts", queries, cfg.k_facts)
                          + dense_lists(self.store, ns, "fact", emb, qvecs, cfg.k_facts))
-            all_facts = {r["fid"]: r for r in self.store.facts(ns)}
+            all_facts = {r["fid"]: r for r in self.store.facts(ns)
+                         if not cutoff or r["mentioned_at"] <= cutoff}
+            fscore = {f: v for f, v in fscore.items() if f in all_facts}
             if a["advice"]:
                 prefs = dense_scores(self.store, ns, "fact", emb, qvecs[0])
                 ranked = sorted((f for f in prefs if all_facts.get(f) is not None
@@ -363,6 +395,8 @@ class Ledger:
                     continue
                 if a["about_assistant"] and row["kind"] == "assistant_info":
                     fscore[f] *= 1.5
+                if cfg.use_provenance and _origin(row) == "quoted":
+                    fscore[f] *= 0.5
                 if has_window and in_window(row["event_date"] or row["mentioned_at"],
                                             tw.get("start"), tw.get("end")):
                     fscore[f] += 1 / 61
@@ -383,7 +417,7 @@ class Ledger:
         mem_text, mem_tokens, mem_src = "", 0, set()
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
-                ns, fscore, frows, int(budget * cfg.memory_share), cfg, a)
+                ns, fscore, frows, int(budget * cfg.memory_share), cfg, a, cutoff)
         sessions = self.store.session_map(ns)
         units = []
         for rid in order[:k_r * 2]:
@@ -399,7 +433,8 @@ class Ledger:
         context_ids = set(packed.turn_ids()) | mem_src
 
         rr = read(self.llm, question, question_date, context, context_ids,
-                  mode=mode or cfg.reader_mode, history=history,
+                  mode=mode or cfg.reader_mode, history=history, programs=cfg.use_programs,
+                  extra_instructions=P.PROVENANCE_READER_NOTE if cfg.use_provenance and mode != "chat" else "",
                   stub_input={"excerpts": [(t.tid, t.content) for ts in packed.turns.values()
                                            for t in ts]})
         usage.add(rr.usage)
@@ -410,7 +445,9 @@ class Ledger:
             trows = self.store.turns_by_id(ns, context_ids)
             tmap = {tid: (sessions[r["sid"]]["started_at"], r["role"], r["content"])
                     for tid, r in trows.items()}
-            vr = verify(self.llm, question, text, claims, abstain, tmap)
+            computed = [c["result"] for c in (rr.calc or []) if c.get("result")]
+            vr = verify(self.llm, question, text, claims, abstain, tmap, computed=computed,
+                        lexical=cfg.verify_lexical)
             usage.add(vr.usage)
             text, claims, abstain = vr.text, vr.claims, vr.abstain
             vinfo = {"dropped": vr.dropped, "repaired": vr.repaired, "lexical": vr.lexical,
@@ -421,7 +458,8 @@ class Ledger:
             context_tokens=count_tokens(context), usage=usage,
             latency_ms=(time.time() - t0) * 1000, notes=rr.notes, invalid_cites=rr.invalid_cites,
             debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
-                   "verify": vinfo, "draft": draft, "truncated_units": packed.truncated},
+                   "verify": vinfo, "draft": draft, "calc": rr.calc,
+                   "truncated_units": packed.truncated},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]
@@ -430,13 +468,15 @@ class Ledger:
                                    {"answer": ans.to_dict(), "context": context})
         return ans
 
-    def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict):
+    def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
+                         cutoff: str | None = None):
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
         for fid in ranked:
             chain = [fid]
             if cfg.use_supersession and (a["current_state"] or frows[fid]["superseded_by"]):
-                chain = [r["fid"] for r in self.store.fact_chain(ns, fid)] or [fid]
+                chain = [r["fid"] for r in self.store.fact_chain(ns, fid)
+                         if r["fid"] in frows] or [fid]
             for c in chain:
                 if c not in ordered:
                     ordered.append(c)
@@ -449,8 +489,12 @@ class Ledger:
             if cfg.use_time and r["event_date"]:
                 when += f"; happens/happened {fmt_day(r['event_date'])}"
             status = ""
-            if cfg.use_supersession:
-                status = (f"[superseded on {r['valid_to']}] " if r["superseded_by"] else "[current] ")
+            if cfg.use_provenance and _origin(r) == "quoted":
+                status = "[from pasted content, not the user's own statement] "
+            elif cfg.use_supersession:
+                newer = effective_superseder(r, frows, cfg, cutoff)
+                status = (f"[superseded on {frows[newer]['mentioned_at']}] " if newer
+                          else "[current] ")
             sids = json.loads(r["source_turn_ids"])
             line = f"- {status}({when}) {r['text']} (src: {', '.join(sids)})"
             cost = count_tokens(line)
@@ -462,6 +506,28 @@ class Ledger:
         if len(lines) == 1:
             return "", 0, set()
         return "\n".join(lines), tokens, src
+
+
+def _origin(row) -> str:
+    try:
+        return row["origin"] or row["speaker"] or "user"
+    except (IndexError, KeyError):
+        return row["speaker"] or "user"
+
+
+def effective_superseder(row, frows, cfg: LedgerConfig, cutoff: str | None = None) -> str | None:
+    """The fact that replaced this one, as far as answering is concerned: an update from
+    pasted content does not count (use_provenance), and neither does one made after the
+    as-of date."""
+    sup = row["superseded_by"]
+    if not sup or sup not in frows:
+        return None
+    newer = frows[sup]
+    if cfg.use_provenance and _origin(newer) == "quoted":
+        return None
+    if cutoff and newer["mentioned_at"] > cutoff:
+        return None
+    return sup
 
 
 class _Aligner:

@@ -28,16 +28,17 @@ from rich.table import Table
 
 from ledger.config import load_dotenv, load_profile, repo_root
 from ledger.llm import LLMClient
-from ledger.memory import Ledger, LedgerConfig
+from ledger.memory import ABLATIONS, Ledger, LedgerConfig
 from ledger.store import Store
 from ledger.temporal import parse_date
 from ledger.types import Session, Turn
 
 VARIANTS = {
     "L": {},
-    "L-A1": {"use_facts": False},
+    **ABLATIONS,
     "raw": {"use_facts": False, "use_time": False, "use_supersession": False,
-            "use_verifier": False, "use_query_analysis": False},
+            "use_verifier": False, "use_query_analysis": False, "use_programs": False,
+            "use_provenance": False},
 }
 console = Console()
 
@@ -80,12 +81,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default=None)
     ap.add_argument("--only", help="comma-separated scenario names")
-    ap.add_argument("--variants", default="L", help="comma-separated, or 'all' (L,L-A1,raw)")
+    ap.add_argument("--variants", default="L",  # 'targeted': L everywhere + each scenario's "ablate"
+                    help="comma-separated (L, raw, or any of " + ", ".join(ABLATIONS) + "); "
+                         "'all' = L, L-facts, raw; 'new' = L and the three new features off")
     ap.add_argument("--budget", type=int, default=8000)
     args = ap.parse_args()
     load_dotenv()
     prof = load_profile(args.profile)
-    variants = list(VARIANTS) if args.variants == "all" else args.variants.split(",")
+    targeted = args.variants == "targeted"
+    variants = {"all": ["L", "L-facts", "raw"],
+                "new": ["L", "L-programs", "L-provenance", "L-lexical"],
+                "targeted": ["L"] + sorted(ABLATIONS)}.get(args.variants, args.variants.split(","))
+    unknown = [v for v in variants if v not in VARIANTS]
+    if unknown:
+        sys.exit(f"unknown variants {unknown}; choose from {list(VARIANTS)}")
     root = repo_root()
     out_dir = root / "out" / "scenarios" / prof.name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -104,16 +113,23 @@ def main() -> None:
                     for i, s in enumerate(sc["sessions"])]
         console.print(f"[dim]{sc['name']}: building memory for {len(sessions)} sessions ...[/dim]")
         st = led.ingest(sc["name"], sessions)
+        if sc.get("other_user_sessions"):          # isolation: same store, another user
+            other = [(f"s{i + 1}", Session(f"{sc['name']}-o{i + 1}", parse_date(s["date"]),
+                                           [Turn(t["role"], t["content"]) for t in s["turns"]]))
+                     for i, s in enumerate(sc["other_user_sessions"])]
+            led.ingest(sc["name"] + "-other-user", other)
         console.print(f"[bold]{sc['name']}[/bold]: {len(sessions)} sessions, {st.facts} facts, "
                       f"{st.updates} updates, {st.seconds:.0f}s"
                       + (f"  [red]{len(st.errors)} extraction problems[/red]" if st.errors else ""))
+        mine = ["L"] + [v for v in sc.get("ablate", []) if v in VARIANTS] if targeted else variants
         for q in sc["questions"]:
-            for v in variants:
+            for v in mine:
                 cfg = replace(LedgerConfig(), **VARIANTS[v])
                 t0 = time.time()
                 try:
                     a = led.answer(sc["name"], q["q"], parse_date(q["date"]), budget=args.budget,
-                                   config=cfg)
+                                   config=cfg,
+                                   as_of=parse_date(q["as_of"]) if q.get("as_of") else None)
                     res = check(q, a)
                     rec = {"scenario": sc["name"], "variant": v, "question": q["q"], **res,
                            "answer": a.text, "abstain": a.abstain,
@@ -132,6 +148,7 @@ def main() -> None:
                                  if rec["problems"] else ""))
         store.close()
 
+    variants = [v for v in variants if any(r["variant"] == v for r in rows)]
     table = Table(title=f"Scenario results ({prof.name})")
     table.add_column("scenario")
     for v in variants:
@@ -142,7 +159,7 @@ def main() -> None:
         cells = []
         for v in variants:
             rs = [r for r in rows if r["scenario"] == sc["name"] and r["variant"] == v]
-            cells.append(f"{sum(r['pass'] for r in rs)}/{len(rs)}")
+            cells.append(f"{sum(r['pass'] for r in rs)}/{len(rs)}" if rs else "-")
         table.add_row(sc["name"], *cells)
         md.append(f"| {sc['name']} | " + " | ".join(cells) + " |")
     totals = []
