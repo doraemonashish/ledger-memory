@@ -2,7 +2,7 @@
 cited in DESIGN.md. Bump PROMPT_VERSION when a prompt changes: it is part of each
 run's config hash."""
 
-PROMPT_VERSION = "2026-11-07.1"
+PROMPT_VERSION = "2026-11-07.2"
 
 # --------------------------------------------------------------------- extract
 EXTRACT_SYSTEM = (
@@ -39,7 +39,12 @@ Rules:
   record what the questions reveal about the user (e.g. they have a dog) and the key
   information the assistant gave.
 - At most 25 facts. Also write "digest": 1 to 3 sentences on what this conversation was
-  about, keeping the key specifics."""
+  about, keeping the key specifics.
+
+Example of one fact, stated in turn t2:
+{"text": "The user's sister Priya lives in Mumbai.", "kind": "user_fact", "speaker": "user",
+ "source_turns": [2], "entities": ["sister"],
+ "when": {"kind": "none", "date": null, "days": null, "weekday": null, "direction": null}}"""
 
 _WHEN = {
     "type": "object",

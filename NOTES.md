@@ -17,3 +17,12 @@ iteration log in DESIGN.md at the end.
 - Found and fixed: Rich was swallowing `[...]` in CLI output (supersession status vanished).
 - Next: first paid dev smoke run (20 questions) to measure real cost per question and compare
   Ledger with hybrid RAG (B4) before tuning.
+- First real-model run (local qwen2.5:7b via Ollama on the Windows laptop): answers right and
+  cited, but 0 facts stored. The cached output showed the model writing `"source_turns": [true]`
+  for every fact; the facts themselves were good. Design change: provenance is checked, not
+  trusted. A fact's cited turns must share content with it; otherwise it is aligned to the turn
+  that best supports it (word coverage first, embedding similarity second, same speaker), and
+  the store records `source_method` = extractor | aligned | realigned. Replaying the laptop's
+  exact outputs: 10/10 facts land on the right turn. Also: "moved to Bengaluru" came back as an
+  event, so events may now supersede earlier facts, and entity keys match by word ("city" ~
+  "home city"). Both fixes were found only because a weaker model was run first.

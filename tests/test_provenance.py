@@ -36,9 +36,31 @@ def test_sloppy_model_output_is_coerced(stub_ledger, demo_sessions, monkeypatch)
          "source_turns": ["t0"], "entities": "home city"},
         {"text": "The assistant suggested a schedule.", "kind": "assistant_info",
          "speaker": "assistant", "source_turns": "1", "entities": [], "when": "soon"},
-        {"text": "No source.", "kind": "event", "speaker": "user", "source_turns": ["t99"]},
+        {"text": "Zqx vbn.", "kind": "event", "speaker": "user", "source_turns": ["t99"]},
     ]})
     st = led.ingest("asha", demo_sessions[:1])
     assert st.facts == 2 and st.invalid_facts == 1
     rows = store.facts("asha")
     assert rows[0]["kind"] == "user_fact" and rows[0]["source_turn_ids"] == '["s1:t0"]'
+
+
+def test_garbage_source_ids_are_aligned_to_the_supporting_turn(stub_ledger, demo_sessions,
+                                                               monkeypatch):
+    """A small local model wrote "source_turns": [true]. The fact must still trace to the
+    turn that says it, and the store records that the source was aligned, not extracted."""
+    led, store, _ = stub_ledger
+    monkeypatch.setattr(stub, "_extract", lambda inp: {"digest": "d", "facts": [
+        {"text": "The user is vegetarian and wants nutrition tips.", "kind": "preference",
+         "speaker": "user", "source_turns": [True], "entities": ["diet"]},
+        {"text": "The assistant suggested a banana with peanut butter before long runs.",
+         "kind": "assistant_info", "speaker": "assistant", "source_turns": [True], "entities": []},
+        {"text": "The user lives in Pune.", "kind": "user_fact", "speaker": "user",
+         "source_turns": [3], "entities": ["home city"]},          # wrong turn: t3 is the assistant
+    ]})
+    led.ingest("asha", demo_sessions[:1])
+    rows = {r["text"][:20]: r for r in store.facts("asha")}
+    assert rows["The user is vegetari"]["source_turn_ids"] == '["s1:t2"]'
+    assert rows["The user is vegetari"]["source_method"] == "aligned"
+    assert rows["The assistant sugges"]["source_turn_ids"] == '["s1:t3"]'
+    assert rows["The user lives in Pu"]["source_turn_ids"] == '["s1:t0"]'
+    assert rows["The user lives in Pu"]["source_method"] == "realigned"

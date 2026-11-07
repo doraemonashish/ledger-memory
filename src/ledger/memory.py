@@ -30,9 +30,20 @@ from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
 from .verify import verify
 
-LINKABLE_KINDS = {"user_fact", "preference", "plan"}
+# Anything the user states can update an earlier statement ("moved to Bengaluru" is an
+# event that supersedes "lives in Pune"); the linker decides. Assistant info is excluded.
+LINKABLE_KINDS = {"user_fact", "preference", "plan", "event"}
 KINDS = {"user_fact", "preference", "event", "plan", "assistant_info"}
 LINK_THRESHOLDS = {"e5-small-v2": 0.86, "text-embedding-3-small": 0.6, "hash-512": 0.5}
+# Minimum similarity for aligning a fact to a source turn when the extractor's ids fail.
+ALIGN_THRESHOLDS = {"e5-small-v2": 0.78, "text-embedding-3-small": 0.3, "hash-512": 0.15}
+_TERM = re.compile(r"[a-z0-9]+")
+_STOPW = set("the a an of to in on and or is was were be been i you my your it that this for "
+             "with at by from as are have has had do did user assistant users".split())
+
+
+def _terms(s: str) -> set[str]:
+    return {w for w in _TERM.findall(s.lower()) if w not in _STOPW and len(w) > 1}
 
 
 @dataclass
@@ -149,21 +160,33 @@ class Ledger:
                 if len(st.errors) < 5:
                     st.errors.append(f"{sid}: {ext['error']}")
             digest = (ext.get("digest") or "").strip() or None
+            aligner = _Aligner(self.embedder, turns)
             for f in ext["facts"]:
                 if not isinstance(f, dict):
                     st.invalid_facts += 1
                     continue
-                src = [turn_id(sid, i) for i in _turn_indices(f.get("source_turns"))
-                       if 0 <= i < len(turns)]
                 text = str(f.get("text", "")).strip()
+                speaker = "assistant" if str(f.get("speaker", "")).lower() == "assistant" else "user"
+                idx = [i for i in _turn_indices(f.get("source_turns")) if 0 <= i < len(turns)]
+                # Provenance is checked, not trusted: cited turns must share content with the
+                # fact; otherwise the fact is aligned to the turn that best supports it.
+                method = "extractor"
+                if text and (not idx or not any(_terms(text) & _terms(turns[i]["content"])
+                                                for i in idx)):
+                    best = aligner.best(text, speaker, ALIGN_THRESHOLDS.get(self.embedder.name, 0.5))
+                    if best is not None:
+                        method = "aligned" if not idx else "realigned"
+                        idx = [best]
+                    elif not idx:
+                        idx = []
+                src = [turn_id(sid, i) for i in idx]
                 if not src or not text:
-                    st.invalid_facts += 1      # provenance by construction: no valid source, no fact
+                    st.invalid_facts += 1      # no supporting turn found: the fact is not stored
                     continue
                 facts.append({
                     "fid": f"{sid}:f{len(facts)}", "text": text,
                     "kind": f.get("kind") if f.get("kind") in KINDS else "user_fact",
-                    "speaker": "assistant" if str(f.get("speaker", "")).lower() == "assistant"
-                               else "user",
+                    "speaker": speaker, "source_method": method,
                     "entities": [str(e).strip().lower() for e in _as_list(f.get("entities"))][:4],
                     "mentioned_at": day,
                     "event_date": resolve_when(f.get("when") if isinstance(f.get("when"), dict)
@@ -202,11 +225,13 @@ class Ledger:
         ids, mat = self.store.vectors(ns, "fact", self.embedder.name)
         id_pos = {fid: k for k, fid in enumerate(ids)}
         pairs = []  # (new_idx, old_fid)
+        old_ents = {fid: _entity_words(json.loads(r["entities"] or "[]"))
+                    for fid, r in old_rows.items()}
         for i, f in new:
-            ents = set(f["entities"])
+            ents = _entity_words(f["entities"])
             cands: list[str] = []
-            for fid, r in old_rows.items():
-                if ents & set(json.loads(r["entities"] or "[]")):
+            for fid in old_rows:
+                if ents & old_ents[fid]:
                     cands.append(fid)
             if len(ids):
                 sims = mat @ fact_v[i]
@@ -419,6 +444,41 @@ class Ledger:
         if len(lines) == 1:
             return "", 0, set()
         return "\n".join(lines), tokens, src
+
+
+class _Aligner:
+    """Finds the session turn that best supports a fact: same speaker preferred, scored by
+    embedding similarity plus shared content words. Turn vectors are computed lazily."""
+
+    def __init__(self, embedder, turns: list[dict]) -> None:
+        self.embedder, self.turns, self._vecs = embedder, turns, None
+
+    def best(self, text: str, speaker: str, threshold: float) -> int | None:
+        if not self.turns:
+            return None
+        if self._vecs is None:
+            self._vecs = self.embedder.embed([truncate_tokens(t["content"], 500, marker="")
+                                              for t in self.turns])
+        q = self.embedder.embed([text], kind="query")[0]
+        sims = self._vecs @ q
+        cand = [i for i, t in enumerate(self.turns) if t["role"] == speaker] or \
+            list(range(len(self.turns)))
+        ft = _terms(text)
+        # Word coverage dominates (a fact's specific words should appear in its source turn);
+        # embedding similarity breaks ties and handles paraphrase.
+        score = {i: float(sims[i]) + 0.5 * len(ft & _terms(self.turns[i]["content"])) / max(1, len(ft))
+                 for i in cand}
+        i = max(score, key=score.get)
+        shared = len(ft & _terms(self.turns[i]["content"]))
+        if sims[i] >= threshold or shared >= 2 or (shared and shared == len(ft)):
+            return i
+        return None
+
+
+def _entity_words(ents) -> set[str]:
+    """Entity keys compared by their words, so "home city" and "city" match."""
+    return {w for e in ents for w in _TERM.findall(str(e).lower())
+            if w not in _STOPW and len(w) > 2}
 
 
 def _as_list(x) -> list:
