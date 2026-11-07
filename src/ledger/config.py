@@ -10,6 +10,18 @@ from typing import Any
 import yaml
 
 
+def load_dotenv(path: Path | None = None) -> None:
+    """Load KEY=VALUE lines from .env (cwd, then repo root) without overriding real env vars."""
+    for p in [path] if path else [Path.cwd() / ".env", repo_root() / ".env"]:
+        if p and p.exists():
+            for line in p.read_text().splitlines():
+                if "=" in line and not line.lstrip().startswith("#"):
+                    k, v = line.split("=", 1)
+                    if v.strip():
+                        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            return
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 

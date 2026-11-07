@@ -26,7 +26,7 @@ from pathlib import Path
 import yaml
 
 from ledger import prompts as P
-from ledger.config import load_profile, repo_root
+from ledger.config import load_dotenv, load_profile, repo_root
 from ledger.embed import make_embedder
 from ledger.llm import BudgetExceeded, LLMClient
 from ledger.memory import Ledger, LedgerConfig
@@ -94,6 +94,7 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--skip-report", action="store_true")
     args = ap.parse_args(argv)
 
+    load_dotenv()
     cfg = load_config(args.config)
     if args.limit is not None:
         cfg["limit"] = args.limit

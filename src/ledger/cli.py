@@ -17,7 +17,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from .config import load_profile
+from .config import load_dotenv, load_profile
 from .llm import LLMClient
 from .memory import Ledger
 from .store import Store
@@ -31,21 +31,12 @@ HOME = Path(os.environ.get("LEDGER_HOME", Path.home() / ".ledger"))
 
 
 def _open(profile: Optional[str], db: Optional[Path]) -> tuple[Ledger, Store]:
-    _load_dotenv()
+    load_dotenv()
     store = Store(db or Path(os.environ.get("LEDGER_DB", HOME / "ledger.db")))
     prof = load_profile(profile)
     llm = LLMClient(prof, Path(os.environ.get("LEDGER_CACHE", HOME / "llm_cache.db")))
     return Ledger(store, llm), store
 
-
-def _load_dotenv() -> None:
-    p = Path.cwd() / ".env"
-    if p.exists():
-        for line in p.read_text().splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                k, v = line.split("=", 1)
-                if v.strip():
-                    os.environ.setdefault(k.strip(), v.strip())
 
 
 def _now() -> str:
