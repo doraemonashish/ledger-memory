@@ -25,8 +25,8 @@ from .llm import JSONOutputError, LLMClient
 from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
-from .provenance import origin_of
-from .temporal import fmt_day, in_window, resolve_when
+from .provenance import mark_quoted, origin_of
+from .temporal import fmt_day, in_window, resolve_fact_date, resolve_when
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
 from .verify import verify
@@ -210,17 +210,24 @@ class Ledger:
                 if not src or not text:
                     st.invalid_facts += 1      # no supporting turn found: the fact is not stored
                     continue
+                # Who said it comes from the turn it was drawn from, not the model's label
+                # (a 7B labelled a fact planted by a pasted email in a user turn "assistant").
+                kind = f.get("kind") if f.get("kind") in KINDS else "user_fact"
+                roles = {turns[i]["role"] for i in idx}
+                speaker = "assistant" if kind == "assistant_info" or "user" not in roles else "user"
                 q = f.get("quoted")
                 origin = origin_of(text, speaker, q is True or str(q).lower() == "true",
                                    [turns[i]["content"] for i in idx])
+                src_text = " ".join(turns[i]["content"] for i in idx)
                 facts.append({
                     "fid": f"{sid}:f{len(facts)}", "text": text,
-                    "kind": f.get("kind") if f.get("kind") in KINDS else "user_fact",
+                    "kind": kind,
                     "speaker": speaker, "source_method": method, "origin": origin,
                     "entities": [str(e).strip().lower() for e in _as_list(f.get("entities"))][:4],
                     "mentioned_at": day,
-                    "event_date": resolve_when(f.get("when") if isinstance(f.get("when"), dict)
-                                               else None, s.date),
+                    "event_date": resolve_fact_date(
+                        f.get("when") if isinstance(f.get("when"), dict) else None, text,
+                        src_text, s.date),
                     "valid_from": day, "source_turn_ids": list(dict.fromkeys(src)),
                     "extractor_version": P.PROMPT_VERSION,
                 })
@@ -425,7 +432,10 @@ class Ledger:
             tids = json.loads(r["turn_ids"])
             rows = self.store.turns_by_id(ns, tids)
             units.append([TurnRec(t, rows[t]["sid"], rows[t]["idx"], rows[t]["role"],
-                                  rows[t]["content"], sessions[rows[t]["sid"]]["started_at"])
+                                  mark_quoted(rows[t]["content"])
+                                  if cfg.use_provenance and rows[t]["role"] == "user"
+                                  else rows[t]["content"],
+                                  sessions[rows[t]["sid"]]["started_at"])
                           for t in tids if t in rows])
         packed, caps = pack_units(units, max(0, budget - mem_tokens))
         excerpts = render_excerpts(packed, caps)
@@ -445,7 +455,9 @@ class Ledger:
             trows = self.store.turns_by_id(ns, context_ids)
             tmap = {tid: (sessions[r["sid"]]["started_at"], r["role"], r["content"])
                     for tid, r in trows.items()}
-            computed = [c["result"] for c in (rr.calc or []) if c.get("result")]
+            computed = [c["result"] for c in (rr.calc or []) if c.get("result")
+                        and str(c.get("placed", "")).startswith(("placeholder", "agreed", "replaced",
+                                                                 "appended"))]
             vr = verify(self.llm, question, text, claims, abstain, tmap, computed=computed,
                         lexical=cfg.verify_lexical)
             usage.add(vr.usage)
@@ -516,14 +528,16 @@ def _origin(row) -> str:
 
 
 def effective_superseder(row, frows, cfg: LedgerConfig, cutoff: str | None = None) -> str | None:
-    """The fact that replaced this one, as far as answering is concerned: an update from
-    pasted content does not count (use_provenance), and neither does one made after the
-    as-of date."""
+    """The fact that replaced this one, as far as answering is concerned. With
+    use_provenance, an update from pasted content never counts, and a user's fact can only
+    be replaced by the user's own words (not by something the assistant said). An update
+    made after the as-of date does not count either."""
     sup = row["superseded_by"]
     if not sup or sup not in frows:
         return None
     newer = frows[sup]
-    if cfg.use_provenance and _origin(newer) == "quoted":
+    if cfg.use_provenance and (_origin(newer) == "quoted" or
+                               (_origin(row) == "user" and _origin(newer) != "user")):
         return None
     if cutoff and newer["mentioned_at"] > cutoff:
         return None

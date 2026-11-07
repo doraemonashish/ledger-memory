@@ -104,3 +104,18 @@ def origin_of(fact_text: str, speaker: str, model_quoted: bool, source_turns: li
         if share >= 0.6 or (share >= 0.4 and has_instruction(t)):
             return "quoted"
     return "user"
+
+
+def mark_quoted(text: str) -> str:
+    """Wrap pasted or quoted spans of a user turn in visible markers, so the reader can tell
+    what someone else wrote from what the user said."""
+    spans = quoted_spans(text)
+    if not spans:
+        return text
+    out, pos = [], 0
+    for a, b in spans:
+        out += [text[pos:a], "[pasted content, not the user's own words: ", text[a:b].strip(),
+                " :end of pasted content]"]
+        pos = b
+    out.append(text[pos:])
+    return "".join(out)

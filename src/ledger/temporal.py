@@ -85,6 +85,44 @@ def resolve_phrase(phrase: str | None, session_iso: str) -> str | None:
     return None
 
 
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
+           "september", "october", "november", "december"]
+
+
+def date_is_grounded(iso: str, source_text: str) -> bool:
+    """An absolute date from the model is trusted only if the conversation states it: its
+    year, or its month (name or 3-letter form) with its day number, appears in the text."""
+    try:
+        d = date.fromisoformat(iso[:10])
+    except ValueError:
+        return False
+    t = source_text.lower()
+    if str(d.year) in t or iso[:10] in t:
+        return True
+    month = _MONTHS[d.month - 1]
+    has_month = month in t or re.search(r"\b" + month[:3] + r"\b", t) is not None
+    return has_month and re.search(rf"\b0?{d.day}(st|nd|rd|th)?\b", t) is not None
+
+
+def resolve_fact_date(when: dict | None, fact_text: str, source_text: str,
+                      session_iso: str) -> str | None:
+    """Event date for an extracted fact, checked rather than trusted:
+    1. relative words code can read ("today", "last Sunday") in the model's phrase or in
+       the fact itself;
+    2. otherwise the model's structured reading, except that an absolute date must be
+       stated in the conversation (a 7B model stored "adopted a puppy today", said on
+       2026-03-02, as 2023-04-15)."""
+    for phrase in ((when or {}).get("phrase"), fact_text):
+        r = resolve_phrase(str(phrase), session_iso) if phrase else None
+        if r:
+            return r
+    r = resolve_when(when, session_iso)
+    if r and (when or {}).get("kind") in ("absolute", "date") and \
+            not date_is_grounded(r, source_text):
+        return None
+    return r
+
+
 def resolve_when(when: dict | None, session_iso: str) -> str | None:
     """Resolve an extracted 'when' object to an absolute YYYY-MM-DD, or None. The literal
     phrase, when code can read it, wins over the model's own arithmetic."""

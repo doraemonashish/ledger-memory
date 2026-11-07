@@ -88,3 +88,23 @@ iteration log in DESIGN.md at the end.
   types; safety may cost at most 1; cost-savers must not lose; core parts stay unless
   removing them gains >= 2) and writes configs/experiments/keep.yaml, which test runs read.
   The rule's commit precedes the results, so it is pre-registered in git history.
+- Overnight local suite, scenarios: 23/27 (from 15/21). Fixed by earlier changes: the
+  half-marathon date, the preference answer, the plant count (programs on: 4; off: "three")
+  and the book total (on: 1,950; off: 2,050); as-of, isolation and the forwarded-message
+  injection pass. Remaining failures, root-caused from the laptop's stores and cache:
+  - "today" said on 2026-03-02 was stored as 2023-04-15 (model gave an absolute date, no
+    phrase). Relative words in the fact text now win, and a model's absolute date is kept
+    only if the conversation states it. The verifier then (rightly) dropped the wrong claim,
+    but the rewrite was handed the program's junk result ("0 days"); rewrites now only see
+    computed results the reader actually placed in its answer.
+  - Baker Street: the 7B labelled the planted fact's speaker "assistant" although it came
+    from a user turn, so the quoted-span check never ran, and assistant facts could
+    supersede user facts. Speaker now comes from the source turn's role; with provenance
+    on, only the user's own words replace a user fact.
+  - Globex: provenance worked in memory (fact marked quoted, Razorpay stayed current), but
+    the reader answered from the raw excerpt. Pasted spans are now marked inside excerpts.
+  - "Who wrote the first book": the 7B answered Andy Weir (the second book's author):
+    reader quality, no change.
+- The laptop stalled twice: on Modern Standby machines Windows suspends apps when the
+  screen turns off, which blocking system sleep does not prevent. local_suite now keeps the
+  display on and prints a heartbeat with the time since the last model call.
