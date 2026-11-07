@@ -26,7 +26,7 @@ from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
 from .provenance import mark_quoted, origin_of
-from .temporal import fmt_day, in_window, resolve_fact_date, resolve_when
+from .temporal import fmt_day, in_window, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
 from .verify import verify
