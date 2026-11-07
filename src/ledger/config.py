@@ -14,7 +14,7 @@ def load_dotenv(path: Path | None = None) -> None:
     """Load KEY=VALUE lines from .env (cwd, then repo root) without overriding real env vars."""
     for p in [path] if path else [Path.cwd() / ".env", repo_root() / ".env"]:
         if p and p.exists():
-            for line in p.read_text().splitlines():
+            for line in p.read_text(encoding="utf-8").splitlines():
                 if "=" in line and not line.lstrip().startswith("#"):
                     k, v = line.split("=", 1)
                     if v.strip():
@@ -68,7 +68,7 @@ class Profile:
 
 def load_profile(name: str | None = None, path: Path | None = None) -> Profile:
     name = name or os.environ.get("LEDGER_PROFILE", "openai")
-    cfg: dict[str, Any] = yaml.safe_load((path or _models_config_path()).read_text())
+    cfg: dict[str, Any] = yaml.safe_load((path or _models_config_path()).read_text(encoding="utf-8"))
     if name not in cfg["profiles"]:
         raise KeyError(f"unknown profile {name!r}; known: {sorted(cfg['profiles'])}")
     prof = cfg["profiles"][name]

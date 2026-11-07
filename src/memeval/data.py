@@ -60,7 +60,7 @@ def load_longmemeval(path: str | Path, expect_sha256: str | None = None) -> list
         if got != expect_sha256:
             raise ValueError(f"{path.name}: sha256 {got[:12]}... does not match manifest "
                              f"{expect_sha256[:12]}...; re-download or update data/manifest.json")
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8"))
     out = []
     for item in raw:
         sessions = []

@@ -113,7 +113,7 @@ def main() -> None:
         items.append(it)
     out = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "mini_longmemeval.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(items, indent=1))
+    out.write_text(json.dumps(items, indent=1), encoding="utf-8", newline="\n")
     print(f"wrote {len(items)} questions to {out}")
 
 

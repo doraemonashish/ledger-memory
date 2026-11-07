@@ -41,7 +41,7 @@ def _budget_label(b) -> str:
 
 def build_report(run_dir: str | Path) -> Path:
     run_dir = Path(run_dir)
-    meta = json.loads((run_dir / "run.json").read_text())
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     cfg = meta["config"]
     root = repo_root()
     import os
@@ -52,11 +52,11 @@ def build_report(run_dir: str | Path) -> Path:
     judgments = read_jsonl(run_dir / "judge.jsonl")
     groups = build_rows(questions, answers, judgments)
     if not groups:
-        (out / "README.md").write_text("No judged answers yet.\n")
+        (out / "README.md").write_text("No judged answers yet.\n", encoding="utf-8", newline="\n")
         return out
 
     metrics = {f"{s}@{_budget_label(b)}": aggregate(rows) for (s, b), rows in groups.items()}
-    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8", newline="\n")
     order = [s["name"] for s in cfg["systems"]]
     keys = sorted(groups, key=lambda k: (order.index(k[0]) if k[0] in order else 99,
                                          -1 if k[1] is None else k[1]))
@@ -150,7 +150,7 @@ def build_report(run_dir: str | Path) -> Path:
         for st, rs in sorted(stages.items(), key=lambda kv: -len(kv[1])):
             fl.append(f"| {st} | {len(rs)} | {', '.join(r['qid'] for r in rs[:12])}"
                       f"{' …' if len(rs) > 12 else ''} |")
-        (out / "failures.md").write_text("\n".join(fl) + "\n")
+        (out / "failures.md").write_text("\n".join(fl) + "\n", encoding="utf-8", newline="\n")
         md += ["", "## Where the reference system fails", ""] + fl[2:]
 
     # ------------------------------------------------------- budget sweep plot
@@ -163,10 +163,10 @@ def build_report(run_dir: str | Path) -> Path:
         _plot_sweep(sweep, groups, out / "accuracy_vs_budget.png", order)
         md += ["", "## Accuracy vs context budget", "", "![accuracy vs budget](accuracy_vs_budget.png)"]
 
-    (out / "README.md").write_text("\n".join(md) + "\n")
+    (out / "README.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
 
     # ------------------------------------------------- per-question CSV + hyps
-    with (out / "per_question.csv").open("w", newline="") as f:
+    with (out / "per_question.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["system", "budget", "qid", "qtype", "abstention", "correct", "abstain",
                     "ev_session_recall", "cite_prec_session", "context_tokens", "usd"])
@@ -178,7 +178,7 @@ def build_report(run_dir: str | Path) -> Path:
     hyp = out / "hyp"
     hyp.mkdir(exist_ok=True)
     for (s, b), rows in groups.items():
-        with (hyp / f"{s}_{_budget_label(b)}.jsonl").open("w") as f:
+        with (hyp / f"{s}_{_budget_label(b)}.jsonl").open("w", encoding="utf-8", newline="\n") as f:
             for r in rows:
                 f.write(json.dumps({"question_id": r["qid"], "hypothesis": r["text"]}) + "\n")
     print(f"report: {out}/README.md")

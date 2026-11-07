@@ -245,7 +245,7 @@ class LLMClient:
                "usd": usage.usd, "cached": cached}
         with self._lock:
             self.usage_log.parent.mkdir(parents=True, exist_ok=True)
-            with self.usage_log.open("a") as f:
+            with self.usage_log.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(rec) + "\n")
 
     def _call_validated(self, rm, messages, schema, schema_name, tag, temperature, max_tokens,

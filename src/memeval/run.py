@@ -64,18 +64,18 @@ class JsonlWriter:
         path.parent.mkdir(parents=True, exist_ok=True)
 
     def write(self, rec: dict) -> None:
-        with self.lock, self.path.open("a") as f:
+        with self.lock, self.path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def load_config(path: str) -> dict:
-    cfg = yaml.safe_load(Path(path).read_text())
+    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     base = cfg.pop("extends", None)
     if base:
         parent = load_config(str(Path(path).parent / base))
@@ -119,9 +119,9 @@ def main(argv: list[str] | None = None) -> Path:
     manifest = {}
     mpath = root / "data" / "manifest.json"
     if mpath.exists() and cfg.get("manifest_key"):
-        manifest = json.loads(mpath.read_text())["files"].get(cfg["manifest_key"], {})
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))["files"].get(cfg["manifest_key"], {})
     questions = load_longmemeval(root / cfg["dataset"], manifest.get("sha256"))
-    subset = json.loads((root / cfg["subset"]).read_text()) if cfg.get("subset") else None
+    subset = json.loads((root / cfg["subset"]).read_text(encoding="utf-8")) if cfg.get("subset") else None
     qs = select(questions, subset, split, cfg.get("limit"))
 
     systems = [make_system(s) for s in cfg["systems"]]
@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> Path:
     (run_dir / "run.json").write_text(json.dumps({
         "name": name, "config": cfg, "git_sha": git_sha(), "frozen": frozen(),
         "profile": profile.name, "system_hashes": sys_hash, "n_questions": len(qs),
-        "started_at": time.time()}, indent=2, default=str))
+        "started_at": time.time()}, indent=2, default=str), encoding="utf-8", newline="\n")
 
     answers_w = JsonlWriter(run_dir / "answers.jsonl")
     ingest_w = JsonlWriter(run_dir / "ingest.jsonl")

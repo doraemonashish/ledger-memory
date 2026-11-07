@@ -33,7 +33,7 @@ def main() -> None:
     ap.add_argument("--with-m", action="store_true")
     args = ap.parse_args()
     RAW.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {
         "source": BASE, "files": {}}
     keys = ["longmemeval_s", "longmemeval_oracle"] + (["longmemeval_m"] if args.with_m else [])
     for key in keys:
@@ -49,7 +49,7 @@ def main() -> None:
         manifest["files"][key] = {"file": f"data/raw/{fname}", "sha256": sha,
                                   "bytes": dest.stat().st_size}
         print(f"ok  {fname}  sha256={sha[:16]}...  {'(pinned)' if pinned else '(recorded)'}")
-    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"manifest: {MANIFEST.relative_to(ROOT)}")
 
 

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_demo_sessions() -> list[Session]:
     out = []
     for name in ["asha_s1.json", "asha_s2.json"]:
-        j = json.loads((ROOT / "demo" / name).read_text())
+        j = json.loads((ROOT / "demo" / name).read_text(encoding="utf-8"))
         out.append(Session(j["source_id"], j["date"],
                            [Turn(t["role"], t["content"]) for t in j["turns"]]))
     return out

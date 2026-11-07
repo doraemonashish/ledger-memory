@@ -11,23 +11,23 @@ def test_fixture_experiment_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setenv("LEDGER_RESULTS_DIR", str(tmp_path / "results"))
     cfg = tmp_path / "fx.yaml"
     root = os.path.dirname(os.path.dirname(__file__))
-    cfg.write_text(open(os.path.join(root, "configs/experiments/fixture.yaml")).read()
+    cfg.write_text(open(os.path.join(root, "configs/experiments/fixture.yaml"), encoding="utf-8").read()
                    .replace("extends: base.yaml", f"extends: {root}/configs/experiments/base.yaml")
                    .replace("cache/fixture_cache.db", str(tmp_path / "cache.db"))
-                   .replace("stores/fixture", str(tmp_path / "stores")))
+                   .replace("stores/fixture", str(tmp_path / "stores")), encoding="utf-8", newline="\n")
     run_dir = runmod.main([str(cfg)])
-    answers = [json.loads(l) for l in (run_dir / "answers.jsonl").read_text().splitlines()]
+    answers = [json.loads(l) for l in (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
     systems = {a["system"] for a in answers}
     assert systems == {"B0", "B1", "B1t", "B2", "B3", "B4", "B5", "B6", "L", "O"}
-    assert not (run_dir / "errors.jsonl").exists(), (run_dir / "errors.jsonl").read_text()
-    judged = (run_dir / "judge.jsonl").read_text().splitlines()
+    assert not (run_dir / "errors.jsonl").exists(), (run_dir / "errors.jsonl").read_text(encoding="utf-8")
+    judged = (run_dir / "judge.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(judged) == len(answers)
-    readme = (tmp_path / "results" / "fixture" / "README.md").read_text()
+    readme = (tmp_path / "results" / "fixture" / "README.md").read_text(encoding="utf-8")
     assert "## Main results" in readme and "McNemar" in readme
     assert (tmp_path / "results" / "fixture" / "accuracy_vs_budget.png").exists()
     # Rerun resumes: nothing new is answered.
     runmod.main([str(cfg)])
-    again = (run_dir / "answers.jsonl").read_text().splitlines()
+    again = (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(again) == len(answers)
 
 

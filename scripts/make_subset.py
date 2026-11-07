@@ -33,10 +33,10 @@ def main() -> None:
     text = json.dumps(sub, indent=1) + "\n"
     out = Path(args.out)
     if args.check:
-        same = out.exists() and out.read_text() == text
+        same = out.exists() and out.read_text(encoding="utf-8") == text
         print("subset reproduced exactly" if same else "MISMATCH: subset differs")
         sys.exit(0 if same else 1)
-    out.write_text(text)
+    out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {out}: dev={len(sub['dev'])} test={len(sub['test'])} m_slice={len(sub['m_slice'])}")
     print("test counts:", sub["counts"]["test"])
 

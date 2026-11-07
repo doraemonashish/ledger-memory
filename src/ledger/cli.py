@@ -46,7 +46,7 @@ def _now() -> str:
 def _read_sessions(paths: list[Path]) -> list[Session]:
     out = []
     for p in paths:
-        data = json.loads(p.read_text())
+        data = json.loads(p.read_text(encoding="utf-8"))
         for j in data if isinstance(data, list) else [data]:
             out.append(Session(source_id=j.get("source_id") or f"{p.stem}-{len(out)}",
                                date=parse_date(j["date"]),
@@ -147,7 +147,7 @@ def trace(answer_id: str = typer.Argument("last"), user: str = typer.Option(...)
     t = tr.collect(store, user, rec)
     if html:
         html.parent.mkdir(parents=True, exist_ok=True)
-        html.write_text(tr.to_html(t))
+        html.write_text(tr.to_html(t), encoding="utf-8", newline="\n")
         console.print(f"wrote {html}")
     else:
         console.print(tr.to_text(t), markup=False)
