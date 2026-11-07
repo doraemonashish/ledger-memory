@@ -1,0 +1,11 @@
+# Fully local run with Ollama (no API key). Slow on a laptop; keep it small.
+extends: base.yaml
+name: local_smoke
+profile: ollama
+split: dev
+limit: 5
+question_workers: 1
+extract_workers: 2
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}

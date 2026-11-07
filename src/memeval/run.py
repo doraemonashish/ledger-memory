@@ -1,0 +1,233 @@
+"""Run an experiment: systems x questions x budgets -> raw outputs -> judge -> report.
+
+    uv run python -m memeval.run configs/experiments/dev_smoke.yaml
+    uv run python -m memeval.run configs/experiments/main_test.yaml --skip-judge
+
+Raw outputs land in runs/<name>/ (answers.jsonl, judge.jsonl, ingest.jsonl,
+usage.jsonl, run.json). Rows are keyed by a config hash, so reruns resume instead of
+recomputing, and every number in results/ can be rebuilt from these files offline.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import yaml
+
+from ledger import prompts as P
+from ledger.config import load_profile, repo_root
+from ledger.embed import make_embedder
+from ledger.llm import BudgetExceeded, LLMClient
+from ledger.memory import Ledger, LedgerConfig
+from ledger.store import Store
+
+from .data import load_longmemeval, select
+from .judge import judge_one
+from .systems import Ctx, make_system, strip_question_sessions
+
+
+def git_sha() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo_root(),
+                                       text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return "unknown"
+
+
+def frozen() -> bool:
+    try:
+        out = subprocess.check_output(["git", "tag", "-l", "v-frozen"], cwd=repo_root(), text=True)
+        return out.strip() == "v-frozen"
+    except Exception:
+        return False
+
+
+def config_hash(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+class JsonlWriter:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.lock = threading.Lock()
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    def write(self, rec: dict) -> None:
+        with self.lock, self.path.open("a") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+
+
+def load_config(path: str) -> dict:
+    cfg = yaml.safe_load(Path(path).read_text())
+    base = cfg.pop("extends", None)
+    if base:
+        parent = load_config(str(Path(path).parent / base))
+        parent.update(cfg)
+        cfg = parent
+    return cfg
+
+
+def main(argv: list[str] | None = None) -> Path:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("config")
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--split")
+    ap.add_argument("--systems", help="comma-separated subset of system names")
+    ap.add_argument("--skip-judge", action="store_true")
+    ap.add_argument("--skip-report", action="store_true")
+    args = ap.parse_args(argv)
+
+    cfg = load_config(args.config)
+    if args.limit is not None:
+        cfg["limit"] = args.limit
+    if args.split:
+        cfg["split"] = args.split
+    root = repo_root()
+    name = cfg["name"]
+    run_dir = Path(os.environ.get("LEDGER_RUNS_DIR", root / "runs")) / name
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    split = cfg.get("split", "dev")
+    if split == "test" and not frozen() and os.environ.get("LEDGER_ALLOW_TEST") != "1":
+        sys.exit("refusing to run the test split before the git tag v-frozen exists "
+                 "(tune on dev, freeze configs, then `git tag v-frozen`)")
+
+    profile = load_profile(cfg.get("profile"))
+    llm = LLMClient(profile, root / cfg.get("cache", "cache/llm_cache.db"),
+                    usage_log=run_dir / "usage.jsonl")
+    embedder = make_embedder(profile.embedder, llm)
+    lcfg = replace(LedgerConfig(), **cfg.get("ledger", {}))
+
+    manifest = {}
+    mpath = root / "data" / "manifest.json"
+    if mpath.exists() and cfg.get("manifest_key"):
+        manifest = json.loads(mpath.read_text())["files"].get(cfg["manifest_key"], {})
+    questions = load_longmemeval(root / cfg["dataset"], manifest.get("sha256"))
+    subset = json.loads((root / cfg["subset"]).read_text()) if cfg.get("subset") else None
+    qs = select(questions, subset, split, cfg.get("limit"))
+
+    systems = [make_system(s) for s in cfg["systems"]]
+    if args.systems:
+        keep = set(args.systems.split(","))
+        systems = [s for s in systems if s.name in keep]
+    budgets = cfg.get("budgets", [8000])
+    need_store = any(s.needs_store for s in systems)
+    need_facts = any(s.needs_facts for s in systems)
+
+    base_hash = {"prompt_version": P.PROMPT_VERSION, "embedder": embedder.name,
+                 "reader": profile.role("reader").model,
+                 "extractor": profile.role("extractor").model, "ledger": asdict(lcfg)}
+    sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params]})
+                for s in systems}
+    (run_dir / "run.json").write_text(json.dumps({
+        "name": name, "config": cfg, "git_sha": git_sha(), "frozen": frozen(),
+        "profile": profile.name, "system_hashes": sys_hash, "n_questions": len(qs),
+        "started_at": time.time()}, indent=2, default=str))
+
+    answers_w = JsonlWriter(run_dir / "answers.jsonl")
+    ingest_w = JsonlWriter(run_dir / "ingest.jsonl")
+    err_w = JsonlWriter(run_dir / "errors.jsonl")
+    done = {(r["qid"], r["system"], r["budget"], r["config_hash"])
+            for r in read_jsonl(run_dir / "answers.jsonl")}
+    store_dir = root / cfg.get("store_dir", "stores/default")
+    stop = threading.Event()
+
+    def run_question(q):
+        if stop.is_set():
+            return
+        sessions = strip_question_sessions(q)
+        store = ledger = None
+        try:
+            if need_store:
+                store = Store(store_dir / f"{q.qid}.db")
+                ledger = Ledger(store, llm, lcfg, embedder)
+                st = ledger.ingest(q.qid, sessions, extract=need_facts,
+                                   workers=cfg.get("extract_workers", 8))
+                if st.sessions:
+                    ingest_w.write({"qid": q.qid, **st.to_dict()})
+            ctx = Ctx(q, sessions, llm, store, ledger)
+            for s in systems:
+                sb = [None] if s.params.get("unbudgeted") else budgets
+                for b in sb:
+                    key = (q.qid, s.name, b, sys_hash[s.name])
+                    if key in done:
+                        continue
+                    try:
+                        a = s.answer(ctx, b)
+                        answers_w.write({"qid": q.qid, "system": s.name, "budget": b,
+                                         "config_hash": sys_hash[s.name], "answer": a.to_dict(),
+                                         "ts": time.time()})
+                    except BudgetExceeded:
+                        stop.set()
+                        raise
+                    except Exception as e:
+                        err_w.write({"qid": q.qid, "system": s.name, "budget": b,
+                                     "error": repr(e), "trace": traceback.format_exc()})
+        finally:
+            if store:
+                store.close()
+
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=cfg.get("question_workers", 4)) as ex:
+        futs = {ex.submit(run_question, q): q.qid for q in qs}
+        for i, f in enumerate(as_completed(futs), 1):
+            try:
+                f.result()
+            except BudgetExceeded as e:
+                print(f"STOPPED: {e}", flush=True)
+            except Exception as e:  # ingest-level failure
+                err_w.write({"qid": futs[f], "error": repr(e), "trace": traceback.format_exc()})
+            if i % 5 == 0 or i == len(futs):
+                print(f"[{name}] {i}/{len(futs)} questions  {time.time() - t0:.0f}s  "
+                      f"spend ${llm.total_spend():.2f}", flush=True)
+
+    if not args.skip_judge:
+        run_judge(run_dir, qs, llm, cfg.get("judge_role", "dev_judge"))
+    if not args.skip_report:
+        from .report import build_report
+        build_report(run_dir)
+    return run_dir
+
+
+def run_judge(run_dir: Path, qs, llm: LLMClient, role: str, workers: int = 8) -> None:
+    by_id = {q.qid: q for q in qs}
+    judge_model = llm.profile.role(role).model
+    judged = {(r["qid"], r["system"], r["budget"], r["config_hash"], r["judge_model"])
+              for r in read_jsonl(run_dir / "judge.jsonl")}
+    w = JsonlWriter(run_dir / "judge.jsonl")
+    todo = [r for r in read_jsonl(run_dir / "answers.jsonl")
+            if r["qid"] in by_id and (r["qid"], r["system"], r["budget"], r["config_hash"],
+                                      judge_model) not in judged]
+
+    def one(r):
+        q = by_id[r["qid"]]
+        ok, label = judge_one(llm, role, q.qtype, q.is_abstention, q.question, q.answer,
+                              r["answer"]["text"])
+        w.write({"qid": r["qid"], "system": r["system"], "budget": r["budget"],
+                 "config_hash": r["config_hash"], "judge_model": judge_model,
+                 "correct": ok, "label": label})
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        list(ex.map(one, todo))
+    print(f"judged {len(todo)} answers with {judge_model}")
+
+
+if __name__ == "__main__":
+    main()

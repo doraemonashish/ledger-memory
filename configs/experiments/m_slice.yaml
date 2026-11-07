@@ -1,0 +1,12 @@
+# Scale test: the same 30 test questions with ~1.5M-token histories (full context impossible).
+extends: base.yaml
+name: m_slice
+dataset: data/raw/longmemeval_m_cleaned.json
+manifest_key: longmemeval_m
+store_dir: stores/longmemeval_m
+split: m_slice
+judge_role: judge
+systems:
+  - {name: B2, type: recency}
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}

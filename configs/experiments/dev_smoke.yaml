@@ -1,0 +1,5 @@
+# First paid run: 20 dev questions, every system. Expected cost: a few dollars.
+extends: base.yaml
+name: dev_smoke
+split: dev
+limit: 20

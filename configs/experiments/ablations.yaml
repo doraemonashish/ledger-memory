@@ -1,0 +1,12 @@
+extends: base.yaml
+name: ablations
+split: test
+judge_role: judge
+systems:
+  - {name: L,      type: ledger}
+  - {name: L-A1,   type: ledger, overrides: {use_facts: false}}
+  - {name: L-A2,   type: ledger, overrides: {use_time: false}}
+  - {name: L-A3,   type: ledger, overrides: {use_supersession: false}}
+  - {name: L-A4,   type: ledger, overrides: {use_verifier: false}}
+  - {name: L-A5,   type: ledger, overrides: {reader_mode: direct}}
+  - {name: L-A6,   type: ledger, overrides: {use_query_analysis: false}}

@@ -1,0 +1,25 @@
+# Shared settings. Other experiment files `extends: base.yaml` and override keys.
+dataset: data/raw/longmemeval_s_cleaned.json
+manifest_key: longmemeval_s          # verified against data/manifest.json
+subset: data/subset_ids.json
+profile: openai
+judge_role: dev_judge                # cheap judge while building; official judge for test runs
+cache: cache/llm_cache.db
+store_dir: stores/longmemeval_s      # one SQLite store per question, shared by all systems
+question_workers: 4
+extract_workers: 8
+budgets: [8000]
+main_budget: 8000
+reference: L
+ledger: {}                           # LedgerConfig overrides
+systems:
+  - {name: B0,  type: no_memory}
+  - {name: B1,  type: full_context, unbudgeted: true}   # whole history, no budget
+  - {name: B1t, type: full_context}                     # most recent turns within budget
+  - {name: B2,  type: recency}
+  - {name: B3,  type: dense_rag, k: 50}
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: B5,  type: summaries}
+  - {name: B6,  type: overwrite}
+  - {name: L,   type: ledger}
+  - {name: O,   type: oracle, unbudgeted: true}

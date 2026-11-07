@@ -1,0 +1,11 @@
+extends: base.yaml
+name: budget_sweep
+split: test
+judge_role: judge
+budgets: [2000, 4000, 8000, 16000, 32000]
+systems:
+  - {name: B1,  type: full_context, unbudgeted: true}
+  - {name: B1t, type: full_context}
+  - {name: B2,  type: recency}
+  - {name: B4,  type: hybrid_rag, k: 80}
+  - {name: L,   type: ledger}

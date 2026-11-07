@@ -1,0 +1,12 @@
+# Offline end-to-end check on the synthetic fixture with the stub model (no network).
+extends: base.yaml
+name: fixture
+dataset: tests/fixtures/mini_longmemeval.json
+manifest_key: null
+subset: null
+split: all
+profile: stub
+cache: cache/fixture_cache.db
+store_dir: stores/fixture
+budgets: [1000, 4000]
+main_budget: 4000

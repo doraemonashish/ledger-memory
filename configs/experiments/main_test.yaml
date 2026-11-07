@@ -1,0 +1,5 @@
+# The headline run. Requires the git tag v-frozen.
+extends: base.yaml
+name: main_test
+split: test
+judge_role: judge                    # official gpt-4o-2024-08-06
