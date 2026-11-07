@@ -40,7 +40,7 @@ def read(
     mode: str = "cn",            # cn (Chain-of-Note) | direct | chat
     history: list[dict] | None = None,
     stub_input: dict | None = None,
-    max_tokens: int = 1200,
+    max_tokens: int = 1600,
 ) -> ReadResult:
     instructions = {"cn": P.READER_INSTRUCTIONS, "direct": P.READER_INSTRUCTIONS_DIRECT,
                     "chat": P.CHAT_INSTRUCTIONS}[mode]

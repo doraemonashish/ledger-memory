@@ -6,8 +6,8 @@ profile: openai
 judge_role: dev_judge                # cheap judge while building; official judge for test runs
 cache: cache/llm_cache.db
 store_dir: stores/longmemeval_s      # one SQLite store per question, shared by all systems
-question_workers: 4
-extract_workers: 8
+question_workers: 2               # raise if your account's rate limits allow
+extract_workers: 6
 budgets: [8000]
 main_budget: 8000
 reference: L

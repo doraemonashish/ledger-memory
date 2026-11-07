@@ -117,7 +117,7 @@ class LLMClient:
         *,
         offline: bool | None = None,
         usage_log: str | Path | None = None,
-        max_retries: int = 6,
+        max_retries: int = 9,
     ) -> None:
         self.profile = profile
         self.cache_path = Path(cache_path)
@@ -334,8 +334,14 @@ class LLMClient:
                 tin = u.prompt_tokens if u else sum(count_tokens(m["content"]) for m in messages)
                 tout = u.completion_tokens if u else count_tokens(text)
                 return text, tin, tout
-            except retryable:
+            except retryable as e:
                 if attempt == self.max_retries - 1:
                     raise
-                time.sleep(min(60, 2 ** attempt + random.random()))
+                wait = min(60.0, 2 ** attempt + random.random())
+                hdr = getattr(getattr(e, "response", None), "headers", None) or {}
+                try:
+                    wait = max(wait, float(hdr.get("retry-after", 0)))
+                except (TypeError, ValueError):
+                    pass
+                time.sleep(wait)
         raise RuntimeError("unreachable")

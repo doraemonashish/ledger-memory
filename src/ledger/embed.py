@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import threading
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -54,6 +55,7 @@ class E5Embedder:
     def __init__(self, model_id: str = "intfloat/e5-small-v2") -> None:
         self.model_id = model_id
         self._model = None
+        self._lock = threading.Lock()
 
     def _load(self):
         if self._model is None:
@@ -67,8 +69,9 @@ class E5Embedder:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
         prefix = "query: " if kind == "query" else "passage: "
-        m = self._load().encode([prefix + t for t in texts], batch_size=64,
-                                normalize_embeddings=True, show_progress_bar=False)
+        with self._lock:   # one encode at a time; the model is loaded once
+            m = self._load().encode([prefix + t for t in texts], batch_size=64,
+                                    normalize_embeddings=True, show_progress_bar=False)
         return np.asarray(m, dtype=np.float32)
 
 

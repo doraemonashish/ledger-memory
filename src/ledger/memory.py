@@ -88,7 +88,12 @@ class Ledger:
         sessions are skipped, so ingest is resumable after a crash."""
         t0 = time.time()
         st = IngestStats()
-        todo = [(sid, s) for sid, s in sessions if not self.store.has_source(ns, s.source_id)]
+        todo, seen = [], set()
+        for sid, s in sessions:   # skip already-stored sessions and in-history duplicates
+            if s.source_id in seen or self.store.has_source(ns, s.source_id):
+                continue
+            seen.add(s.source_id)
+            todo.append((sid, s))
         st.skipped = len(sessions) - len(todo)
         todo.sort(key=lambda x: (x[1].date, int(x[0].lstrip("s") or 0)))
         if extract:

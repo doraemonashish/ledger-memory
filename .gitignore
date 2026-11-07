@@ -19,3 +19,7 @@ stores/
 
 # Local outputs
 out/
+cache/
+out/
+runs/fixture/
+results/fixture/
