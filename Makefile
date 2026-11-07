@@ -1,0 +1,66 @@
+# Ledger: one-command entry points. See README.md.
+PROFILE ?= openai
+DEMO = LEDGER_HOME=out/demo uv run mem
+RUNS = $(wildcard runs/*/run.json)
+
+.PHONY: setup test fixture demo subset subset-check check-judge eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local results clean
+
+setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
+	uv sync --extra dev --extra local
+	uv run python scripts/download_data.py
+
+test:             ## unit, persistence and provenance tests (offline, stub model)
+	uv run pytest
+
+fixture:          ## offline end-to-end run of the whole harness on the synthetic fixture
+	uv run python -m memeval.run configs/experiments/fixture.yaml
+
+demo:             ## Asha demo: each step is a fresh process, so memory must come from disk
+	$(DEMO) forget --user asha --yes
+	$(DEMO) ingest demo/asha_s1.json --user asha --profile $(PROFILE)
+	@echo "---- process exits; a new process ingests session 2 ----"
+	$(DEMO) ingest demo/asha_s2.json --user asha --profile $(PROFILE)
+	@echo "---- process exits; a new process answers from memory ----"
+	$(DEMO) ask "Where do I live now?" --user asha --date 2026-11-07 --profile $(PROFILE)
+	$(DEMO) ask "Which running shoes did you recommend to me?" --user asha --date 2026-11-07 --profile $(PROFILE)
+	$(DEMO) ask "How many days are left until my half marathon?" --user asha --date 2026-11-07 --profile $(PROFILE)
+	$(DEMO) ask "What did I tell you about my cat?" --user asha --date 2026-11-07 --profile $(PROFILE)
+	$(DEMO) facts --user asha --all
+	$(DEMO) trace last --user asha --html out/demo/trace.html
+
+subset:           ## build data/subset_ids.json (50 dev / 150 test, seed 2026)
+	uv run python scripts/make_subset.py
+
+subset-check:     ## verify the committed subset is reproduced byte for byte
+	uv run python scripts/make_subset.py --check
+
+check-judge:      ## diff our judge prompts against the official LongMemEval script
+	uv run python scripts/check_judge_prompts.py
+
+eval-dev-smoke:   ## first paid run: 20 dev questions, all systems (a few dollars)
+	uv run python -m memeval.run configs/experiments/dev_smoke.yaml
+
+eval-dev:         ## all 50 dev questions (tuning)
+	uv run python -m memeval.run configs/experiments/dev.yaml
+
+freeze:           ## freeze configs before any test run
+	git tag v-frozen && echo "tagged v-frozen at $$(git rev-parse --short HEAD)"
+
+eval: eval-main eval-ablations eval-sweep eval-m results  ## THE one command: every test-set experiment, then all tables
+
+eval-main:
+	uv run python -m memeval.run configs/experiments/main_test.yaml
+eval-ablations:
+	uv run python -m memeval.run configs/experiments/ablations.yaml
+eval-sweep:
+	uv run python -m memeval.run configs/experiments/budget_sweep.yaml
+eval-m:
+	uv run python -m memeval.run configs/experiments/m_slice.yaml
+eval-local:       ## small fully local run with Ollama (no API key)
+	uv run python -m memeval.run configs/experiments/local_smoke.yaml
+
+results:          ## rebuild every table and plot from runs/ with the network off
+	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done
+
+clean:
+	rm -rf out stores/fixture cache/fixture_cache.db
