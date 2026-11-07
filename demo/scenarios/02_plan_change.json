@@ -1,0 +1,11 @@
+{"name": "plan_change", "about": "A plan that was rescheduled: the old date must be superseded.",
+ "sessions": [
+  {"date": "2026-10-01T20:00", "turns": [
+   {"role": "user", "content": "Finally booked my Goa trip with college friends for December 12! Four days, staying in Assagao."},
+   {"role": "assistant", "content": "Lovely! Assagao is quieter than the beach belt. December is peak season, so book any scooter rental early."}]},
+  {"date": "2026-10-28T08:15", "turns": [
+   {"role": "user", "content": "Change of plans, we moved the Goa trip to January 5 because two of us have year-end deadlines."},
+   {"role": "assistant", "content": "Makes sense. Early January is still great weather, and prices drop a little after New Year."}]}],
+ "questions": [
+  {"q": "When is my Goa trip?", "date": "2026-11-07T10:00", "any": ["january 5", "jan 5", "5 january", "5th january", "january 5th", "2027-01-05", "01-05"], "cite": ["s2"]},
+  {"q": "Where am I staying in Goa?", "date": "2026-11-07T10:00", "any": ["assagao"], "cite": ["s1"]}]}

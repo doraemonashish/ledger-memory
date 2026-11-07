@@ -1,0 +1,26 @@
+# Real LongMemEval questions, fully local (Ollama), small enough for a laptop.
+# Each question keeps every evidence session plus 4 random distractor sessions
+# (seeded), so retrieval still has to choose, and the whole harness runs end to end:
+# every system, the judge, the report. A plumbing and behaviour test, not a result.
+extends: base.yaml
+name: local_dev
+profile: ollama
+split: dev
+limit: 7                      # one question per stratum; raise to 14 for two
+haystack_fillers: 4
+store_dir: stores/local_dev   # different haystacks, so a separate store
+budgets: [4000]
+main_budget: 4000
+question_workers: 1
+extract_workers: 2
+systems:
+  - {name: B0,  type: no_memory}
+  - {name: B1,  type: full_context, unbudgeted: true, window: 11000}   # fits a 16k Ollama window
+  - {name: B1t, type: full_context}
+  - {name: B2,  type: recency}
+  - {name: B3,  type: dense_rag, k: 50}
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: B5,  type: summaries}
+  - {name: B6,  type: overwrite}
+  - {name: L,   type: ledger}
+  - {name: O,   type: oracle, unbudgeted: true}

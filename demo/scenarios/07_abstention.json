@@ -1,0 +1,9 @@
+{"name": "abstention", "about": "Saying 'I don't know' when the history does not contain the answer.",
+ "sessions": [
+  {"date": "2026-04-15T19:30", "turns": [
+   {"role": "user", "content": "Started guitar lessons today. Bruno, my beagle, howled the whole time I practised."},
+   {"role": "assistant", "content": "Ha, a backing singer! Dogs often settle once the sound becomes familiar."}]}],
+ "questions": [
+  {"q": "What is my cat's name?", "date": "2026-11-07T10:00", "abstain": true},
+  {"q": "When did I start piano lessons?", "date": "2026-11-07T10:00", "abstain": true},
+  {"q": "What is my dog's name?", "date": "2026-11-07T10:00", "any": ["bruno"], "abstain": false, "cite": ["s1"]}]}

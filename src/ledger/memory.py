@@ -15,7 +15,7 @@ import re
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 
 from . import prompts as P
 from .assemble import TurnRec, pack_units, render_excerpts
@@ -38,8 +38,7 @@ LINK_THRESHOLDS = {"e5-small-v2": 0.86, "text-embedding-3-small": 0.6, "hash-512
 # Minimum similarity for aligning a fact to a source turn when the extractor's ids fail.
 ALIGN_THRESHOLDS = {"e5-small-v2": 0.78, "text-embedding-3-small": 0.3, "hash-512": 0.15}
 _TERM = re.compile(r"[a-z0-9]+")
-_STOPW = set("the a an of to in on and or is was were be been i you my your it that this for "
-             "with at by from as are have has had do did user assistant users".split())
+_STOPW = set(["the", "a", "an", "of", "to", "in", "on", "and", "or", "is", "was", "were", "be", "been", "i", "you", "my", "your", "it", "that", "this", "for", "with", "at", "by", "from", "as", "are", "have", "has", "had", "do", "did", "user", "assistant", "users"])
 
 
 def _terms(s: str) -> set[str]:
@@ -86,6 +85,26 @@ NO_ANALYSIS = {"rewrites": [], "time_window": {"start": None, "end": None}, "agg
                "current_state": False, "about_assistant": False, "advice": False}
 
 
+EXTRACT_MAX_TOKENS = 1500   # typical output ~700; a cut-off output is retried with 2x room
+
+
+def extract_messages(session: Session, cfg: LedgerConfig) -> list[dict]:
+    """The extraction prompt for one session. It contains no dates or ids, so a session
+    that appears in many histories is extracted once (cache hit)."""
+    lines, total = [], 0
+    for i, t in enumerate(session.turns):
+        text = truncate_tokens(" ".join(t.content.split()), cfg.max_turn_tokens_extract)
+        line = f"[t{i}] {t.role}: {text}"
+        total += count_tokens(line)
+        if total > cfg.max_session_tokens_extract:
+            lines.append(f"[t{i}..] (remaining turns omitted for length)")
+            break
+        lines.append(line)
+    user = "Conversation (turns are labelled t0, t1, ...):\n" + "\n".join(lines) + \
+           "\n\n" + P.EXTRACT_INSTRUCTIONS
+    return [{"role": "system", "content": P.EXTRACT_SYSTEM}, {"role": "user", "content": user}]
+
+
 class Ledger:
     def __init__(self, store: Store, llm: LLMClient, config: LedgerConfig | None = None,
                  embedder=None) -> None:
@@ -124,22 +143,11 @@ class Ledger:
     def _extract(self, session: Session) -> dict:
         """One structured call per session. The prompt contains no dates or ids, so a
         session that appears in many histories is extracted once (cache hit)."""
-        lines, total = [], 0
-        for i, t in enumerate(session.turns):
-            text = truncate_tokens(" ".join(t.content.split()), self.cfg.max_turn_tokens_extract)
-            line = f"[t{i}] {t.role}: {text}"
-            total += count_tokens(line)
-            if total > self.cfg.max_session_tokens_extract:
-                lines.append(f"[t{i}..] (remaining turns omitted for length)")
-                break
-            lines.append(line)
-        user = "Conversation (turns are labelled t0, t1, ...):\n" + "\n".join(lines) + \
-               "\n\n" + P.EXTRACT_INSTRUCTIONS
         try:
             res = self.llm.complete(
-                "extractor",
-                [{"role": "system", "content": P.EXTRACT_SYSTEM}, {"role": "user", "content": user}],
-                schema=P.EXTRACT_SCHEMA, schema_name="memories", tag="extract", max_tokens=2500,
+                "extractor", extract_messages(session, self.cfg),
+                schema=P.EXTRACT_SCHEMA, schema_name="memories", tag="extract",
+                max_tokens=EXTRACT_MAX_TOKENS,
                 stub_input={"turns": [(t.role, t.content) for t in session.turns]})
         except JSONOutputError as e:
             return {"facts": [], "digest": "", "usage": Usage(calls=1), "error": str(e)}
@@ -223,7 +231,6 @@ class Ledger:
         if not old_rows:
             return [], []
         ids, mat = self.store.vectors(ns, "fact", self.embedder.name)
-        id_pos = {fid: k for k, fid in enumerate(ids)}
         pairs = []  # (new_idx, old_fid)
         old_ents = {fid: _entity_words(json.loads(r["entities"] or "[]"))
                     for fid, r in old_rows.items()}
@@ -508,7 +515,7 @@ def _turn_indices(x) -> list[int]:
         if isinstance(v, int):
             out.append(v)
             continue
-        m = re.search(r"t?(\d+)\s*$", str(v).strip(), flags=re.I)
+        m = re.search(r"t?(\d+)\s*$", str(v).strip(), flags=re.IGNORECASE)
         if m:
             out.append(int(m.group(1)))
     return list(dict.fromkeys(out))

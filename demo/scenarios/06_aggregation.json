@@ -1,0 +1,14 @@
+{"name": "aggregation", "about": "Counting items spread over several sessions, ignoring someone else's.",
+ "sessions": [
+  {"date": "2026-05-03T11:00", "turns": [
+   {"role": "user", "content": "Bought a Boston fern for my balcony today. How often should I water it?"},
+   {"role": "assistant", "content": "Keep the soil slightly moist; in summer that usually means watering every two to three days."}]},
+  {"date": "2026-05-17T16:30", "turns": [
+   {"role": "user", "content": "Picked up two succulents at the weekend market for the balcony. My sister bought an orchid there too."},
+   {"role": "assistant", "content": "Succulents are easy: lots of light and water only when the soil is fully dry."}]},
+  {"date": "2026-06-01T09:10", "turns": [
+   {"role": "user", "content": "I got a monstera today! My balcony is turning into a jungle."},
+   {"role": "assistant", "content": "Monsteras love bright, indirect light; keep it out of harsh afternoon sun."}]}],
+ "questions": [
+  {"q": "How many plants have I bought for my balcony?", "date": "2026-06-15T10:00", "any": ["four", "4"]},
+  {"q": "Which plants have I bought for my balcony?", "date": "2026-06-15T10:00", "all": ["fern", "succulent", "monstera"]}]}

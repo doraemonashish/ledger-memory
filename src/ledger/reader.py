@@ -12,7 +12,7 @@ from .llm import LLMClient
 from .temporal import fmt_day
 from .types import Claim, Usage
 
-_CITE = re.compile(r"s(\d+)\s*[:_\- ]?\s*t(\d+)", re.I)
+_CITE = re.compile(r"s(\d+)\s*[:_\- ]?\s*t(\d+)", re.IGNORECASE)
 
 
 def normalize_cite(c: str) -> str | None:
@@ -30,6 +30,11 @@ class ReadResult:
     usage: Usage
 
 
+# OpenAI counts prompt + max_tokens against the tokens-per-minute limit, so keep the
+# reserve near real output size (~450); a cut-off answer is retried with twice the room.
+READ_MAX_TOKENS = 1200
+
+
 def read(
     llm: LLMClient,
     question: str,
@@ -40,8 +45,9 @@ def read(
     mode: str = "cn",            # cn (Chain-of-Note) | direct | chat
     history: list[dict] | None = None,
     stub_input: dict | None = None,
-    max_tokens: int = 1600,
+    max_tokens: int | None = None,
 ) -> ReadResult:
+    max_tokens = max_tokens or READ_MAX_TOKENS
     instructions = {"cn": P.READER_INSTRUCTIONS, "direct": P.READER_INSTRUCTIONS_DIRECT,
                     "chat": P.CHAT_INSTRUCTIONS}[mode]
     label = "User's latest message" if mode == "chat" else "Question"

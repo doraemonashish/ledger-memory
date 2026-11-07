@@ -10,7 +10,6 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
@@ -30,7 +29,7 @@ console = Console()
 HOME = Path(os.environ.get("LEDGER_HOME", Path.home() / ".ledger"))
 
 
-def _open(profile: Optional[str], db: Optional[Path]) -> tuple[Ledger, Store]:
+def _open(profile: str | None, db: Path | None) -> tuple[Ledger, Store]:
     load_dotenv()
     store = Store(db or Path(os.environ.get("LEDGER_DB", HOME / "ledger.db")))
     prof = load_profile(profile)
@@ -81,7 +80,7 @@ def _show_answer(store: Store, user: str, a) -> None:
 
 @app.command()
 def ingest(files: list[Path], user: str = typer.Option(..., help="whose memory"),
-           profile: Optional[str] = None, db: Optional[Path] = None):
+           profile: str | None = None, db: Path | None = None):
     """Ingest past sessions (JSON: {date, turns:[{role, content}]} or a list of them)."""
     led, store = _open(profile, db)
     st = _ingest(led, store, user, _read_sessions(files))
@@ -98,9 +97,9 @@ def ingest(files: list[Path], user: str = typer.Option(..., help="whose memory")
 
 @app.command()
 def ask(question: str, user: str = typer.Option(...), budget: int = 8000,
-        date: Optional[str] = typer.Option(None, help="question date, default now"),
-        as_json: bool = typer.Option(False, "--json"), profile: Optional[str] = None,
-        db: Optional[Path] = None):
+        date: str | None = typer.Option(None, help="question date, default now"),
+        as_json: bool = typer.Option(False, "--json"), profile: str | None = None,
+        db: Path | None = None):
     """Answer a question from memory, with claim-level citations."""
     led, store = _open(profile, db)
     a = led.answer(user, question, parse_date(date) if date else _now(), budget=budget,
@@ -112,8 +111,8 @@ def ask(question: str, user: str = typer.Option(...), budget: int = 8000,
 
 
 @app.command()
-def chat(user: str = typer.Option(...), budget: int = 8000, profile: Optional[str] = None,
-         db: Optional[Path] = None, save: bool = typer.Option(True, help="remember this session")):
+def chat(user: str = typer.Option(...), budget: int = 8000, profile: str | None = None,
+         db: Path | None = None, save: bool = typer.Option(True, help="remember this session")):
     """Chat with memory. The session is remembered when you type /exit (or press Ctrl-D)."""
     led, store = _open(profile, db)
     started, history = _now(), []
@@ -141,8 +140,8 @@ def chat(user: str = typer.Option(...), budget: int = 8000, profile: Optional[st
 
 @app.command()
 def trace(answer_id: str = typer.Argument("last"), user: str = typer.Option(...),
-          html: Optional[Path] = typer.Option(None, help="write an HTML report here"),
-          db: Optional[Path] = None):
+          html: Path | None = typer.Option(None, help="write an HTML report here"),
+          db: Path | None = None):
     """Show which turns each claim in an answer cites, and the verifier's verdicts."""
     from . import trace as tr
 
@@ -160,9 +159,9 @@ def trace(answer_id: str = typer.Argument("last"), user: str = typer.Option(...)
 
 
 @app.command()
-def facts(user: str = typer.Option(...), entity: Optional[str] = None,
+def facts(user: str = typer.Option(...), entity: str | None = None,
           all_: bool = typer.Option(False, "--all", help="include superseded facts"),
-          db: Optional[Path] = None):
+          db: Path | None = None):
     """List extracted facts (current only unless --all)."""
     store = Store(db or Path(os.environ.get("LEDGER_DB", HOME / "ledger.db")))
     t = Table("id", "learned", "kind", "status", "fact", "source turns")
@@ -177,7 +176,7 @@ def facts(user: str = typer.Option(...), entity: Optional[str] = None,
 
 
 @app.command()
-def history(fact_id: str, user: str = typer.Option(...), db: Optional[Path] = None):
+def history(fact_id: str, user: str = typer.Option(...), db: Path | None = None):
     """Show every version of a fact, oldest first (the supersession chain)."""
     store = Store(db or Path(os.environ.get("LEDGER_DB", HOME / "ledger.db")))
     for r in store.fact_chain(user, fact_id):
@@ -188,8 +187,8 @@ def history(fact_id: str, user: str = typer.Option(...), db: Optional[Path] = No
 
 
 @app.command()
-def stats(user: str = typer.Option(...), profile: Optional[str] = None,
-          db: Optional[Path] = None):
+def stats(user: str = typer.Option(...), profile: str | None = None,
+          db: Path | None = None):
     """Counts of what is stored for a user, plus recorded model spend."""
     led, store = _open(profile, db)
     console.print(store.stats(user))
@@ -198,7 +197,7 @@ def stats(user: str = typer.Option(...), profile: Optional[str] = None,
 
 @app.command()
 def forget(user: str = typer.Option(...), yes: bool = typer.Option(False, "--yes"),
-           db: Optional[Path] = None):
+           db: Path | None = None):
     """Permanently delete everything stored for a user (an erasure request)."""
     if not yes:
         typer.confirm(f"Permanently delete all memory for '{user}'?", abort=True)

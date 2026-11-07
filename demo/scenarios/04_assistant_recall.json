@@ -1,0 +1,11 @@
+{"name": "assistant_recall", "about": "Remembering what the assistant itself said, in order.",
+ "sessions": [
+  {"date": "2026-09-05T22:10", "turns": [
+   {"role": "user", "content": "Recommend me three science fiction novels? I liked The Martian."},
+   {"role": "assistant", "content": "Here are three: 1. The Left Hand of Darkness by Ursula K. Le Guin, 2. Project Hail Mary by Andy Weir, 3. Station Eleven by Emily St. John Mandel."},
+   {"role": "user", "content": "Thanks! I'll start with the second one since I loved The Martian."},
+   {"role": "assistant", "content": "Good choice, it has the same problem-solving humour."}]}],
+ "questions": [
+  {"q": "Which book did you recommend second?", "date": "2026-11-07T10:00", "any": ["project hail mary"], "cite": ["s1"]},
+  {"q": "Who wrote the first book you recommended to me?", "date": "2026-11-07T10:00", "any": ["le guin"], "cite": ["s1"]},
+  {"q": "Which of your book recommendations did I say I would read first?", "date": "2026-11-07T10:00", "any": ["project hail mary"]}]}

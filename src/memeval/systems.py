@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 
 from ledger.assemble import TurnRec, pack_recent_tokens, pack_units, render_excerpts
 from ledger.llm import LLMClient
-from ledger.memory import Ledger, LedgerConfig
+from ledger.memory import Ledger
 from ledger.reader import read
 from ledger.retrieve import bm25_lists, dense_lists, rrf
 from ledger.store import Store
@@ -92,11 +92,16 @@ class NoMemory(System):
 
 
 class FullContext(System):
-    """B1. budget=None -> the whole history; otherwise the most recent turns that fit."""
+    """B1. budget=None -> the whole history, up to the reader's context window (param
+    `window`, in tokens; the oldest turns are dropped first if the history is longer);
+    otherwise the most recent turns that fit the budget."""
     def answer(self, ctx, budget):
         t0 = time.time()
         turns = _all_turns(ctx.sessions)
-        if budget is None:
+        window = self.params.get("window")
+        if budget is None and window:
+            p, caps = pack_recent_tokens(turns, window)
+        elif budget is None:
             from ledger.assemble import Packed
             p = Packed()
             for t in turns:

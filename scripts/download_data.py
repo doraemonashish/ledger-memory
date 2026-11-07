@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from memeval.data import file_sha256  # noqa: E402
+from memeval.data import file_sha256
 
 BASE = "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/"
 FILES = {"longmemeval_s": "longmemeval_s_cleaned.json",

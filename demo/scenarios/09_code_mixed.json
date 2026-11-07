@@ -1,0 +1,11 @@
+{"name": "code_mixed", "about": "Hinglish (Hindi-English code-mixed) conversation, answered in English.",
+ "sessions": [
+  {"date": "2026-10-01T21:00", "turns": [
+   {"role": "user", "content": "Maine kal ek naya phone liya, Pixel 9. Camera bahut accha hai!"},
+   {"role": "assistant", "content": "Badhai ho! Pixel 9 ka camera low light mein bhi kaafi accha hai. Night Sight zaroor try karna."},
+   {"role": "user", "content": "Haan, aur meri behen Riya next month Delhi shift ho rahi hai, toh usko bhi ek phone gift karna hai."},
+   {"role": "assistant", "content": "Nice! Budget batao toh main kuch options suggest kar sakta hoon."}]}],
+ "questions": [
+  {"q": "Which phone did I buy?", "date": "2026-10-10T10:00", "any": ["pixel 9", "pixel"], "cite": ["s1"]},
+  {"q": "Where is my sister moving?", "date": "2026-10-10T10:00", "any": ["delhi"], "cite": ["s1"]},
+  {"q": "What is my sister's name?", "date": "2026-10-10T10:00", "any": ["riya"]}]}

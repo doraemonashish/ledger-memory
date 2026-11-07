@@ -1,0 +1,15 @@
+{"name": "temporal", "about": "Date arithmetic across sessions and relative dates ('last Sunday').",
+ "sessions": [
+  {"date": "2026-03-02T17:00", "turns": [
+   {"role": "user", "content": "I adopted a beagle puppy today! His name is Bruno. What should I buy first?"},
+   {"role": "assistant", "content": "Congratulations! Start with a crate, a harness, puppy food, chew toys and an enzyme cleaner for accidents."}]},
+  {"date": "2026-04-15T19:30", "turns": [
+   {"role": "user", "content": "Started guitar lessons today, my teacher says my chord changes are slow but I loved it."},
+   {"role": "assistant", "content": "Slow chord changes are normal at first. Practise switching between two chords for one minute a day and it improves fast."}]},
+  {"date": "2026-06-10T07:45", "turns": [
+   {"role": "user", "content": "I ran my first half marathon last Sunday! Finished in 2 hours 14 minutes."},
+   {"role": "assistant", "content": "That's a great first half marathon time. Take a few easy days and keep hydrating."}]}],
+ "questions": [
+  {"q": "How many days after getting my puppy did I start guitar lessons?", "date": "2026-07-01T10:00", "any": ["44"]},
+  {"q": "On what date did I run my half marathon?", "date": "2026-07-01T10:00", "any": ["june 7", "7 june", "7th june", "june 7th", "2026-06-07", "06-07"], "cite": ["s3"]},
+  {"q": "How many weeks ago did I start guitar lessons?", "date": "2026-07-01T10:00", "any": ["11", "eleven"]}]}

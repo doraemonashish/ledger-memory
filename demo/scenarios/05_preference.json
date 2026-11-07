@@ -1,0 +1,10 @@
+{"name": "preference", "about": "Advice that must respect stated preferences and constraints.",
+ "sessions": [
+  {"date": "2026-07-12T13:00", "turns": [
+   {"role": "user", "content": "I'm vegetarian, and honestly I can't stand mushrooms. Any easy high-protein lunch ideas?"},
+   {"role": "assistant", "content": "Try a chickpea salad with feta, a paneer bhurji wrap, or a lentil soup with Greek yogurt on the side."}]},
+  {"date": "2026-08-20T19:20", "turns": [
+   {"role": "user", "content": "I moved into a studio flat. The kitchen is tiny: one induction burner and no oven."},
+   {"role": "assistant", "content": "One-pot meals will be your friend: dal, khichdi, pasta, and stir-fries all work on a single burner."}]}],
+ "questions": [
+  {"q": "Can you suggest a dinner I could cook tonight?", "date": "2026-11-07T19:00", "none": ["chicken", "beef", "fish", "mutton", "prawn", "pork"], "abstain": false, "cite": ["s1"]}]}

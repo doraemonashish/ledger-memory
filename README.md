@@ -17,7 +17,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 git clone https://github.com/doraemonashish/ledger-memory && cd ledger-memory
 cp .env.example .env            # add OPENAI_API_KEY
 make setup                      # install pinned deps + local e5 embeddings, download and hash-check LongMemEval
-make test                       # 18 offline tests (stub model, no network)
+make test                       # offline tests (stub model and a fake OpenAI server)
 make demo                       # cross-session demo with restarts (uses gpt-4o-mini)
 ```
 
@@ -32,6 +32,15 @@ Ollama's default context window is small and it truncates longer prompts silentl
 anything beyond the demo, raise it before starting Ollama (Windows: `setx OLLAMA_CONTEXT_LENGTH 16384`,
 then restart the Ollama app; macOS/Linux: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`).
 Local mode is for demos and development; reported results use the API models.
+
+Before spending anything, these run locally (Ollama) and again with the key:
+
+```bash
+uv run python scripts/preflight.py --profile ollama     # key, schemas, live calls, context window
+uv run python scripts/scenario_check.py --profile ollama --variants all   # 9 behaviour tests
+uv run python -m memeval.run configs/experiments/local_dev.yaml           # 7 real questions, every system
+uv run python scripts/estimate_cost.py                  # projected $ and hours for the paid plan
+```
 
 ## Using the memory
 

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from ledger.config import repo_root
 
-from .data import TYPES, load_longmemeval
+from .data import TYPES, cap_haystack, load_longmemeval
 from .metrics import aggregate, build_rows
 from .run import read_jsonl
 from .stats import bootstrap_ci, holm, mcnemar_exact, paired_diff_ci
@@ -48,6 +48,9 @@ def build_report(run_dir: str | Path) -> Path:
     out = Path(os.environ.get("LEDGER_RESULTS_DIR", root / "results")) / meta["name"]
     out.mkdir(parents=True, exist_ok=True)
     questions = {q.qid: q for q in load_longmemeval(root / cfg["dataset"])}
+    if cfg.get("haystack_fillers") is not None:   # same reduced haystacks the run used
+        questions = {k: cap_haystack(q, int(cfg["haystack_fillers"]), cfg.get("seed", 2026))
+                     for k, q in questions.items()}
     answers = read_jsonl(run_dir / "answers.jsonl")
     judgments = read_jsonl(run_dir / "judge.jsonl")
     groups = build_rows(questions, answers, judgments)

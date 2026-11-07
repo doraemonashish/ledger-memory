@@ -28,7 +28,7 @@ class Usage:
     tokens_out: int = 0
     usd: float = 0.0
 
-    def add(self, other: "Usage") -> "Usage":
+    def add(self, other: Usage) -> Usage:
         self.calls += other.calls
         self.cached_calls += other.cached_calls
         self.tokens_in += other.tokens_in

@@ -3,7 +3,7 @@ PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
 
-.PHONY: setup test fixture demo subset subset-check check-judge eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local results clean
+.PHONY: setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -58,6 +58,21 @@ eval-m:
 	uv run python -m memeval.run configs/experiments/m_slice.yaml
 eval-local:       ## small fully local run with Ollama (no API key)
 	uv run python -m memeval.run configs/experiments/local_smoke.yaml
+
+eval-local-dev:   ## 7 real dev questions, small haystacks, every system + judge, fully local
+	uv run python -m memeval.run configs/experiments/local_dev.yaml
+
+preflight:        ## check a profile end to end before spending: key, schemas, live calls, limits
+	uv run python scripts/preflight.py --profile $(PROFILE)
+
+scenarios:        ## behaviour tests: 9 hand-written histories, one memory skill each
+	uv run python scripts/scenario_check.py --profile $(PROFILE)
+
+estimate:         ## projected $ and wall-clock for the paid plan (exact input token counts)
+	uv run python scripts/estimate_cost.py
+
+ingest-test:      ## build test-set stores (extraction) before freezing: no answers, no scores
+	uv run python -m memeval.run configs/experiments/main_test.yaml --ingest-only
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done

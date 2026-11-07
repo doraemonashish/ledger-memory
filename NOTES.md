@@ -32,3 +32,23 @@ iteration log in DESIGN.md at the end.
   guard independent of the verifier model: every proper noun in a claim must appear in its cited
   turns; missing ones pull in the context turn that contains them, else the claim cannot be
   supported. Numbers are exempt because answers compute them (days until, totals).
+
+- Pre-spend audit (no key yet), on the real dev/test questions:
+  - B1 would have failed on 117 of 200 questions: rendered with session headers and turn ids,
+    the full history is up to 130k tokens, past gpt-4o-mini's 128k window. B1 now takes the
+    most recent turns that fit a 120k window (oldest dropped first) and EVAL.md reports how
+    often that happens.
+  - The report re-read full haystacks for runs on reduced haystacks, so session ids pointed at
+    the wrong sessions (the oracle showed 0% evidence recall). Fixed; full runs were unaffected.
+  - Cost is not the constraint, rate limits are. Exact input counts: the plan is about 98M
+    gpt-4o-mini tokens, about $22. Session dedup across questions saves only 8% on test
+    (7,097 sessions, 6,527 distinct). At a new account's tier-1 limit (200k tokens/min,
+    with each request's max_tokens counted against it) that is about 11 hours. Lowered
+    max_tokens to near real output size (cut-off outputs now retry with twice the room) and
+    ran the budget sweep on 50 stratified test questions.
+  - Ollama silently drops the start of prompts longer than its window. The client now warns
+    when the server reports far fewer prompt tokens than were sent; preflight proves the
+    window with a secret word placed at the start of a long prompt.
+  - Every schema is checked offline against OpenAI strict-mode rules, and the paid-API code
+    paths (strict requests, cut-off outputs, refusals, rate-limit headers) are tested against
+    a fake OpenAI server.

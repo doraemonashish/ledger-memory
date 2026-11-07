@@ -32,7 +32,7 @@ from ledger.llm import BudgetExceeded, LLMClient
 from ledger.memory import Ledger, LedgerConfig
 from ledger.store import Store
 
-from .data import load_longmemeval, select
+from .data import cap_haystack, load_longmemeval, select
 from .judge import judge_one
 from .systems import Ctx, make_system, strip_question_sessions
 
@@ -78,7 +78,7 @@ def load_config(path: str) -> dict:
     cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     base = cfg.pop("extends", None)
     if base:
-        parent = load_config(str(Path(path).parent / base))
+        parent = load_config(str(Path(base) if Path(base).is_absolute() else Path(path).parent / base))
         parent.update(cfg)
         cfg = parent
     return cfg
@@ -92,6 +92,10 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--systems", help="comma-separated subset of system names")
     ap.add_argument("--skip-judge", action="store_true")
     ap.add_argument("--skip-report", action="store_true")
+    ap.add_argument("--ingest-only", action="store_true",
+                    help="build the stores (extraction included) and stop: no answers, no "
+                         "judge. Allowed on the test split before freezing, since it reads "
+                         "no labels and produces no scores")
     args = ap.parse_args(argv)
 
     load_dotenv()
@@ -106,7 +110,8 @@ def main(argv: list[str] | None = None) -> Path:
     run_dir.mkdir(parents=True, exist_ok=True)
 
     split = cfg.get("split", "dev")
-    if split == "test" and not frozen() and os.environ.get("LEDGER_ALLOW_TEST") != "1":
+    if (split in ("test", "m_slice") and not args.ingest_only and not frozen()
+            and os.environ.get("LEDGER_ALLOW_TEST") != "1"):
         sys.exit("refusing to run the test split before the git tag v-frozen exists "
                  "(tune on dev, freeze configs, then `git tag v-frozen`)")
 
@@ -123,6 +128,8 @@ def main(argv: list[str] | None = None) -> Path:
     questions = load_longmemeval(root / cfg["dataset"], manifest.get("sha256"))
     subset = json.loads((root / cfg["subset"]).read_text(encoding="utf-8")) if cfg.get("subset") else None
     qs = select(questions, subset, split, cfg.get("limit"))
+    if cfg.get("haystack_fillers") is not None:
+        qs = [cap_haystack(q, int(cfg["haystack_fillers"]), cfg.get("seed", 2026)) for q in qs]
 
     systems = [make_system(s) for s in cfg["systems"]]
     if args.systems:
@@ -131,6 +138,9 @@ def main(argv: list[str] | None = None) -> Path:
     budgets = cfg.get("budgets", [8000])
     need_store = any(s.needs_store for s in systems)
     need_facts = any(s.needs_facts for s in systems)
+    if args.ingest_only:
+        need_store = need_facts = True
+        systems = []
 
     base_hash = {"prompt_version": P.PROMPT_VERSION, "embedder": embedder.name,
                  "reader": profile.role("reader").model,
@@ -199,6 +209,12 @@ def main(argv: list[str] | None = None) -> Path:
                 print(f"[{name}] {i}/{len(futs)} questions  {time.time() - t0:.0f}s  "
                       f"spend ${llm.total_spend():.2f}", flush=True)
 
+    if LLMClient.truncated_calls:
+        print(f"WARNING: {LLMClient.truncated_calls} prompts were cut short by the model "
+              "server's context window; those answers saw partial context.", flush=True)
+    if args.ingest_only:
+        print(f"ingest-only: stores ready in {store_dir}", flush=True)
+        return run_dir
     if not args.skip_judge:
         run_judge(run_dir, qs, llm, cfg.get("judge_role", "dev_judge"))
     if not args.skip_report:

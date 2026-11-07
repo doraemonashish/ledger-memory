@@ -117,6 +117,22 @@ def make_subset(questions: list[Question], n_dev: int = 50, n_test: int = 150,
     }
 
 
+def cap_haystack(q: Question, fillers: int, seed: int = 2026) -> Question:
+    """A smaller haystack for local runs: every evidence session plus `fillers` other
+    sessions drawn at random (seeded per question), in the original date order. The
+    question, answer and evidence are unchanged; only the distractors are fewer."""
+    from dataclasses import replace
+
+    gold = set(q.answer_session_ids)
+    is_ev = [s.source_id in gold or any(t.has_answer for t in s.turns) for s in q.sessions]
+    others = [i for i, e in enumerate(is_ev) if not e]
+    rng = np.random.default_rng([seed, int(hashlib.sha256(q.qid.encode()).hexdigest()[:8], 16)])
+    pick = set(rng.choice(others, size=min(fillers, len(others)), replace=False).tolist()
+               if others and fillers > 0 else [])
+    keep = [s for i, s in enumerate(q.sessions) if is_ev[i] or i in pick]
+    return replace(q, sessions=keep)
+
+
 def select(questions: list[Question], subset: dict | None, split: str,
            limit: int | None = None) -> list[Question]:
     if split == "all" or subset is None:

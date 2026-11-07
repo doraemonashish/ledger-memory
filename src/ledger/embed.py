@@ -100,7 +100,7 @@ class CachedEmbedder:
     """Wraps an embedder with the LLM cache db, so identical text is embedded once
     across every namespace and run."""
 
-    def __init__(self, inner, llm: "LLMClient | None") -> None:
+    def __init__(self, inner, llm: LLMClient | None) -> None:
         self.inner = inner
         self.llm = llm
         self.name = inner.name
@@ -134,6 +134,6 @@ class CachedEmbedder:
         return np.vstack(out).astype(np.float32)
 
 
-def make_embedder(name: str, llm: "LLMClient | None" = None):
+def make_embedder(name: str, llm: LLMClient | None = None):
     inner = {"hash": HashEmbedder, "e5": E5Embedder, "openai": OpenAIEmbedder}[name]()
     return CachedEmbedder(inner, llm)

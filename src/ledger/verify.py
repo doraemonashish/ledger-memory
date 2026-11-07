@@ -17,19 +17,14 @@ from .temporal import fmt_day
 from .types import Claim, Usage
 
 _W = re.compile(r"[a-z0-9]+")
-_STOP = set("the a an of to in on and or is was were be been i you my your it that this for with "
-            "at by from as are have has had do did user assistant".split())
+_STOP = set(["the", "a", "an", "of", "to", "in", "on", "and", "or", "is", "was", "were", "be", "been", "i", "you", "my", "your", "it", "that", "this", "for", "with", "at", "by", "from", "as", "are", "have", "has", "had", "do", "did", "user", "assistant"])
 
 
 def _terms(s: str) -> set[str]:
     return {w for w in _W.findall(s.lower()) if w not in _STOP and len(w) > 1}
 
 
-_COMMON_CAPS = set("""the a an i you your my user users assistant it this that they he she we on in
-at for and but yes no if so to of as by our their his her its there here what which who when where
-why how also then now today tomorrow yesterday january february march april may june july august
-september october november december monday tuesday wednesday thursday friday saturday sunday
-mr mrs ms dr""".split())
+_COMMON_CAPS = set(["the", "a", "an", "i", "you", "your", "my", "user", "users", "assistant", "it", "this", "that", "they", "he", "she", "we", "on", "in", "at", "for", "and", "but", "yes", "no", "if", "so", "to", "of", "as", "by", "our", "their", "his", "her", "its", "there", "here", "what", "which", "who", "when", "where", "why", "how", "also", "then", "now", "today", "tomorrow", "yesterday", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mr", "mrs", "ms", "dr"])
 
 
 def specifics(text: str) -> list[str]:
@@ -38,8 +33,7 @@ def specifics(text: str) -> list[str]:
     out = []
     for w in re.findall(r"\b[A-Z][A-Za-z'\-]+\b", text):
         lw = w.lower().strip("'-")
-        if lw.endswith("'s"):
-            lw = lw[:-2]
+        lw = lw.removesuffix("'s")
         if lw and lw not in _COMMON_CAPS and lw not in out:
             out.append(lw)
     return out

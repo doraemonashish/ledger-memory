@@ -16,8 +16,9 @@ import re
 import sqlite3
 import threading
 import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 
@@ -55,11 +56,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS turns_fts USING fts5(content, ns UNINDEXED, t
 """
 
 _STOP = set(
-    "a an and are as at be but by can could did do does for from had has have how i if in "
-    "into is it its me my of on or our so than that the their them then there these they "
-    "this to was we were what when where which who why will with would you your about any "
-    "been being both each few more most other some such only own same too very just also "
-    "should now".split()
+    ["a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could", "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "me", "my", "of", "on", "or", "our", "so", "than", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your", "about", "any", "been", "being", "both", "each", "few", "more", "most", "other", "some", "such", "only", "own", "same", "too", "very", "just", "also", "should", "now"]
 )
 
 

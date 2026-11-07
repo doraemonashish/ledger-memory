@@ -1,4 +1,4 @@
-import ledger.stub as stub
+from ledger import stub
 from ledger.reader import normalize_cite, read
 
 

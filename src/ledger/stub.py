@@ -12,10 +12,7 @@ from typing import Any
 
 _W = re.compile(r"[a-z0-9]+")
 _STOP = set(
-    "the a an of to in on and or is was were be been i you my your it that this for with at by "
-    "from as are have has had do did what which who when where how me we our can could would "
-    "will just so about any some there their they them he she his her its not no yes user "
-    "assistant said told tell mentioned".split()
+    ["the", "a", "an", "of", "to", "in", "on", "and", "or", "is", "was", "were", "be", "been", "i", "you", "my", "your", "it", "that", "this", "for", "with", "at", "by", "from", "as", "are", "have", "has", "had", "do", "did", "what", "which", "who", "when", "where", "how", "me", "we", "our", "can", "could", "would", "will", "just", "so", "about", "any", "some", "there", "their", "they", "them", "he", "she", "his", "her", "its", "not", "no", "yes", "user", "assistant", "said", "told", "tell", "mentioned"]
 )
 _STATE = ["live", "lives", "moved", "move", "work", "works", "job", "city", "named", "drive",
           "own", "have", "favorite", "favourite"]

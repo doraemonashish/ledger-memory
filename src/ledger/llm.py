@@ -70,6 +70,64 @@ def strictify(schema: dict) -> dict:
     return s
 
 
+# Keywords OpenAI strict mode has rejected at some point. Avoiding all of them keeps the
+# schemas valid across model snapshots.
+_STRICT_UNSUPPORTED = {"minLength", "maxLength", "pattern", "format", "minimum", "maximum",
+                       "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minItems",
+                       "maxItems", "uniqueItems", "patternProperties", "default",
+                       "minProperties", "maxProperties", "oneOf", "allOf", "not", "if"}
+
+
+def check_openai_strict(schema: dict) -> list[str]:
+    """Problems OpenAI strict structured outputs would reject, found without an API call.
+    Checks the schema as it is sent (after strictify)."""
+    s = strictify(schema)
+    errs: list[str] = []
+    if s.get("type") != "object":
+        errs.append("$: root must be an object")
+    n_props = 0
+
+    def walk(node: Any, path: str, depth: int) -> None:
+        nonlocal n_props
+        if not isinstance(node, dict):
+            return
+        if depth > 10:
+            errs.append(f"{path}: nested deeper than 10 levels")
+        for k in node:
+            if k in _STRICT_UNSUPPORTED:
+                errs.append(f"{path}: keyword '{k}' is not supported in strict mode")
+        t = node.get("type")
+        types = t if isinstance(t, list) else [t]
+        if "object" in types or "properties" in node:
+            props = node.get("properties", {})
+            n_props += len(props)
+            if node.get("additionalProperties") is not False:
+                errs.append(f"{path}: additionalProperties must be false")
+            if sorted(node.get("required", [])) != sorted(props):
+                errs.append(f"{path}: every property must be required")
+            for k, v in props.items():
+                walk(v, f"{path}.{k}", depth + 1)
+        if "array" in types:
+            if "items" not in node:
+                errs.append(f"{path}: array needs items")
+            walk(node.get("items"), f"{path}[]", depth + 1)
+        if t is None and "anyOf" not in node and "enum" not in node and "$ref" not in node:
+            errs.append(f"{path}: missing type")
+        for i, sub in enumerate(node.get("anyOf", [])):
+            walk(sub, f"{path}.anyOf[{i}]", depth + 1)
+        if "enum" in node and "type" in node:
+            allowed = {"string": str, "integer": int, "number": (int, float), "boolean": bool,
+                       "null": type(None)}
+            for v in node["enum"]:
+                if not any(isinstance(v, allowed.get(tt, object)) for tt in types):
+                    errs.append(f"{path}: enum value {v!r} does not match type {t}")
+
+    walk(s, "$", 0)
+    if n_props > 5000:
+        errs.append(f"$: {n_props} properties (limit 5000)")
+    return errs
+
+
 def _check_required(schema: dict, data: Any, path: str = "$") -> list[str]:
     """Minimal structural validation: required keys present, arrays are lists."""
     errs: list[str] = []
@@ -99,11 +157,11 @@ def _check_required(schema: dict, data: Any, path: str = "$") -> list[str]:
 def parse_json(text: str) -> Any:
     text = text.strip()
     if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.DOTALL)
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        m = re.search(r"\{.*\}", text, flags=re.S)
+        m = re.search(r"\{.*\}", text, flags=re.DOTALL)
         if m:
             return json.loads(m.group(0))
         raise
@@ -254,11 +312,20 @@ class LLMClient:
         if schema and rm.json_mode in ("object", "prompt"):
             msgs = self._with_schema_prompt(msgs, schema)
         last_err = ""
-        for attempt in range(2):
-            text, tin, tout = self._call(rm, msgs, schema, schema_name, tag, temperature,
-                                         max_tokens, stub_input)
+        tin_total = tout_total = 0
+        for attempt in range(3):
+            text, tin, tout, finish = self._call(rm, msgs, schema, schema_name, tag,
+                                                 temperature, max_tokens, stub_input)
+            tin_total += tin
+            tout_total += tout
             if not schema:
-                return text, tin, tout, None
+                return text, tin_total, tout_total, None
+            if finish == "length":
+                # Output hit max_tokens mid-JSON. Ask again with room to finish, rather
+                # than asking the model to "fix" a truncated object.
+                last_err = f"output cut off at max_tokens={max_tokens}"
+                max_tokens = min(max_tokens * 2, 8000)
+                continue
             try:
                 data = parse_json(text)
                 # Strict providers guarantee the schema; for JSON-mode providers (Ollama,
@@ -267,10 +334,12 @@ class LLMClient:
                         [f"$.{k}: missing" for k in schema.get("required", [])
                          if not isinstance(data, dict) or k not in data])
                 if not errs:
-                    return text, tin, tout, data
+                    return text, tin_total, tout_total, data
                 last_err = "; ".join(errs[:5])
             except (json.JSONDecodeError, ValueError) as e:
                 last_err = f"invalid JSON: {e}"
+            if attempt == 2:
+                break
             msgs = msgs + [
                 {"role": "assistant", "content": text},
                 {"role": "user", "content": f"That output was not valid ({last_err}). "
@@ -288,6 +357,21 @@ class LLMClient:
         else:
             out.insert(0, {"role": "system", "content": note.strip()})
         return out
+
+    _truncation_warned = False
+    truncated_calls = 0
+
+    def _warn_truncated(self, sent: int, seen: int) -> None:
+        import sys
+
+        LLMClient.truncated_calls += 1
+        if not LLMClient._truncation_warned:
+            LLMClient._truncation_warned = True
+            print(f"\nWARNING: Ollama cut a prompt short: ~{sent} tokens sent, the model saw "
+                  f"{seen}. Its context window is too small, so answers are being made from "
+                  "partial context. Set OLLAMA_CONTEXT_LENGTH (e.g. 16384), fully quit and "
+                  "restart Ollama, and run `uv run python scripts/preflight.py --profile "
+                  "ollama` to confirm.\n", file=sys.stderr, flush=True)
 
     def _client(self, rm: RoleModel):
         if rm.provider in self._clients:
@@ -310,7 +394,7 @@ class LLMClient:
             out = respond(tag, messages, schema, stub_input)
             text = out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)
             tin = sum(count_tokens(m["content"]) for m in messages)
-            return text, tin, count_tokens(text)
+            return text, tin, count_tokens(text), "stop"
 
         import openai
 
@@ -333,11 +417,18 @@ class LLMClient:
         for attempt in range(self.max_retries):
             try:
                 resp = self._client(rm).chat.completions.create(**kwargs)
-                text = resp.choices[0].message.content or ""
+                choice = resp.choices[0]
+                text = choice.message.content or ""
+                refusal = getattr(choice.message, "refusal", None)
+                if refusal and not text:
+                    text = json.dumps({"refusal": refusal})
                 u = resp.usage
-                tin = u.prompt_tokens if u else sum(count_tokens(m["content"]) for m in messages)
+                sent = sum(count_tokens(m["content"]) for m in messages)
+                tin = u.prompt_tokens if u else sent
                 tout = u.completion_tokens if u else count_tokens(text)
-                return text, tin, tout
+                if rm.provider == "ollama" and u and sent > 2000 and tin < 0.8 * sent:
+                    self._warn_truncated(sent, tin)
+                return text, tin, tout, choice.finish_reason
             except retryable as e:
                 if attempt == self.max_retries - 1:
                     raise

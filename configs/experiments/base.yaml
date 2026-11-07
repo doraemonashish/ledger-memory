@@ -14,7 +14,7 @@ reference: L
 ledger: {}                           # LedgerConfig overrides
 systems:
   - {name: B0,  type: no_memory}
-  - {name: B1,  type: full_context, unbudgeted: true}   # whole history, no budget
+  - {name: B1,  type: full_context, unbudgeted: true, window: 120000}  # whole history up to the 128k window
   - {name: B1t, type: full_context}                     # most recent turns within budget
   - {name: B2,  type: recency}
   - {name: B3,  type: dense_rag, k: 50}
