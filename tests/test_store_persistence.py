@@ -1,5 +1,4 @@
 import os
-import signal
 import subprocess
 import sys
 import textwrap
@@ -57,7 +56,7 @@ def test_kill_mid_ingest_leaves_no_partial_session(tmp_path):
     proc = subprocess.Popen([sys.executable, "-c", INGEST.format(tests=tests, db=db, cache=cache)],
                             env={**os.environ, "LEDGER_STUB_SLEEP": "30"})
     time.sleep(2.0)
-    proc.send_signal(signal.SIGKILL)
+    proc.kill()                      # SIGKILL on POSIX, TerminateProcess on Windows
     proc.wait()
     s = Store(db)
     assert s.session_count("asha") == 0 and s.stats("asha")["turns"] == 0
