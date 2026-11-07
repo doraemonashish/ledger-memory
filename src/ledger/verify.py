@@ -25,6 +25,45 @@ def _terms(s: str) -> set[str]:
     return {w for w in _W.findall(s.lower()) if w not in _STOP and len(w) > 1}
 
 
+_COMMON_CAPS = set("""the a an i you your my user users assistant it this that they he she we on in
+at for and but yes no if so to of as by our their his her its there here what which who when where
+why how also then now today tomorrow yesterday january february march april may june july august
+september october november december monday tuesday wednesday thursday friday saturday sunday
+mr mrs ms dr""".split())
+
+
+def specifics(text: str) -> list[str]:
+    """Proper nouns in a claim (capitalised words that are not common words, weekdays or
+    months). Numbers are left out on purpose: answers often compute them (days until, totals)."""
+    out = []
+    for w in re.findall(r"\b[A-Z][A-Za-z'\-]+\b", text):
+        lw = w.lower().strip("'-")
+        if lw.endswith("'s"):
+            lw = lw[:-2]
+        if lw and lw not in _COMMON_CAPS and lw not in out:
+            out.append(lw)
+    return out
+
+
+def _missing(claim: str, cites: list[str], turns: dict) -> list[str]:
+    text = " ".join(turns[c][2].lower() for c in cites if c in turns)
+    return [w for w in specifics(claim) if w not in text]
+
+
+def complete_cites(claim: str, cites: list[str], turns: dict) -> tuple[list[str], list[str]]:
+    """Make sure every proper noun in the claim appears in some cited turn, adding the context
+    turns that contain the missing ones. Returns (cites, still-missing names)."""
+    cites = [c for c in cites if c in turns]
+    miss = _missing(claim, cites, turns)
+    while miss:
+        best = max(turns, key=lambda t: sum(w in turns[t][2].lower() for w in miss))
+        if best in cites or not any(w in turns[best][2].lower() for w in miss):
+            break
+        cites.append(best)
+        miss = _missing(claim, cites, turns)
+    return cites, miss
+
+
 @dataclass
 class VerifyResult:
     text: str
@@ -76,10 +115,14 @@ def verify(
             c.verdict = "unchecked"
         return VerifyResult(answer, claims, abstain, usage, 0, 0)
 
+    # Deterministic guard first: names in a claim must appear in the turns it cites.
+    missing = {}
+    for c in claims:
+        c.cites, missing[id(c)] = complete_cites(c.text, c.cites, turns)
     verdicts = _check(llm, question, [(c.text, c.cites) for c in claims], turns, usage, "verify")
     failed = []
     for c, v in zip(claims, verdicts):
-        if v in ("yes", "partial") and c.cites:
+        if v in ("yes", "partial") and c.cites and not missing[id(c)]:
             c.verdict = "supported"
         else:
             failed.append(c)
@@ -101,8 +144,10 @@ def verify(
                 if v in ("yes", "partial"):
                     good.setdefault(ci, []).append(t)
             for ci, cites in good.items():
-                failed[ci].cites, failed[ci].verdict = cites, "repaired"
-                repaired += 1
+                cites, miss = complete_cites(failed[ci].text, cites, turns)
+                if not miss:
+                    failed[ci].cites, failed[ci].verdict = cites, "repaired"
+                    repaired += 1
         for c in failed:
             if c.verdict != "repaired":
                 c.verdict = "dropped"

@@ -2,7 +2,7 @@
 cited in DESIGN.md. Bump PROMPT_VERSION when a prompt changes: it is part of each
 run's config hash."""
 
-PROMPT_VERSION = "2026-11-07.2"
+PROMPT_VERSION = "2026-11-07.3"
 
 # --------------------------------------------------------------------- extract
 EXTRACT_SYSTEM = (
@@ -98,7 +98,8 @@ LINK_INSTRUCTIONS = """For each candidate pair below, decide:
 - UNRELATED: different things, or both can be true at the same time (two different trips,
   two different purchases).
 
-Return only the pairs that are SAME or UPDATES."""
+Return only the pairs that are SAME or UPDATES, referring to facts by their ids
+(for example {"new": "n0", "old": "o1", "label": "UPDATES"})."""
 
 LINK_SCHEMA = {
     "type": "object",

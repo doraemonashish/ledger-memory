@@ -64,3 +64,24 @@ def test_garbage_source_ids_are_aligned_to_the_supporting_turn(stub_ledger, demo
     assert rows["The assistant sugges"]["source_turn_ids"] == '["s1:t3"]'
     assert rows["The user lives in Pu"]["source_turn_ids"] == '["s1:t0"]'
     assert rows["The user lives in Pu"]["source_method"] == "realigned"
+
+
+def test_names_in_a_claim_must_appear_in_its_cited_turns():
+    from ledger.verify import complete_cites, specifics
+    turns = {"s1:t0": ("2026-10-03", "user", "Hi! I live in Pune and I'm training."),
+             "s2:t0": ("2026-11-02", "user", "Big news: I moved to Bengaluru last week."),
+             "s2:t3": ("2026-11-02", "assistant", "I recommend the Brooks Ghost 16.")}
+    assert specifics("You lived in Pune before moving to Bengaluru on Monday.") == ["pune", "bengaluru"]
+    cites, miss = complete_cites("The user lived in Pune before moving to Bengaluru.", ["s2:t0"], turns)
+    assert cites == ["s2:t0", "s1:t0"] and miss == []          # the Pune turn is added
+    cites, miss = complete_cites("The user lives in Chennai.", ["s1:t0"], turns)
+    assert miss == ["chennai"]                                   # a name no turn contains
+
+
+def test_link_reply_using_fact_text_instead_of_ids(stub_ledger, demo_sessions, monkeypatch):
+    led, store, _ = stub_ledger
+    monkeypatch.setattr(stub, "_link", lambda inp: {"links": [
+        {"new": p[1], "old": p[3], "label": "updates"} for p in inp["pairs"]
+        if "Bengaluru" in p[1] and "Pune" in p[3]]})
+    st = led.ingest("asha", demo_sessions)
+    assert st.updates == 1

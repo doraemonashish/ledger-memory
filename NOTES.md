@@ -26,3 +26,9 @@ iteration log in DESIGN.md at the end.
   exact outputs: 10/10 facts land on the right turn. Also: "moved to Bengaluru" came back as an
   event, so events may now supersede earlier facts, and entity keys match by word ("city" ~
   "home city"). Both fixes were found only because a weaker model was run first.
+- Second local run: 10/10 facts correctly sourced, but (a) the linker's UPDATES reply named facts
+  by text instead of id, so it was discarded; now either is accepted. (b) The 7B verifier
+  accepted "lived in Pune before moving" citing only the Bengaluru turn. Added a deterministic
+  guard independent of the verifier model: every proper noun in a claim must appear in its cited
+  turns; missing ones pull in the context turn that contains them, else the claim cannot be
+  supported. Numbers are exempt because answers compute them (days until, totals).

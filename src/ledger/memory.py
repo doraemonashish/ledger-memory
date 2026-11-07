@@ -266,13 +266,21 @@ class Ledger:
         st.usage.add(res.usage)
         inv_new = {v: k for k, v in new_labels.items()}
         inv_old = {v: k for k, v in old_labels.items()}
+        # Models sometimes answer with the fact text instead of its id; accept either.
+        by_text_new = {_norm(facts[i]["text"]): i for i, _ in new}
+        by_text_old = {_norm(old_rows[f]["text"]): f for f in old_labels}
         valid_pairs = set(pairs)
         links, supersede, done = [], [], set()
-        for l in (res.data or {}).get("links", []):
-            i, fid = inv_new.get(l.get("new")), inv_old.get(l.get("old"))
+        data = res.data if isinstance(res.data, dict) else {}
+        for l in data.get("links", []) or []:
+            if not isinstance(l, dict):
+                continue
+            nv, ov = str(l.get("new", "")).strip(), str(l.get("old", "")).strip()
+            i = inv_new.get(nv, by_text_new.get(_norm(nv)))
+            fid = inv_old.get(ov, by_text_old.get(_norm(ov)))
             if i is None or fid is None or (i, fid) not in valid_pairs:
                 continue
-            label = l.get("label")
+            label = str(l.get("label", "")).upper()
             links.append({"new_fid": facts[i]["fid"], "old_fid": fid, "label": label})
             if label == "UPDATES" and fid not in done:
                 supersede.append({"old_fid": fid, "new_fid": facts[i]["fid"], "valid_to": day})
@@ -473,6 +481,10 @@ class _Aligner:
         if sims[i] >= threshold or shared >= 2 or (shared and shared == len(ft)):
             return i
         return None
+
+
+def _norm(s: str) -> str:
+    return " ".join(_TERM.findall(s.lower()))
 
 
 def _entity_words(ents) -> set[str]:
