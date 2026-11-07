@@ -169,10 +169,15 @@ def main(argv: list[str] | None = None) -> Path:
             if need_store:
                 store = Store(store_dir / f"{q.qid}.db")
                 ledger = Ledger(store, llm, lcfg, embedder)
+                if len(qs) <= 20:
+                    print(f"[{name}] {q.qid}: memory for {len(sessions)} sessions ...", flush=True)
                 st = ledger.ingest(q.qid, sessions, extract=need_facts,
                                    workers=cfg.get("extract_workers", 8))
                 if st.sessions:
                     ingest_w.write({"qid": q.qid, **st.to_dict()})
+                if len(qs) <= 20:
+                    print(f"[{name}] {q.qid}: {st.sessions} sessions stored now, {st.skipped} "
+                          f"already on disk, {st.facts} facts, {st.seconds:.0f}s", flush=True)
             ctx = Ctx(q, sessions, llm, store, ledger)
             for s in systems:
                 sb = [None] if s.params.get("unbudgeted") else budgets
@@ -181,7 +186,11 @@ def main(argv: list[str] | None = None) -> Path:
                     if key in done:
                         continue
                     try:
+                        t_ans = time.time()
                         a = s.answer(ctx, b)
+                        if len(qs) <= 20:
+                            print(f"[{name}] {q.qid}: {s.name} answered in "
+                                  f"{time.time() - t_ans:.0f}s", flush=True)
                         answers_w.write({"qid": q.qid, "system": s.name, "budget": b,
                                          "config_hash": sys_hash[s.name], "answer": a.to_dict(),
                                          "ts": time.time()})
@@ -205,7 +214,7 @@ def main(argv: list[str] | None = None) -> Path:
                 print(f"STOPPED: {e}", flush=True)
             except Exception as e:  # ingest-level failure
                 err_w.write({"qid": futs[f], "error": repr(e), "trace": traceback.format_exc()})
-            if i % 5 == 0 or i == len(futs):
+            if len(futs) <= 20 or i % 5 == 0 or i == len(futs):
                 print(f"[{name}] {i}/{len(futs)} questions  {time.time() - t0:.0f}s  "
                       f"spend ${llm.total_spend():.2f}", flush=True)
 

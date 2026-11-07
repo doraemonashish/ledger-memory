@@ -102,6 +102,7 @@ def main() -> None:
         sessions = [(f"s{i + 1}", Session(f"{sc['name']}-s{i + 1}", parse_date(s["date"]),
                                           [Turn(t["role"], t["content"]) for t in s["turns"]]))
                     for i, s in enumerate(sc["sessions"])]
+        console.print(f"[dim]{sc['name']}: building memory for {len(sessions)} sessions ...[/dim]")
         st = led.ingest(sc["name"], sessions)
         console.print(f"[bold]{sc['name']}[/bold]: {len(sessions)} sessions, {st.facts} facts, "
                       f"{st.updates} updates, {st.seconds:.0f}s"
