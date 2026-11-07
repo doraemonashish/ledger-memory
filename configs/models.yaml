@@ -43,6 +43,17 @@ profiles:
       judge:     {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
 
+  # Faster local fallback for plumbing tests on machines without a usable GPU.
+  # `ollama pull qwen2.5:3b-instruct`. Weaker at JSON and reasoning: tests the pipes,
+  # not the quality.
+  ollama_small:
+    embedder: e5
+    roles:
+      reader:    {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
+      extractor: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
+      judge:     {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
+      dev_judge: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
+
   # Reader robustness stretch: Sarvam-105B reads, everything else unchanged.
   sarvam_reader:
     embedder: e5

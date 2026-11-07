@@ -86,10 +86,36 @@ def ollama_context_probe(llm: LLMClient, role: str, target_tokens: int) -> tuple
     prompt = (f"The secret code is {word}. Remember it.\n\n" + filler_line * n +
               "\n\nWhat is the secret code given at the very start? Reply with the code only.")
     sent = count_tokens(prompt)
+    t0 = time.time()
     text, tin, tout, _ = llm._call(rm, [{"role": "user", "content": prompt}], None, "x",
                                    "probe", 0.0, 20, None)
+    dt = time.time() - t0
     ok = word.lower() in text.lower()
-    return ok, f"sent ~{sent} tokens, model saw {tin}; answered {text.strip()[:40]!r}"
+    return ok, f"sent ~{sent} tokens, model saw {tin}; answered {text.strip()[:40]!r}", tin / dt
+
+
+def local_projections(prefill: float, decode: float) -> list[tuple[str, float]]:
+    """Rough minutes for the local test steps, from measured speeds. Workloads are
+    (calls, prompt tokens, output tokens) per unit, measured on the real inputs."""
+    def mins(calls):
+        return sum(n * (tin / prefill + tout / decode) for n, tin, tout in calls) / 60
+
+    ledger_extra = [(1, 900, 90), (1.3, 1800, 150), (0.2, 900, 120)]   # analyze, verify, rewrite
+    scen_ingest = [(20, 1900, 350), (12, 700, 80)]                      # 9 scenarios, 20 sessions
+    scen_q = [(22, 2600, 400)]
+    dev_ingest = [(5.6, 4000, 700), (3.4, 700, 80)]                     # per question
+    dev_reads = [(10, 4800, 450), (10, 400, 2)]                         # 10 systems + judge
+    small_reads = [(4, 4800, 450), (4, 400, 2)]                         # B0, B4, L, O + judge
+    return [
+        ("scenarios, Ledger only (--variants L)",
+         mins(scen_ingest + scen_q + [(n * 22, a, b) for n, a, b in ledger_extra])),
+        ("scenarios, all 3 variants (--variants all)",
+         mins(scen_ingest + [(66, 2600, 400)] + [(n * 33, a, b) for n, a, b in ledger_extra])),
+        ("local_dev: 7 questions, all 10 systems",
+         7 * mins(dev_ingest + dev_reads + ledger_extra)),
+        ("local_dev: 3 questions, 4 systems (--limit 3 --systems B0,B4,L,O)",
+         3 * mins(dev_ingest + small_reads + ledger_extra)),
+    ]
 
 
 def main() -> None:
@@ -147,6 +173,11 @@ def main() -> None:
         if rm.provider == "stub":
             continue
         try:
+            if rm.provider == "ollama":   # first request loads the model; keep it out of timings
+                t0 = time.time()
+                llm._call(rm, [{"role": "user", "content": "Say ok."}], None, "x", "warmup",
+                          0.0, 2, None)
+                report(OK, f"{rm.model} loaded", f"{time.time() - t0:.1f}s (first call only)")
             res = live_call(llm, r)
             total_usd += res["usd"]
             ans = (res["data"] or {}).get("answer", "")
@@ -173,12 +204,24 @@ def main() -> None:
                 report(BAD, f"rate limits for {rm.model}", repr(e)[:200])
         elif rm.provider == "ollama" and r == "reader":
             try:
-                ok, detail = ollama_context_probe(llm, r, args.context)
+                ok, detail, prefill = ollama_context_probe(llm, r, args.context)
+                out["prefill_tok_per_s"] = round(prefill, 1)
                 report(OK if ok else BAD, f"Ollama context holds a {args.context}-token prompt",
                        detail + ("" if ok else " -> set OLLAMA_CONTEXT_LENGTH=16384, fully quit "
                                                 "Ollama (tray icon > Quit) and start it again"))
             except Exception as e:
                 report(BAD, "Ollama context probe", repr(e)[:200])
+
+    rc = out["calls"].get("reader") or {}
+    prefill = out.get("prefill_tok_per_s")
+    decode = None
+    if rc and prefill:   # the timed call includes reading its prompt; take that out
+        decode = rc["tokens_out"] / max(rc["seconds"] - rc["tokens_in"] / prefill, 0.05)
+    if prof.role("reader").provider == "ollama" and decode and prefill:
+        print(f"\nLocal speed: reading prompts at ~{prefill:.0f} tokens/s, writing at "
+              f"~{decode:.1f} tokens/s. Projected times on this machine:")
+        for label, minutes in local_projections(prefill, decode):
+            print(f"  {label:<58} ~{minutes:>4.0f} min")
 
     path = repo_root() / "out" / f"preflight_{prof.name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
