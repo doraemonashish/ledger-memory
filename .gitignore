@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets
+.env
+
+# Large or regenerable artifacts
+data/raw/
+stores/
+*.db
+*.db-wal
+*.db-shm
+!tests/fixtures/*.json
+
+# Local outputs
+out/

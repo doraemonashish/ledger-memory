@@ -1,0 +1,61 @@
+# Model configuration. Every model call in the repo goes through ledger.llm.LLMClient.
+#
+# A *profile* assigns a provider + model to each role (reader, extractor, judge,
+# dev_judge) and picks an embedder. Prices are USD per million tokens and are used
+# only for cost accounting and the spending guard.
+
+spend_cap_usd: 90.0   # hard stop for all paid calls recorded in the LLM cache db
+
+providers:
+  openai:
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    json_mode: schema            # strict structured outputs
+  ollama:                        # `ollama serve` + `ollama pull qwen2.5:7b-instruct`
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    json_mode: object            # JSON mode; schema given in the prompt, validated here
+  sarvam:
+    base_url: https://api.sarvam.ai/v1
+    api_key_env: SARVAM_API_KEY
+    auth_header: api-subscription-key
+    json_mode: prompt            # schema in the prompt only; parsed and validated here
+    extra_body: {reasoning_effort: null}   # reasoning tokens count toward max_tokens
+  stub:                          # deterministic offline stand-in for tests
+    base_url: null
+    api_key_env: null
+    json_mode: object
+
+profiles:
+  openai:
+    embedder: e5                 # e5 (local) | openai | hash
+    roles:
+      reader:    {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
+      dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+
+  ollama:
+    embedder: e5
+    roles:
+      reader:    {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      extractor: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      judge:     {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      dev_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+
+  # Reader robustness stretch: Sarvam-105B reads, everything else unchanged.
+  sarvam_reader:
+    embedder: e5
+    roles:
+      reader:    {provider: sarvam, model: sarvam-105b,             price_in: 0.0,  price_out: 0.0}
+      extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
+      dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+
+  stub:
+    embedder: hash
+    roles:
+      reader:    {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
+      extractor: {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
+      judge:     {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
+      dev_judge: {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
