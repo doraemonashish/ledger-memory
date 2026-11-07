@@ -52,12 +52,32 @@ def steps(profile: str) -> list[tuple[str, list[str], str]]:
 
 
 def keep_awake() -> None:
+    """Block sleep while the suite runs. The display must stay on too: on laptops with
+    Modern Standby, Windows suspends everything when the screen turns off, even when
+    system sleep is blocked."""
     if os.name == "nt":
         try:
             import ctypes
-            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+            ES_CONTINUOUS, ES_SYSTEM, ES_DISPLAY = 0x80000000, 0x00000001, 0x00000002
+            ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM | ES_DISPLAY)
         except Exception:
             pass
+
+
+def heartbeat(stop, started: float) -> None:
+    """Every 5 minutes: how long the step has run and when the last model call finished
+    (the LLM cache is written after every call), so a stall is visible."""
+    import threading  # noqa: F401
+    cache = [ROOT / "cache" / "llm_cache.db-wal", ROOT / "cache" / "llm_cache.db"]
+    while not stop.wait(300):
+        last = max((f.stat().st_mtime for f in cache if f.exists()), default=0)
+        ago = (time.time() - last) / 60 if last else float("nan")
+        msg = (f"   [still running: step {(time.time() - started) / 60:.0f} min, last model "
+               f"call finished {ago:.0f} min ago]")
+        if ago > 15:
+            msg += ("  <- no model call for 15+ min: the laptop may have slept, or Ollama "
+                    "stopped. Check `ollama ps` in another window.")
+        print(msg, flush=True)
 
 
 def key_lines(log: str, name: str) -> list[str]:
@@ -95,6 +115,9 @@ def main() -> None:
         t0 = time.time()
         print(f"\n=== {name}: {what}", flush=True)
         log_path = out / f"{name}.log"
+        import threading
+        stop = threading.Event()
+        threading.Thread(target=heartbeat, args=(stop, t0), daemon=True).start()
         with open(log_path, "w", encoding="utf-8", newline="\n") as log:
             p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8",
@@ -105,6 +128,7 @@ def main() -> None:
                 if not line.startswith(("Loading weights", "warning: The `UV_")):
                     print("   " + line.rstrip(), flush=True)
             code = p.wait()
+        stop.set()
         mins = (time.time() - t0) / 60
         status = "ok" if code == 0 else f"FAILED (exit {code})"
         summary.append(f"| {name} | {status} | {mins:.0f} | {what} |")
