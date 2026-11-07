@@ -87,7 +87,13 @@ def ingest(files: list[Path], user: str = typer.Option(..., help="whose memory")
     st = _ingest(led, store, user, _read_sessions(files))
     console.print(f"ingested {st.sessions} session(s), skipped {st.skipped} already present; "
                   f"{st.facts} facts, {st.updates} updates, {st.same} repeats; "
-                  f"${st.usage.usd:.4f}, {st.seconds:.1f}s")
+                  f"${st.usage.usd:.4f}, {st.seconds:.1f}s", markup=False)
+    if st.invalid_facts or st.extraction_failures:
+        console.print(f"warning: {st.invalid_facts} extracted facts rejected (no valid source turn), "
+                      f"{st.extraction_failures} session(s) failed extraction; raw turns are still "
+                      "stored and searchable.", markup=False, style="yellow")
+        for e in st.errors:
+            console.print("  " + e, markup=False, style="yellow")
 
 
 @app.command()

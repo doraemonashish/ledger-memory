@@ -86,19 +86,23 @@ def verify(
 
     repaired = 0
     if failed:
-        # Propose the three context turns that share the most terms with each claim.
-        proposals = []
-        for c in failed:
+        # Propose up to three context turns per failed claim (most shared terms), then check
+        # each (claim, turn) pair on its own so only turns that support the claim are kept.
+        pairs = []
+        for ci, c in enumerate(failed):
             ct = _terms(c.text)
             ranked = sorted(turns, key=lambda tid: len(ct & _terms(turns[tid][2])), reverse=True)
-            proposals.append([t for t in ranked[:3] if ct & _terms(turns[t][2])])
-        todo = [(c, p) for c, p in zip(failed, proposals) if p]
-        if todo:
-            v2 = _check(llm, question, [(c.text, p) for c, p in todo], turns, usage, "verify_repair")
-            for (c, p), v in zip(todo, v2):
+            pairs += [(ci, t) for t in ranked[:3] if ct & _terms(turns[t][2])]
+        if pairs:
+            v2 = _check(llm, question, [(failed[ci].text, [t]) for ci, t in pairs], turns, usage,
+                        "verify_repair")
+            good: dict[int, list[str]] = {}
+            for (ci, t), v in zip(pairs, v2):
                 if v in ("yes", "partial"):
-                    c.cites, c.verdict = p, "repaired"
-                    repaired += 1
+                    good.setdefault(ci, []).append(t)
+            for ci, cites in good.items():
+                failed[ci].cites, failed[ci].verdict = cites, "repaired"
+                repaired += 1
         for c in failed:
             if c.verdict != "repaired":
                 c.verdict = "dropped"

@@ -28,6 +28,11 @@ ollama pull qwen2.5:7b-instruct
 make demo PROFILE=ollama
 ```
 
+Ollama's default context window is small and it truncates longer prompts silently. For
+anything beyond the demo, raise it before starting Ollama (Windows: `setx OLLAMA_CONTEXT_LENGTH 16384`,
+then restart the Ollama app; macOS/Linux: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`).
+Local mode is for demos and development; reported results use the API models.
+
 ## Using the memory
 
 Each `mem` command is a new process, so whatever it remembers came from disk.

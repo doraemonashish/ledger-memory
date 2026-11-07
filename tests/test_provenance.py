@@ -26,3 +26,19 @@ def test_cite_normalisation():
     assert normalize_cite("[S12:T3]") == "s12:t3"
     assert normalize_cite("s4 t0") == "s4:t0"
     assert normalize_cite("nonsense") is None
+
+
+def test_sloppy_model_output_is_coerced(stub_ledger, demo_sessions, monkeypatch):
+    """Small local models write "t0" for 0, omit 'when', or return strings for lists."""
+    led, store, _ = stub_ledger
+    monkeypatch.setattr(stub, "_extract", lambda inp: {"digest": "d", "facts": [
+        {"text": "The user lives in Pune.", "kind": "fact", "speaker": "User",
+         "source_turns": ["t0"], "entities": "home city"},
+        {"text": "The assistant suggested a schedule.", "kind": "assistant_info",
+         "speaker": "assistant", "source_turns": "1", "entities": [], "when": "soon"},
+        {"text": "No source.", "kind": "event", "speaker": "user", "source_turns": ["t99"]},
+    ]})
+    st = led.ingest("asha", demo_sessions[:1])
+    assert st.facts == 2 and st.invalid_facts == 1
+    rows = store.facts("asha")
+    assert rows[0]["kind"] == "user_fact" and rows[0]["source_turn_ids"] == '["s1:t0"]'

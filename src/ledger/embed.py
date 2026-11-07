@@ -59,6 +59,7 @@ class E5Embedder:
 
     def _load(self):
         if self._model is None:
+            os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")   # Windows noise
             from sentence_transformers import SentenceTransformer
 
             self._model = SentenceTransformer(self.model_id, device=os.environ.get(

@@ -261,7 +261,11 @@ class LLMClient:
                 return text, tin, tout, None
             try:
                 data = parse_json(text)
-                errs = _check_required(schema, data)
+                # Strict providers guarantee the schema; for JSON-mode providers (Ollama,
+                # Sarvam) only top-level keys are enforced here and callers coerce the rest.
+                errs = (_check_required(schema, data) if rm.json_mode == "schema" else
+                        [f"$.{k}: missing" for k in schema.get("required", [])
+                         if not isinstance(data, dict) or k not in data])
                 if not errs:
                     return text, tin, tout, data
                 last_err = "; ".join(errs[:5])
@@ -272,7 +276,7 @@ class LLMClient:
                 {"role": "user", "content": f"That output was not valid ({last_err}). "
                                             "Reply again with only the corrected JSON object."},
             ]
-        raise JSONOutputError(f"{tag or rm.role}: {last_err}")
+        raise JSONOutputError(f"{tag or rm.role}: {last_err}; last output: {text[:300]!r}")
 
     @staticmethod
     def _with_schema_prompt(messages, schema):

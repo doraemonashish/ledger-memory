@@ -57,11 +57,19 @@ def read(
         schema=P.READER_SCHEMA, schema_name="answer", tag="read", max_tokens=max_tokens,
         stub_input={**(stub_input or {}), "question": question},
     )
-    data = res.data or {}
+    data = res.data if isinstance(res.data, dict) else {}
     claims, invalid = [], 0
-    for c in data.get("claims", []) or []:
+    raw_claims = data.get("claims") or []
+    for c in raw_claims if isinstance(raw_claims, list) else []:
+        if isinstance(c, str):
+            c = {"text": c, "cites": []}
+        if not isinstance(c, dict):
+            continue
+        raw_cites = c.get("cites") or []
+        if isinstance(raw_cites, str):
+            raw_cites = re.split(r"[,;\s]+(?=s\d)", raw_cites)
         cites = []
-        for raw in c.get("cites", []) or []:
+        for raw in raw_cites:
             n = normalize_cite(raw)
             if n and n in context_ids:
                 cites.append(n)
@@ -71,8 +79,9 @@ def read(
     return ReadResult(
         text=str(data.get("answer", "")).strip(),
         claims=[c for c in claims if c.text],
-        abstain=bool(data.get("abstain", False)),
-        notes=list(data.get("notes", []) or []),
+        abstain=data.get("abstain") is True or str(data.get("abstain")).lower() == "true",
+        notes=[n for n in (data.get("notes") or []) if isinstance(n, dict)]
+        if isinstance(data.get("notes"), list) else [],
         invalid_cites=invalid,
         usage=res.usage,
     )

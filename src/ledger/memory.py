@@ -11,6 +11,7 @@ Read path (per question):
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,7 @@ from .types import Answer, Session, Usage, turn_id
 from .verify import verify
 
 LINKABLE_KINDS = {"user_fact", "preference", "plan"}
+KINDS = {"user_fact", "preference", "event", "plan", "assistant_info"}
 LINK_THRESHOLDS = {"e5-small-v2": 0.86, "text-embedding-3-small": 0.6, "hash-512": 0.5}
 
 
@@ -59,6 +61,7 @@ class IngestStats:
     updates: int = 0
     same: int = 0
     extraction_failures: int = 0
+    errors: list = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     seconds: float = 0.0
 
@@ -143,19 +146,28 @@ class Ledger:
             st.usage.add(ext["usage"])
             if ext.get("error"):
                 st.extraction_failures += 1
+                if len(st.errors) < 5:
+                    st.errors.append(f"{sid}: {ext['error']}")
             digest = (ext.get("digest") or "").strip() or None
             for f in ext["facts"]:
-                src = [turn_id(sid, i) for i in f.get("source_turns", []) or []
-                       if isinstance(i, int) and 0 <= i < len(turns)]
+                if not isinstance(f, dict):
+                    st.invalid_facts += 1
+                    continue
+                src = [turn_id(sid, i) for i in _turn_indices(f.get("source_turns"))
+                       if 0 <= i < len(turns)]
                 text = str(f.get("text", "")).strip()
                 if not src or not text:
                     st.invalid_facts += 1      # provenance by construction: no valid source, no fact
                     continue
                 facts.append({
                     "fid": f"{sid}:f{len(facts)}", "text": text,
-                    "kind": f.get("kind", "user_fact"), "speaker": f.get("speaker", "user"),
-                    "entities": [str(e).strip().lower() for e in (f.get("entities") or [])][:4],
-                    "mentioned_at": day, "event_date": resolve_when(f.get("when"), s.date),
+                    "kind": f.get("kind") if f.get("kind") in KINDS else "user_fact",
+                    "speaker": "assistant" if str(f.get("speaker", "")).lower() == "assistant"
+                               else "user",
+                    "entities": [str(e).strip().lower() for e in _as_list(f.get("entities"))][:4],
+                    "mentioned_at": day,
+                    "event_date": resolve_when(f.get("when") if isinstance(f.get("when"), dict)
+                                               else None, s.date),
                     "valid_from": day, "source_turn_ids": list(dict.fromkeys(src)),
                     "extractor_version": P.PROMPT_VERSION,
                 })
@@ -258,8 +270,12 @@ class Ledger:
         except JSONOutputError:
             return dict(NO_ANALYSIS)
         usage.add(res.usage)
-        a = {**NO_ANALYSIS, **(res.data or {})}
-        a["rewrites"] = [r for r in a.get("rewrites", []) if isinstance(r, str) and r.strip()][:3]
+        a = {**NO_ANALYSIS, **(res.data if isinstance(res.data, dict) else {})}
+        a["rewrites"] = [r for r in _as_list(a.get("rewrites")) if isinstance(r, str) and r.strip()][:3]
+        for k in ("aggregate", "current_state", "about_assistant", "advice"):
+            a[k] = a[k] is True or str(a[k]).lower() == "true"
+        if not isinstance(a.get("time_window"), dict):
+            a["time_window"] = {"start": None, "end": None}
         return a
 
     def answer(self, ns: str, question: str, question_date: str, *, budget: int | None = None,
@@ -403,6 +419,27 @@ class Ledger:
         if len(lines) == 1:
             return "", 0, set()
         return "\n".join(lines), tokens, src
+
+
+def _as_list(x) -> list:
+    if x is None:
+        return []
+    return x if isinstance(x, list) else [x]
+
+
+def _turn_indices(x) -> list[int]:
+    """Accept 3, "3", "t3", "s2:t3", or a list of those (small models vary)."""
+    out = []
+    for v in _as_list(x):
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, int):
+            out.append(v)
+            continue
+        m = re.search(r"t?(\d+)\s*$", str(v).strip(), flags=re.I)
+        if m:
+            out.append(int(m.group(1)))
+    return list(dict.fromkeys(out))
 
 
 def _spread_sessions(order: list[str], rounds: dict) -> list[str]:
