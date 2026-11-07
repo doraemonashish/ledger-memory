@@ -353,7 +353,7 @@ class Ledger:
             if a["advice"]:
                 prefs = dense_scores(self.store, ns, "fact", emb, qvecs[0])
                 ranked = sorted((f for f in prefs if all_facts.get(f) is not None
-                                 and all_facts[f]["kind"] == "preference"),
+                                 and all_facts[f]["kind"] in ("preference", "user_fact")),
                                 key=lambda f: -prefs[f])[:10]
                 for rank, f in enumerate(ranked):
                     fscore[f] = fscore.get(f, 0.0) + 1 / (61 + rank)
@@ -404,6 +404,7 @@ class Ledger:
                                            for t in ts]})
         usage.add(rr.usage)
         text, claims, abstain = rr.text, rr.claims, rr.abstain
+        draft = {"text": rr.text, "abstain": rr.abstain}
         vinfo = {}
         if cfg.use_verifier and mode != "chat":
             trows = self.store.turns_by_id(ns, context_ids)
@@ -412,13 +413,15 @@ class Ledger:
             vr = verify(self.llm, question, text, claims, abstain, tmap)
             usage.add(vr.usage)
             text, claims, abstain = vr.text, vr.claims, vr.abstain
-            vinfo = {"dropped": vr.dropped, "repaired": vr.repaired}
+            vinfo = {"dropped": vr.dropped, "repaired": vr.repaired, "lexical": vr.lexical,
+                     "changed_answer": vr.text != draft["text"],
+                     "flipped_to_abstain": vr.abstain and not draft["abstain"]}
         ans = Answer(
             text=text, claims=claims, abstain=abstain, context_ids=sorted(context_ids),
             context_tokens=count_tokens(context), usage=usage,
             latency_ms=(time.time() - t0) * 1000, notes=rr.notes, invalid_cites=rr.invalid_cites,
             debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
-                   "verify": vinfo, "truncated_units": packed.truncated},
+                   "verify": vinfo, "draft": draft, "truncated_units": packed.truncated},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]

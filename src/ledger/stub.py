@@ -77,7 +77,8 @@ def _extract(inp: dict) -> dict:
 
 
 def _when(low: str) -> dict:
-    base = {"kind": "none", "date": None, "days": None, "weekday": None, "direction": None}
+    base = {"kind": "none", "date": None, "days": None, "weekday": None, "direction": None,
+            "phrase": None}
     m = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", low)
     if m:
         return {**base, "kind": "absolute", "date": m.group(1)}

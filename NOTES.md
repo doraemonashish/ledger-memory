@@ -52,3 +52,24 @@ iteration log in DESIGN.md at the end.
   - Every schema is checked offline against OpenAI strict-mode rules, and the paid-API code
     paths (strict requests, cut-off outputs, refusals, rate-limit headers) are tested against
     a fake OpenAI server.
+- First full local test (Windows laptop, qwen2.5:7b on CPU, 16k window; earlier runs had
+  silently used a 2k window). Harness: hard kill mid-run then resume works (sessions on disk
+  are skipped, finished answers are not redone); a rerun with the model switched off rebuilds
+  everything from stored outputs. Scenarios: 15/21. Root causes of the 6 failures:
+  - verifier dropped true claims: the name guard counted "(Mon)", copied from our own date
+    headers, and sentence-initial verbs ("Suggested") as names; the 7B verifier also said
+    "no" to near-verbatim claims. Fixed the guard (abbreviations; a sentence-initial word
+    counts only if the conversation uses it as a name) and near-verbatim claims (85% of
+    content words and every number present in the cited turns) are now accepted without a
+    model call. This also cuts verifier cost. Whether the model verifier helps at all is
+    measured on dev with gpt-4o-mini (L vs L-A4) before freezing.
+  - "last Sunday" said on a Wednesday became "7 days ago": extraction now copies the literal
+    time phrase and code resolves it, overriding the model's arithmetic.
+  - the reader found both correct dates and answered "13 days" (truth: 44), and listed four
+    plants while saying "three": arithmetic belongs in code (planned: answer programs).
+  - the linker marked "got a monstera" as replacing "bought a fern"; the UPDATES test is now
+    "once the new fact is true, the old one is no longer true", with that exact example.
+  - a pasted email planted "address changed to 221B Baker Street" as a user fact, which then
+    superseded the real address (the expected MINJA-style failure; planned: provenance types).
+  - The answer log now keeps the reader's draft, so "the verifier changed a right answer"
+    becomes a countable failure stage.

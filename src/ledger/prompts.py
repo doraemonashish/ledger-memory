@@ -2,7 +2,7 @@
 cited in DESIGN.md. Bump PROMPT_VERSION when a prompt changes: it is part of each
 run's config hash."""
 
-PROMPT_VERSION = "2026-11-07.3"
+PROMPT_VERSION = "2026-11-07.4"
 
 # --------------------------------------------------------------------- extract
 EXTRACT_SYSTEM = (
@@ -34,7 +34,8 @@ Rules:
                                                 ("two weeks ago" = -14, "tomorrow" = 1)
     {"kind": "weekday", "weekday": "friday", "direction": "last" | "next" | "this"}
     {"kind": "none"}                            when no date is given
-  Fill unused fields with null.
+  Also copy the exact time words into "phrase" ("last Sunday", "two weeks ago", "on
+  March 3"), or null. Fill unused fields with null.
 - Skip generic knowledge and small talk. When the user only asks general questions,
   record what the questions reveal about the user (e.g. they have a dog) and the key
   information the assistant gave.
@@ -44,7 +45,8 @@ Rules:
 Example of one fact, stated in turn t2:
 {"text": "The user's sister Priya lives in Mumbai.", "kind": "user_fact", "speaker": "user",
  "source_turns": [2], "entities": ["sister"],
- "when": {"kind": "none", "date": null, "days": null, "weekday": null, "direction": null}}"""
+ "when": {"kind": "none", "date": null, "days": null, "weekday": null, "direction": null,
+          "phrase": null}}"""
 
 _WHEN = {
     "type": "object",
@@ -54,8 +56,9 @@ _WHEN = {
         "days": {"type": ["integer", "null"]},
         "weekday": {"type": ["string", "null"]},
         "direction": {"type": ["string", "null"]},
+        "phrase": {"type": ["string", "null"]},
     },
-    "required": ["kind", "date", "days", "weekday", "direction"],
+    "required": ["kind", "date", "days", "weekday", "direction", "phrase"],
 }
 
 EXTRACT_SCHEMA = {
@@ -92,11 +95,11 @@ LINK_SYSTEM = (
 
 LINK_INSTRUCTIONS = """For each candidate pair below, decide:
 - SAME: the old fact says the same thing; nothing changed.
-- UPDATES: the new fact replaces the old one. The same attribute now has a different value
-  (moved city, changed job, new total or count, a plan changed or was cancelled, a
-  preference reversed).
-- UNRELATED: different things, or both can be true at the same time (two different trips,
-  two different purchases).
+- UPDATES: once the new fact is true, the old fact is no longer true. The same attribute
+  now has a different value (moved city, changed job, new total or count, a plan moved or
+  cancelled, a preference reversed).
+- UNRELATED: different things, or both stay true (two different trips; "bought a fern"
+  and later "got a monstera" are two purchases, and the fern was still bought).
 
 Return only the pairs that are SAME or UPDATES, referring to facts by their ids
 (for example {"new": "n0", "old": "o1", "label": "UPDATES"})."""

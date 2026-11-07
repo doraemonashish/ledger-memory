@@ -24,37 +24,76 @@ def _terms(s: str) -> set[str]:
     return {w for w in _W.findall(s.lower()) if w not in _STOP and len(w) > 1}
 
 
-_COMMON_CAPS = set(["the", "a", "an", "i", "you", "your", "my", "user", "users", "assistant", "it", "this", "that", "they", "he", "she", "we", "on", "in", "at", "for", "and", "but", "yes", "no", "if", "so", "to", "of", "as", "by", "our", "their", "his", "her", "its", "there", "here", "what", "which", "who", "when", "where", "why", "how", "also", "then", "now", "today", "tomorrow", "yesterday", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mr", "mrs", "ms", "dr"])
+_COMMON_CAPS = set(["the", "a", "an", "i", "you", "your", "my", "user", "users", "assistant", "it", "this", "that", "they", "he", "she", "we", "on", "in", "at", "for", "and", "but", "yes", "no", "if", "so", "to", "of", "as", "by", "our", "their", "his", "her", "its", "there", "here", "what", "which", "who", "when", "where", "why", "how", "also", "then", "now", "today", "tomorrow", "yesterday", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mr", "mrs", "ms", "dr",
+    "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun", "jan", "feb", "mar", "apr", "jun",
+    "jul", "aug", "sep", "sept", "oct", "nov", "dec"])
+_CAP = re.compile(r"\b[A-Z][A-Za-z'\-]+\b")
+_NUMS = re.compile(r"\d+(?:[.,]\d+)?")
 
 
-def specifics(text: str) -> list[str]:
-    """Proper nouns in a claim (capitalised words that are not common words, weekdays or
-    months). Numbers are left out on purpose: answers often compute them (days until, totals)."""
-    out = []
-    for w in re.findall(r"\b[A-Z][A-Za-z'\-]+\b", text):
-        lw = w.lower().strip("'-")
-        lw = lw.removesuffix("'s")
-        if lw and lw not in _COMMON_CAPS and lw not in out:
-            out.append(lw)
+def _initial(text: str, start: int) -> bool:
+    """True if the word at `start` begins a sentence, bullet or parenthesis."""
+    before = text[:start].rstrip()
+    return not before or before[-1] in ".!?:;-(\n\"'"
+
+
+def name_words(texts) -> set[str]:
+    """Words written capitalised mid-sentence somewhere in the given texts: the
+    vocabulary of names actually used in the conversation."""
+    out = set()
+    for t in texts:
+        for m in _CAP.finditer(t):
+            if not _initial(t, m.start()):
+                out.add(m.group(0).lower().strip("'-").removesuffix("'s"))
     return out
 
 
-def _missing(claim: str, cites: list[str], turns: dict) -> list[str]:
+def specifics(text: str, names: set[str] | None = None) -> list[str]:
+    """Proper nouns in a claim: capitalised words that are not common words, weekdays or
+    months (or their abbreviations). A sentence-initial capital ("Suggested ...") counts
+    only if the conversation itself uses that word as a name. Numbers are left out on
+    purpose: answers often compute them (days until, totals)."""
+    out = []
+    for m in _CAP.finditer(text):
+        lw = m.group(0).lower().strip("'-").removesuffix("'s")
+        if not lw or lw in _COMMON_CAPS or lw in out:
+            continue
+        if _initial(text, m.start()) and (names is None or lw not in names):
+            continue
+        out.append(lw)
+    return out
+
+
+def _missing(claim: str, cites: list[str], turns: dict, names: set[str] | None = None) -> list[str]:
     text = " ".join(turns[c][2].lower() for c in cites if c in turns)
-    return [w for w in specifics(claim) if w not in text]
+    return [w for w in specifics(claim, names) if w not in text]
 
 
-def complete_cites(claim: str, cites: list[str], turns: dict) -> tuple[list[str], list[str]]:
+def lexical_support(claim: str, cites: list[str], turns: dict) -> float:
+    """Share of the claim's content words found in its cited turns (turn dates included).
+    Any number in the claim must appear there, or support is 0."""
+    text = " ".join(f"{fmt_day(turns[c][0])} {turns[c][2]}" for c in cites if c in turns)
+    if any(n not in text for n in _NUMS.findall(claim)):
+        return 0.0
+    ct = _terms(claim)
+    return len(ct & _terms(text)) / len(ct) if ct else 0.0
+
+
+LEXICAL_ACCEPT = 0.85   # near-verbatim claims are accepted without a model call
+
+
+def complete_cites(claim: str, cites: list[str], turns: dict,
+                   names: set[str] | None = None) -> tuple[list[str], list[str]]:
     """Make sure every proper noun in the claim appears in some cited turn, adding the context
     turns that contain the missing ones. Returns (cites, still-missing names)."""
     cites = [c for c in cites if c in turns]
-    miss = _missing(claim, cites, turns)
+    miss = _missing(claim, cites, turns, names)
     while miss:
         best = max(turns, key=lambda t: sum(w in turns[t][2].lower() for w in miss))
         if best in cites or not any(w in turns[best][2].lower() for w in miss):
             break
         cites.append(best)
-        miss = _missing(claim, cites, turns)
+        miss = _missing(claim, cites, turns, names)
     return cites, miss
 
 
@@ -66,6 +105,7 @@ class VerifyResult:
     usage: Usage
     dropped: int
     repaired: int
+    lexical: int = 0
 
 
 def _check(llm: LLMClient, question: str, items: list[tuple[str, list[str]]],
@@ -109,13 +149,24 @@ def verify(
             c.verdict = "unchecked"
         return VerifyResult(answer, claims, abstain, usage, 0, 0)
 
-    # Deterministic guard first: names in a claim must appear in the turns it cites.
+    # Deterministic checks first: names in a claim must appear in the turns it cites, and a
+    # near-verbatim claim is accepted without asking a model (cheaper, and immune to a
+    # weak verifier rejecting a claim its turn states word for word).
+    names = name_words(t[2] for t in turns.values())
     missing = {}
+    to_check, lexical = [], 0
     for c in claims:
-        c.cites, missing[id(c)] = complete_cites(c.text, c.cites, turns)
-    verdicts = _check(llm, question, [(c.text, c.cites) for c in claims], turns, usage, "verify")
+        c.cites, missing[id(c)] = complete_cites(c.text, c.cites, turns, names)
+        if c.cites and not missing[id(c)] and \
+                lexical_support(c.text, c.cites, turns) >= LEXICAL_ACCEPT:
+            c.verdict = "supported"
+            lexical += 1
+        else:
+            to_check.append(c)
+    verdicts = (_check(llm, question, [(c.text, c.cites) for c in to_check], turns, usage,
+                       "verify") if to_check else [])
     failed = []
-    for c, v in zip(claims, verdicts):
+    for c, v in zip(to_check, verdicts):
         if v in ("yes", "partial") and c.cites and not missing[id(c)]:
             c.verdict = "supported"
         else:
@@ -138,7 +189,7 @@ def verify(
                 if v in ("yes", "partial"):
                     good.setdefault(ci, []).append(t)
             for ci, cites in good.items():
-                cites, miss = complete_cites(failed[ci].text, cites, turns)
+                cites, miss = complete_cites(failed[ci].text, cites, turns, names)
                 if not miss:
                     failed[ci].cites, failed[ci].verdict = cites, "repaired"
                     repaired += 1
@@ -164,4 +215,4 @@ def verify(
             usage.add(res.usage)
             text = str((res.data or {}).get("answer", text))
             abstain = bool((res.data or {}).get("abstain", False))
-    return VerifyResult(text, claims, abstain, usage, dropped, repaired)
+    return VerifyResult(text, claims, abstain, usage, dropped, repaired, lexical)
