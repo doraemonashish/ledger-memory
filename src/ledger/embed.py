@@ -1,0 +1,135 @@
+"""Text embedders behind one interface, with a shared content-hash cache.
+
+- e5:     intfloat/e5-small-v2 via sentence-transformers (local, free, the default
+          for real runs). Uses the "query: " / "passage: " prefixes E5 expects.
+- openai: text-embedding-3-small.
+- hash:   deterministic feature-hashing embedding with no model download, used by
+          tests and in sandboxes without network access. Not for reported results.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+from .tokens import truncate_tokens
+
+if TYPE_CHECKING:
+    from .llm import LLMClient
+
+
+def _normalize(m: np.ndarray) -> np.ndarray:
+    n = np.linalg.norm(m, axis=1, keepdims=True)
+    n[n == 0] = 1.0
+    return (m / n).astype(np.float32)
+
+
+class HashEmbedder:
+    name = "hash-512"
+    dim = 512
+
+    def _vec(self, text: str) -> np.ndarray:
+        toks = re.findall(r"[a-z0-9]+", text.lower())
+        feats = toks + [a + "_" + b for a, b in zip(toks, toks[1:])]
+        v = np.zeros(self.dim, dtype=np.float32)
+        for f in feats:
+            h = int.from_bytes(hashlib.md5(f.encode()).digest()[:8], "little")
+            v[h % self.dim] += 1.0 if (h >> 63) & 1 else -1.0
+        return np.sign(v) * np.log1p(np.abs(v))
+
+    def embed(self, texts: list[str], kind: str = "passage") -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        return _normalize(np.vstack([self._vec(t) for t in texts]))
+
+
+class E5Embedder:
+    name = "e5-small-v2"
+    dim = 384
+
+    def __init__(self, model_id: str = "intfloat/e5-small-v2") -> None:
+        self.model_id = model_id
+        self._model = None
+
+    def _load(self):
+        if self._model is None:
+            from sentence_transformers import SentenceTransformer
+
+            self._model = SentenceTransformer(self.model_id, device=os.environ.get(
+                "LEDGER_EMBED_DEVICE", "cpu"))
+        return self._model
+
+    def embed(self, texts: list[str], kind: str = "passage") -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        prefix = "query: " if kind == "query" else "passage: "
+        m = self._load().encode([prefix + t for t in texts], batch_size=64,
+                                normalize_embeddings=True, show_progress_bar=False)
+        return np.asarray(m, dtype=np.float32)
+
+
+class OpenAIEmbedder:
+    name = "text-embedding-3-small"
+    dim = 1536
+
+    def __init__(self) -> None:
+        from openai import OpenAI
+
+        self._client = OpenAI()
+
+    def embed(self, texts: list[str], kind: str = "passage") -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        out = []
+        for i in range(0, len(texts), 256):
+            batch = [truncate_tokens(t, 8000, marker="") or " " for t in texts[i:i + 256]]
+            resp = self._client.embeddings.create(model=self.name, input=batch)
+            out.extend(d.embedding for d in resp.data)
+        return _normalize(np.asarray(out, dtype=np.float32))
+
+
+class CachedEmbedder:
+    """Wraps an embedder with the LLM cache db, so identical text is embedded once
+    across every namespace and run."""
+
+    def __init__(self, inner, llm: "LLMClient | None") -> None:
+        self.inner = inner
+        self.llm = llm
+        self.name = inner.name
+        self.dim = inner.dim
+
+    def embed(self, texts: list[str], kind: str = "passage") -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        if self.llm is None:
+            return self.inner.embed(texts, kind)
+        keys = [hashlib.sha256(f"{self.name}|{kind}|{t}".encode()).hexdigest() for t in texts]
+        out: list[np.ndarray | None] = []
+        missing: list[int] = []
+        for i, k in enumerate(keys):
+            blob = self.llm.emb_get(k)
+            if blob is None:
+                out.append(None)
+                missing.append(i)
+            else:
+                out.append(np.frombuffer(blob, dtype=np.float32))
+        if missing:
+            uniq = list(dict.fromkeys(texts[i] for i in missing))
+            vecs = self.inner.embed(uniq, kind)
+            by_text = dict(zip(uniq, vecs))
+            rows = []
+            for i in missing:
+                v = by_text[texts[i]]
+                out[i] = v
+                rows.append((keys[i], len(v), np.asarray(v, dtype=np.float32).tobytes()))
+            self.llm.emb_put_many(rows)
+        return np.vstack(out).astype(np.float32)
+
+
+def make_embedder(name: str, llm: "LLMClient | None" = None):
+    inner = {"hash": HashEmbedder, "e5": E5Embedder, "openai": OpenAIEmbedder}[name]()
+    return CachedEmbedder(inner, llm)
