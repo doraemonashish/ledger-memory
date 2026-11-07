@@ -46,3 +46,10 @@ def test_relative_dates_are_read_from_the_literal_phrase():
     assert resolve_phrase("last week", "2026-06-10T00:00") is None         # vague: model decides
     assert resolve_when({"kind": "offset", "days": -3, "phrase": "recently"},
                         "2026-06-10T00:00") == "2026-06-07"                # fallback
+
+
+def test_word_forms_match_but_different_words_do_not():
+    from ledger.verify import _soft_in
+    assert _soft_in("named", {"name"}) and _soft_in("puppies", {"puppy"})
+    assert not _soft_in("dislikes", {"likes"}) and not _soft_in("bought", {"buy"})
+    assert not _soft_in("caught", {"cause"}) and not _soft_in("2026", {"2025"})

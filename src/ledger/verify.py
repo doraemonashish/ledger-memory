@@ -69,14 +69,50 @@ def _missing(claim: str, cites: list[str], turns: dict, names: set[str] | None =
     return [w for w in specifics(claim, names) if w not in text]
 
 
+_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+
+
+def _num(n: str) -> str:
+    return n.replace(",", "").lstrip("0") or "0"
+
+
 def lexical_support(claim: str, cites: list[str], turns: dict) -> float:
-    """Share of the claim's content words found in its cited turns (turn dates included).
-    Any number in the claim must appear there, or support is 0."""
-    text = " ".join(f"{fmt_day(turns[c][0])} {turns[c][2]}" for c in cites if c in turns)
-    if any(n not in text for n in _NUMS.findall(claim)):
+    """Share of the claim's content words found in its cited turns. A date in the claim
+    must be a cited turn's own date (or written in it); every other number must appear as
+    a whole number in the turn text, or support is 0."""
+    cited = [turns[c] for c in cites if c in turns]
+    content = " ".join(t[2] for t in cited)
+    dates = {t[0][:10] for t in cited} | set(_DATE.findall(content))
+    if any(d not in dates for d in _DATE.findall(claim)):
         return 0.0
-    ct = _terms(claim)
-    return len(ct & _terms(text)) / len(ct) if ct else 0.0
+    rest = _DATE.sub(" ", claim)
+    tnums = {_num(n) for n in _NUMS.findall(content)}
+    if any(_num(n) not in tnums for n in _NUMS.findall(rest)):
+        return 0.0
+    ct = _terms(rest)
+    tt = _terms(content + " " + " ".join(fmt_day(t[0]) for t in cited))
+    return sum(_soft_in(w, tt) for w in ct) / len(ct) if ct else 0.0
+
+
+def _soft_in(w: str, words: set[str]) -> bool:
+    """Exact match, or the same word in another form: a shared prefix of at least 4
+    letters covering all but the last two letters of the shorter word (named/name,
+    puppies/puppy, adopted/adopt). Numbers must match exactly."""
+    if w in words:
+        return True
+    if w.isdigit() or len(w) < 4:
+        return False
+    for v in words:
+        if len(v) < 4 or v.isdigit():
+            continue
+        k = 0
+        for a, b in zip(w, v):
+            if a != b:
+                break
+            k += 1
+        if k >= max(4, min(len(w), len(v)) - 2):
+            return True
+    return False
 
 
 LEXICAL_ACCEPT = 0.85   # near-verbatim claims are accepted without a model call
