@@ -1,0 +1,411 @@
+"""Ledger: the memory system.
+
+Write path (per session, after it ends):
+  log turns -> group rounds -> extract facts + digest -> resolve dates
+  -> link updates (SAME / UPDATES) -> index -> commit atomically.
+Read path (per question):
+  analyse query -> hybrid retrieval over rounds and facts -> expand facts to turns
+  -> pack within budget (memories + dated excerpts) -> Chain-of-Note read -> verify.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field, replace
+
+from . import prompts as P
+from .assemble import TurnRec, pack_units, render_excerpts
+from .embed import make_embedder
+from .index import build_rounds, build_turns
+from .llm import JSONOutputError, LLMClient
+from .reader import read
+from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
+from .store import Store
+from .temporal import fmt_day, in_window, resolve_when
+from .tokens import count_tokens, truncate_tokens
+from .types import Answer, Session, Usage, turn_id
+from .verify import verify
+
+LINKABLE_KINDS = {"user_fact", "preference", "plan"}
+LINK_THRESHOLDS = {"e5-small-v2": 0.86, "text-embedding-3-small": 0.6, "hash-512": 0.5}
+
+
+@dataclass
+class LedgerConfig:
+    budget: int = 8000
+    use_facts: bool = True            # A1 ablation: False = rounds only, no fact layer
+    use_time: bool = True             # A2 ablation: False = no time window, no event dates
+    use_supersession: bool = True     # A3 ablation: False = ignore current/superseded status
+    use_verifier: bool = True         # A4 ablation: False = trust reader citations
+    reader_mode: str = "cn"           # A5 ablation: "direct" = no Chain-of-Note
+    use_query_analysis: bool = True   # A6 ablation: False = no rewrites, flags, adaptive k
+    k_rounds: int = 40
+    k_facts: int = 30
+    memory_share: float = 0.3         # share of the budget for extracted memories
+    extract_workers: int = 8
+    max_turn_tokens_extract: int = 1500
+    max_session_tokens_extract: int = 14000
+
+
+@dataclass
+class IngestStats:
+    sessions: int = 0
+    skipped: int = 0
+    facts: int = 0
+    invalid_facts: int = 0
+    updates: int = 0
+    same: int = 0
+    extraction_failures: int = 0
+    usage: Usage = field(default_factory=Usage)
+    seconds: float = 0.0
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["usage"] = self.usage.to_dict()
+        return d
+
+
+NO_ANALYSIS = {"rewrites": [], "time_window": {"start": None, "end": None}, "aggregate": False,
+               "current_state": False, "about_assistant": False, "advice": False}
+
+
+class Ledger:
+    def __init__(self, store: Store, llm: LLMClient, config: LedgerConfig | None = None,
+                 embedder=None) -> None:
+        self.store = store
+        self.llm = llm
+        self.cfg = config or LedgerConfig()
+        self.embedder = embedder or make_embedder(llm.profile.embedder, llm)
+        self.link_threshold = LINK_THRESHOLDS.get(self.embedder.name, 0.8)
+
+    # ================================================================== write
+    def ingest(self, ns: str, sessions: list[tuple[str, Session]], extract: bool = True,
+               workers: int | None = None) -> IngestStats:
+        """Ingest sessions (given with their short ids) in date order. Already-ingested
+        sessions are skipped, so ingest is resumable after a crash."""
+        t0 = time.time()
+        st = IngestStats()
+        todo = [(sid, s) for sid, s in sessions if not self.store.has_source(ns, s.source_id)]
+        st.skipped = len(sessions) - len(todo)
+        todo.sort(key=lambda x: (x[1].date, int(x[0].lstrip("s") or 0)))
+        if extract:
+            with ThreadPoolExecutor(max_workers=workers or self.cfg.extract_workers) as ex:
+                extracted = list(ex.map(lambda x: self._extract(x[1]), todo))
+        else:
+            extracted = [None] * len(todo)
+        for (sid, s), ext in zip(todo, extracted):
+            self._commit(ns, sid, s, ext, st)
+        st.sessions = len(todo)
+        st.seconds = time.time() - t0
+        return st
+
+    def _extract(self, session: Session) -> dict:
+        """One structured call per session. The prompt contains no dates or ids, so a
+        session that appears in many histories is extracted once (cache hit)."""
+        lines, total = [], 0
+        for i, t in enumerate(session.turns):
+            text = truncate_tokens(" ".join(t.content.split()), self.cfg.max_turn_tokens_extract)
+            line = f"[t{i}] {t.role}: {text}"
+            total += count_tokens(line)
+            if total > self.cfg.max_session_tokens_extract:
+                lines.append(f"[t{i}..] (remaining turns omitted for length)")
+                break
+            lines.append(line)
+        user = "Conversation (turns are labelled t0, t1, ...):\n" + "\n".join(lines) + \
+               "\n\n" + P.EXTRACT_INSTRUCTIONS
+        try:
+            res = self.llm.complete(
+                "extractor",
+                [{"role": "system", "content": P.EXTRACT_SYSTEM}, {"role": "user", "content": user}],
+                schema=P.EXTRACT_SCHEMA, schema_name="memories", tag="extract", max_tokens=2500,
+                stub_input={"turns": [(t.role, t.content) for t in session.turns]})
+        except JSONOutputError as e:
+            return {"facts": [], "digest": "", "usage": Usage(calls=1), "error": str(e)}
+        data = res.data or {}
+        return {"facts": data.get("facts", []) or [], "digest": data.get("digest", "") or "",
+                "usage": res.usage, "error": None}
+
+    def _commit(self, ns: str, sid: str, s: Session, ext: dict | None, st: IngestStats) -> None:
+        turns = build_turns(sid, s)
+        rounds = build_rounds(sid, turns)
+        day = s.date[:10]
+        facts: list[dict] = []
+        digest = None
+        if ext is not None:
+            st.usage.add(ext["usage"])
+            if ext.get("error"):
+                st.extraction_failures += 1
+            digest = (ext.get("digest") or "").strip() or None
+            for f in ext["facts"]:
+                src = [turn_id(sid, i) for i in f.get("source_turns", []) or []
+                       if isinstance(i, int) and 0 <= i < len(turns)]
+                text = str(f.get("text", "")).strip()
+                if not src or not text:
+                    st.invalid_facts += 1      # provenance by construction: no valid source, no fact
+                    continue
+                facts.append({
+                    "fid": f"{sid}:f{len(facts)}", "text": text,
+                    "kind": f.get("kind", "user_fact"), "speaker": f.get("speaker", "user"),
+                    "entities": [str(e).strip().lower() for e in (f.get("entities") or [])][:4],
+                    "mentioned_at": day, "event_date": resolve_when(f.get("when"), s.date),
+                    "valid_from": day, "source_turn_ids": list(dict.fromkeys(src)),
+                    "extractor_version": P.PROMPT_VERSION,
+                })
+        # Fact-augmented keys: a round is indexed by its text plus the facts drawn from it.
+        for r in rounds:
+            rf = [f["text"] for f in facts if set(f["source_turn_ids"]) & set(r["turn_ids"])]
+            r["key_text"] = r["text"] + ("\n" + "\n".join(rf) if rf else "")
+
+        emb_name = self.embedder.name
+        raw_v = self.embedder.embed([r["text"] for r in rounds])
+        key_v = self.embedder.embed([r["key_text"] for r in rounds])
+        fact_v = self.embedder.embed([f["text"] for f in facts])
+        embeddings = [("round_raw", r["rid"], emb_name, v) for r, v in zip(rounds, raw_v)]
+        embeddings += [("round_key", r["rid"], emb_name, v) for r, v in zip(rounds, key_v)]
+        embeddings += [("fact", f["fid"], emb_name, v) for f, v in zip(facts, fact_v)]
+        if digest:
+            embeddings.append(("digest", sid, emb_name, self.embedder.embed([digest])[0]))
+
+        links, supersede = self._link(ns, facts, fact_v, day, st)
+        self.store.write_session(ns, sid, s.source_id, s.date, turns, rounds, facts, digest,
+                                 links, supersede, embeddings)
+        st.facts += len(facts)
+
+    def _link(self, ns: str, facts: list[dict], fact_v, day: str, st: IngestStats):
+        new = [(i, f) for i, f in enumerate(facts) if f["kind"] in LINKABLE_KINDS]
+        if not new:
+            return [], []
+        old_rows = {r["fid"]: r for r in self.store.facts(ns, current_only=True)
+                    if r["kind"] in LINKABLE_KINDS}
+        if not old_rows:
+            return [], []
+        ids, mat = self.store.vectors(ns, "fact", self.embedder.name)
+        id_pos = {fid: k for k, fid in enumerate(ids)}
+        pairs = []  # (new_idx, old_fid)
+        for i, f in new:
+            ents = set(f["entities"])
+            cands: list[str] = []
+            for fid, r in old_rows.items():
+                if ents & set(json.loads(r["entities"] or "[]")):
+                    cands.append(fid)
+            if len(ids):
+                sims = mat @ fact_v[i]
+                for k in sims.argsort()[::-1][:3]:
+                    if sims[k] >= self.link_threshold and ids[k] in old_rows:
+                        cands.append(ids[k])
+            for fid in list(dict.fromkeys(cands))[:5]:
+                pairs.append((i, fid))
+        if not pairs:
+            return [], []
+        new_labels = {i: f"n{i}" for i, _ in new}
+        old_labels = {fid: f"o{j}" for j, fid in enumerate(dict.fromkeys(p[1] for p in pairs))}
+        lines = ["New facts (learned on " + day + "):"]
+        for i, _ in new:
+            if any(p[0] == i for p in pairs):
+                lines.append(f"  {new_labels[i]}: {facts[i]['text']}")
+        lines.append("Older facts:")
+        for fid, lab in old_labels.items():
+            lines.append(f"  {lab} (learned {old_rows[fid]['mentioned_at']}): {old_rows[fid]['text']}")
+        lines.append("Candidate pairs: " + ", ".join(
+            f"({new_labels[i]}, {old_labels[fid]})" for i, fid in pairs))
+        try:
+            res = self.llm.complete(
+                "extractor",
+                [{"role": "system", "content": P.LINK_SYSTEM},
+                 {"role": "user", "content": "\n".join(lines) + "\n\n" + P.LINK_INSTRUCTIONS}],
+                schema=P.LINK_SCHEMA, schema_name="links", tag="link", max_tokens=600,
+                stub_input={"pairs": [(new_labels[i], facts[i]["text"], old_labels[fid],
+                                       old_rows[fid]["text"]) for i, fid in pairs]})
+        except JSONOutputError:
+            return [], []
+        st.usage.add(res.usage)
+        inv_new = {v: k for k, v in new_labels.items()}
+        inv_old = {v: k for k, v in old_labels.items()}
+        valid_pairs = set(pairs)
+        links, supersede, done = [], [], set()
+        for l in (res.data or {}).get("links", []):
+            i, fid = inv_new.get(l.get("new")), inv_old.get(l.get("old"))
+            if i is None or fid is None or (i, fid) not in valid_pairs:
+                continue
+            label = l.get("label")
+            links.append({"new_fid": facts[i]["fid"], "old_fid": fid, "label": label})
+            if label == "UPDATES" and fid not in done:
+                supersede.append({"old_fid": fid, "new_fid": facts[i]["fid"], "valid_to": day})
+                done.add(fid)
+                st.updates += 1
+            elif label == "SAME":
+                st.same += 1
+        return links, supersede
+
+    # =================================================================== read
+    def analyze(self, question: str, question_date: str, usage: Usage) -> dict:
+        user = (f"Question date: {fmt_day(question_date)}\nQuestion: {question}\n\n"
+                + P.ANALYZE_INSTRUCTIONS)
+        try:
+            res = self.llm.complete(
+                "reader", [{"role": "system", "content": P.ANALYZE_SYSTEM},
+                           {"role": "user", "content": user}],
+                schema=P.ANALYZE_SCHEMA, schema_name="plan", tag="analyze", max_tokens=300,
+                stub_input={"question": question})
+        except JSONOutputError:
+            return dict(NO_ANALYSIS)
+        usage.add(res.usage)
+        a = {**NO_ANALYSIS, **(res.data or {})}
+        a["rewrites"] = [r for r in a.get("rewrites", []) if isinstance(r, str) and r.strip()][:3]
+        return a
+
+    def answer(self, ns: str, question: str, question_date: str, *, budget: int | None = None,
+               config: LedgerConfig | None = None, history: list[dict] | None = None,
+               mode: str | None = None, save_trace: bool = False) -> Answer:
+        cfg = config or self.cfg
+        budget = budget or cfg.budget
+        t0 = time.time()
+        usage = Usage()
+        a = self.analyze(question, question_date, usage) if cfg.use_query_analysis else dict(NO_ANALYSIS)
+        tw = a.get("time_window") or {}
+        has_window = cfg.use_time and (tw.get("start") or tw.get("end"))
+        queries = [question] + a["rewrites"]
+        qvecs = self.embedder.embed(queries, kind="query")
+        emb = self.embedder.name
+        k_r = cfg.k_rounds * (2 if a["aggregate"] else 1)
+
+        # ---- rounds
+        rtable, rtype = ("rounds", "round_key") if cfg.use_facts else ("rounds_raw", "round_raw")
+        rscore = rrf(bm25_lists(self.store, ns, rtable, queries, k_r)
+                     + dense_lists(self.store, ns, rtype, emb, qvecs, k_r))
+        all_rounds = {r["rid"]: r for r in self.store.rounds(ns)}
+        if has_window:
+            for rid, r in all_rounds.items():
+                if in_window(r["ts"], tw.get("start"), tw.get("end")):
+                    rscore[rid] = rscore.get(rid, 0.0) + 2 / 61
+
+        # ---- facts
+        fscore: dict[str, float] = {}
+        frows: dict = {}
+        if cfg.use_facts:
+            fscore = rrf(bm25_lists(self.store, ns, "facts", queries, cfg.k_facts)
+                         + dense_lists(self.store, ns, "fact", emb, qvecs, cfg.k_facts))
+            all_facts = {r["fid"]: r for r in self.store.facts(ns)}
+            if a["advice"]:
+                prefs = dense_scores(self.store, ns, "fact", emb, qvecs[0])
+                ranked = sorted((f for f in prefs if all_facts.get(f) is not None
+                                 and all_facts[f]["kind"] == "preference"),
+                                key=lambda f: -prefs[f])[:10]
+                for rank, f in enumerate(ranked):
+                    fscore[f] = fscore.get(f, 0.0) + 1 / (61 + rank)
+            for f in list(fscore):
+                row = all_facts.get(f)
+                if row is None:
+                    continue
+                if a["about_assistant"] and row["kind"] == "assistant_info":
+                    fscore[f] *= 1.5
+                if has_window and in_window(row["event_date"] or row["mentioned_at"],
+                                            tw.get("start"), tw.get("end")):
+                    fscore[f] += 1 / 61
+            frows = all_facts
+            # Facts point back to the rounds they came from.
+            t2r = {tid: rid for rid, r in all_rounds.items() for tid in json.loads(r["turn_ids"])}
+            for fid, sc in sorted(fscore.items(), key=lambda x: -x[1])[:20]:
+                for tid in json.loads(frows[fid]["source_turn_ids"]):
+                    rid = t2r.get(tid)
+                    if rid:
+                        rscore[rid] = rscore.get(rid, 0.0) + 0.5 * sc
+
+        order = sorted(rscore, key=lambda r: -rscore[r])
+        if a["aggregate"]:
+            order = _spread_sessions(order, all_rounds)
+
+        # ---- memories block
+        mem_text, mem_tokens, mem_src = "", 0, set()
+        if cfg.use_facts and fscore:
+            mem_text, mem_tokens, mem_src = self._render_memories(
+                ns, fscore, frows, int(budget * cfg.memory_share), cfg, a)
+        sessions = self.store.session_map(ns)
+        units = []
+        for rid in order[:k_r * 2]:
+            r = all_rounds[rid]
+            tids = json.loads(r["turn_ids"])
+            rows = self.store.turns_by_id(ns, tids)
+            units.append([TurnRec(t, rows[t]["sid"], rows[t]["idx"], rows[t]["role"],
+                                  rows[t]["content"], sessions[rows[t]["sid"]]["started_at"])
+                          for t in tids if t in rows])
+        packed, caps = pack_units(units, max(0, budget - mem_tokens))
+        excerpts = render_excerpts(packed, caps)
+        context = (mem_text + "\n\n" if mem_text else "") + excerpts
+        context_ids = set(packed.turn_ids()) | mem_src
+
+        rr = read(self.llm, question, question_date, context, context_ids,
+                  mode=mode or cfg.reader_mode, history=history,
+                  stub_input={"excerpts": [(t.tid, t.content) for ts in packed.turns.values()
+                                           for t in ts]})
+        usage.add(rr.usage)
+        text, claims, abstain = rr.text, rr.claims, rr.abstain
+        vinfo = {}
+        if cfg.use_verifier and mode != "chat":
+            trows = self.store.turns_by_id(ns, context_ids)
+            tmap = {tid: (sessions[r["sid"]]["started_at"], r["role"], r["content"])
+                    for tid, r in trows.items()}
+            vr = verify(self.llm, question, text, claims, abstain, tmap)
+            usage.add(vr.usage)
+            text, claims, abstain = vr.text, vr.claims, vr.abstain
+            vinfo = {"dropped": vr.dropped, "repaired": vr.repaired}
+        ans = Answer(
+            text=text, claims=claims, abstain=abstain, context_ids=sorted(context_ids),
+            context_tokens=count_tokens(context), usage=usage,
+            latency_ms=(time.time() - t0) * 1000, notes=rr.notes, invalid_cites=rr.invalid_cites,
+            debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
+                   "verify": vinfo, "truncated_units": packed.truncated},
+        )
+        if save_trace:
+            aid = uuid.uuid4().hex[:10]
+            ans.debug["aid"] = aid
+            self.store.save_answer(aid, ns, question, question_date, "ledger",
+                                   {"answer": ans.to_dict(), "context": context})
+        return ans
+
+    def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict):
+        ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
+        ordered: list[str] = []
+        for fid in ranked:
+            chain = [fid]
+            if cfg.use_supersession and (a["current_state"] or frows[fid]["superseded_by"]):
+                chain = [r["fid"] for r in self.store.fact_chain(ns, fid)] or [fid]
+            for c in chain:
+                if c not in ordered:
+                    ordered.append(c)
+        lines = ["## Extracted memories (most relevant first; cite their source turn ids)"]
+        tokens = count_tokens(lines[0])
+        src: set[str] = set()
+        for fid in ordered:
+            r = frows[fid]
+            when = f"said {fmt_day(r['mentioned_at'])}"
+            if cfg.use_time and r["event_date"]:
+                when += f"; happens/happened {fmt_day(r['event_date'])}"
+            status = ""
+            if cfg.use_supersession:
+                status = (f"[superseded on {r['valid_to']}] " if r["superseded_by"] else "[current] ")
+            sids = json.loads(r["source_turn_ids"])
+            line = f"- {status}({when}) {r['text']} (src: {', '.join(sids)})"
+            cost = count_tokens(line)
+            if tokens + cost > budget:
+                break
+            lines.append(line)
+            tokens += cost
+            src.update(sids)
+        if len(lines) == 1:
+            return "", 0, set()
+        return "\n".join(lines), tokens, src
+
+
+def _spread_sessions(order: list[str], rounds: dict) -> list[str]:
+    """For aggregate questions: best round from each session first, then the rest,
+    so evidence scattered across many sessions gets into the budget."""
+    first, rest, seen = [], [], set()
+    for rid in order:
+        sid = rounds[rid]["sid"]
+        (rest if sid in seen else first).append(rid)
+        seen.add(sid)
+    return first + rest

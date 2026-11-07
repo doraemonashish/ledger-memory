@@ -1,0 +1,6 @@
+{"source_id": "asha-2026-11-02", "date": "2026-11-02T08:45", "turns": [
+ {"role": "user", "content": "Big news: I moved to Bengaluru last week for a new job at a startup."},
+ {"role": "assistant", "content": "That's exciting! Bengaluru has great running spots like Cubbon Park early in the morning."},
+ {"role": "user", "content": "My old shoes are worn out. Which running shoes would you recommend for the half marathon?"},
+ {"role": "assistant", "content": "I recommend the Brooks Ghost 16 for your long runs. They are cushioned and forgiving for a first half marathon."}
+]}

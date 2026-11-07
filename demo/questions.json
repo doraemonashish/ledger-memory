@@ -1,0 +1,6 @@
+[
+ {"question": "Where do I live now?", "expect": "Bengaluru"},
+ {"question": "Which running shoes did you recommend to me?", "expect": "Brooks Ghost 16"},
+ {"question": "How many days are left until my half marathon race?", "expect": "race on 2026-12-14"},
+ {"question": "What did I tell you about my cat?", "expect": "abstain"}
+]

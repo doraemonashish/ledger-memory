@@ -1,0 +1,6 @@
+{"source_id": "asha-2026-10-03", "date": "2026-10-03T19:10", "turns": [
+ {"role": "user", "content": "Hi! I live in Pune and I'm training for my first half marathon. The race is on 2026-12-14."},
+ {"role": "assistant", "content": "Congratulations! With about ten weeks to go, a plan with three easy runs and one long run per week works well. Want a weekly schedule?"},
+ {"role": "user", "content": "Yes please. Also, I'm vegetarian, so any nutrition tips need to fit that."},
+ {"role": "assistant", "content": "Sure. For vegetarian runners, lentils, paneer, tofu and Greek yogurt help with protein. I suggest a banana with peanut butter before long runs."}
+]}

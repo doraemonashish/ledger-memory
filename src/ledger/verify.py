@@ -1,0 +1,124 @@
+"""Claim-level verification with one repair attempt.
+
+Each claim is checked against the text of the turns it cites. A claim that fails
+gets one repair attempt: the best-matching turns from the assembled context are
+proposed as new citations and checked again. Claims that still fail are dropped,
+and the answer is rewritten from the surviving claims (or the system abstains).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from . import prompts as P
+from .llm import LLMClient
+from .temporal import fmt_day
+from .types import Claim, Usage
+
+_W = re.compile(r"[a-z0-9]+")
+_STOP = set("the a an of to in on and or is was were be been i you my your it that this for with "
+            "at by from as are have has had do did user assistant".split())
+
+
+def _terms(s: str) -> set[str]:
+    return {w for w in _W.findall(s.lower()) if w not in _STOP and len(w) > 1}
+
+
+@dataclass
+class VerifyResult:
+    text: str
+    claims: list[Claim]
+    abstain: bool
+    usage: Usage
+    dropped: int
+    repaired: int
+
+
+def _check(llm: LLMClient, question: str, items: list[tuple[str, list[str]]],
+           turns: dict[str, tuple[str, str, str]], usage: Usage, tag: str) -> list[str]:
+    """items: (claim text, cited ids). Returns 'yes' | 'partial' | 'no' per claim."""
+    blocks, stub_items = [], []
+    for i, (text, cites) in enumerate(items):
+        quoted = "\n".join(
+            f"  [{c}] ({fmt_day(turns[c][0])}) {turns[c][1]}: {' '.join(turns[c][2].split())[:1500]}"
+            for c in cites if c in turns) or "  (no cited turns)"
+        blocks.append(f"Claim {i}: {text}\nCited turns:\n{quoted}")
+        stub_items.append({"claim": text, "cited": [turns[c][2] for c in cites if c in turns]})
+    user = f"Question: {question}\n\n" + "\n\n".join(blocks) + "\n\n" + P.VERIFY_INSTRUCTIONS
+    res = llm.complete("reader", [{"role": "system", "content": P.VERIFY_SYSTEM},
+                                  {"role": "user", "content": user}],
+                       schema=P.VERIFY_SCHEMA, schema_name="verdicts", tag=tag,
+                       max_tokens=400, stub_input={"items": stub_items})
+    usage.add(res.usage)
+    out = ["no"] * len(items)
+    for v in (res.data or {}).get("verdicts", []):
+        try:
+            i = int(v.get("claim"))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= i < len(items):
+            out[i] = v.get("supported", "no")
+    return out
+
+
+def verify(
+    llm: LLMClient,
+    question: str,
+    answer: str,
+    claims: list[Claim],
+    abstain: bool,
+    turns: dict[str, tuple[str, str, str]],   # tid -> (date, role, content) for context turns
+) -> VerifyResult:
+    usage = Usage()
+    if abstain or not claims:
+        for c in claims:
+            c.verdict = "unchecked"
+        return VerifyResult(answer, claims, abstain, usage, 0, 0)
+
+    verdicts = _check(llm, question, [(c.text, c.cites) for c in claims], turns, usage, "verify")
+    failed = []
+    for c, v in zip(claims, verdicts):
+        if v in ("yes", "partial") and c.cites:
+            c.verdict = "supported"
+        else:
+            failed.append(c)
+
+    repaired = 0
+    if failed:
+        # Propose the three context turns that share the most terms with each claim.
+        proposals = []
+        for c in failed:
+            ct = _terms(c.text)
+            ranked = sorted(turns, key=lambda tid: len(ct & _terms(turns[tid][2])), reverse=True)
+            proposals.append([t for t in ranked[:3] if ct & _terms(turns[t][2])])
+        todo = [(c, p) for c, p in zip(failed, proposals) if p]
+        if todo:
+            v2 = _check(llm, question, [(c.text, p) for c, p in todo], turns, usage, "verify_repair")
+            for (c, p), v in zip(todo, v2):
+                if v in ("yes", "partial"):
+                    c.cites, c.verdict = p, "repaired"
+                    repaired += 1
+        for c in failed:
+            if c.verdict != "repaired":
+                c.verdict = "dropped"
+
+    dropped = sum(c.verdict == "dropped" for c in claims)
+    kept = [c for c in claims if c.verdict in ("supported", "repaired")]
+    text = answer
+    if dropped:
+        if not kept:
+            text, abstain = "I don't have enough information in our past conversations to answer that.", True
+        else:
+            listing = "\n".join(f"- {c.text}" for c in kept)
+            res = llm.complete(
+                "reader",
+                [{"role": "system", "content": P.REWRITE_SYSTEM},
+                 {"role": "user", "content": f"Question: {question}\n\nVerified claims:\n{listing}"
+                                             f"\n\n{P.REWRITE_INSTRUCTIONS}"}],
+                schema=P.REWRITE_SCHEMA, schema_name="final", tag="rewrite", max_tokens=400,
+                stub_input={"claims": [c.text for c in kept]})
+            usage.add(res.usage)
+            text = str((res.data or {}).get("answer", text))
+            abstain = bool((res.data or {}).get("abstain", False))
+    return VerifyResult(text, claims, abstain, usage, dropped, repaired)
