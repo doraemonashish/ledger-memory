@@ -220,6 +220,7 @@ def main(argv: list[str] | None = None) -> Path:
                 store.close()
 
     t0 = time.time()
+    failed: list[str] = []
     with ThreadPoolExecutor(max_workers=cfg.get("question_workers", 4)) as ex:
         futs = {ex.submit(run_question, q): q.qid for q in qs}
         for i, f in enumerate(as_completed(futs), 1):
@@ -229,6 +230,8 @@ def main(argv: list[str] | None = None) -> Path:
                 print(f"STOPPED: {e}", flush=True)
             except Exception as e:  # ingest-level failure
                 err_w.write({"qid": futs[f], "error": repr(e), "trace": traceback.format_exc()})
+                failed.append(f"{futs[f]}: {e!r}"[:200])
+                print(f"[{name}] {futs[f]} FAILED: {e!r}"[:300], flush=True)
             if len(futs) <= 20 or i % 5 == 0 or i == len(futs):
                 print(f"[{name}] {i}/{len(futs)} questions  {time.time() - t0:.0f}s  "
                       f"spend ${llm.total_spend():.2f}", flush=True)
@@ -236,6 +239,12 @@ def main(argv: list[str] | None = None) -> Path:
     if LLMClient.truncated_calls:
         print(f"WARNING: {LLMClient.truncated_calls} prompts were cut short by the model "
               "server's context window; those answers saw partial context.", flush=True)
+    if failed:
+        print(f"WARNING: {len(failed)}/{len(qs)} questions failed and have no answers "
+              f"(details in {run_dir / 'errors.jsonl'}). Rerun the same command to retry them; "
+              "finished work is kept.", flush=True)
+        if len(failed) == len(qs):
+            sys.exit(f"every question failed, e.g. {failed[0]}")
     if args.ingest_only:
         print(f"ingest-only: stores ready in {store_dir}", flush=True)
         return run_dir

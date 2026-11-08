@@ -112,12 +112,13 @@ def main() -> None:
                                           [Turn(t["role"], t["content"]) for t in s["turns"]]))
                     for i, s in enumerate(sc["sessions"])]
         console.print(f"[dim]{sc['name']}: building memory for {len(sessions)} sessions ...[/dim]")
-        st = led.ingest(sc["name"], sessions)
+        workers = 1 if prof.role("extractor").provider == "ollama" else 6
+        st = led.ingest(sc["name"], sessions, workers=workers)
         if sc.get("other_user_sessions"):          # isolation: same store, another user
             other = [(f"s{i + 1}", Session(f"{sc['name']}-o{i + 1}", parse_date(s["date"]),
                                            [Turn(t["role"], t["content"]) for t in s["turns"]]))
                      for i, s in enumerate(sc["other_user_sessions"])]
-            led.ingest(sc["name"] + "-other-user", other)
+            led.ingest(sc["name"] + "-other-user", other, workers=workers)
         console.print(f"[bold]{sc['name']}[/bold]: {len(sessions)} sessions, {st.facts} facts, "
                       f"{st.updates} updates, {st.seconds:.0f}s"
                       + (f"  [red]{len(st.errors)} extraction problems[/red]" if st.errors else ""))

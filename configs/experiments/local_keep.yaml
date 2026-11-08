@@ -10,4 +10,4 @@ store_dir: stores/local_keep      # fresh: exercises the new extraction prompt
 budgets: [4000]
 main_budget: 4000
 question_workers: 1
-extract_workers: 2
+extract_workers: 1             # one request at a time: parallel requests just queue on a CPU

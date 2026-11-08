@@ -48,6 +48,7 @@ class RoleModel:
     auth_header: str | None
     json_mode: str           # schema | object | prompt
     extra_body: dict | None
+    timeout: float = 180.0   # seconds per request; local CPU models need far longer
 
     def cost(self, tokens_in: int, tokens_out: int) -> float:
         return (tokens_in * self.price_in + tokens_out * self.price_out) / 1_000_000
@@ -86,6 +87,7 @@ def load_profile(name: str | None = None, path: Path | None = None) -> Profile:
             auth_header=prov.get("auth_header"),
             json_mode=prov.get("json_mode", "object"),
             extra_body=prov.get("extra_body"),
+            timeout=float(prov.get("timeout", 180)),
         )
     return Profile(
         name=name,

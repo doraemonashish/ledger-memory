@@ -67,3 +67,8 @@ def test_ollama_truncation_is_detected(tmp_path, capsys):
     assert LLMClient.truncated_calls == 1
     assert "Ollama cut a prompt short" in capsys.readouterr().err
     fake.close()
+
+
+def test_local_models_get_a_long_timeout_and_apis_a_short_one():
+    assert load_profile("ollama").role("extractor").timeout >= 1800
+    assert load_profile("openai").role("reader").timeout == 180

@@ -5,7 +5,7 @@ profile: ollama
 split: dev
 limit: 5
 question_workers: 1
-extract_workers: 2
+extract_workers: 1             # one request at a time: parallel requests just queue on a CPU
 systems:
   - {name: B4, type: hybrid_rag, k: 50}
   - {name: L,  type: ledger}

@@ -108,3 +108,9 @@ iteration log in DESIGN.md at the end.
 - The laptop stalled twice: on Modern Standby machines Windows suspends apps when the
   screen turns off, which blocking system sleep does not prevent. local_suite now keeps the
   display on and prints a heartbeat with the time since the last model call.
+- Overnight keep run on the laptop produced no answers: every extraction request hit the
+  client's fixed 180 s timeout. On CPU one extraction takes 3-6 min, and with two parallel
+  requests the second waits in Ollama's queue; each timeout retried from scratch. Timeout
+  is now per provider (Ollama 1800 s, APIs 180 s), local configs send one request at a
+  time, and a run now prints each failed question and exits non-zero if all fail (it had
+  reported success with zero answers).

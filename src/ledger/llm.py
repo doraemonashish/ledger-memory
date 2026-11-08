@@ -388,7 +388,7 @@ class LLMClient:
             raise RuntimeError(f"{rm.api_key_env} is not set (provider {rm.provider})")
         headers = {rm.auth_header: key} if rm.auth_header else None
         client = OpenAI(base_url=rm.base_url, api_key=key or "not-needed",
-                        default_headers=headers, timeout=180, max_retries=0)
+                        default_headers=headers, timeout=rm.timeout, max_retries=0)
         self._clients[rm.provider] = client
         return client
 

@@ -15,6 +15,8 @@ providers:
     base_url: http://localhost:11434/v1
     api_key_env: null
     json_mode: object            # JSON mode; schema given in the prompt, validated here
+    timeout: 1800                # a 7B on a laptop CPU can take minutes per call; requests
+                                 # queue behind each other, so never time out early
   sarvam:
     base_url: https://api.sarvam.ai/v1
     api_key_env: SARVAM_API_KEY

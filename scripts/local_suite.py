@@ -22,19 +22,27 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 
 
-def steps(profile: str) -> list[tuple[str, list[str], str]]:
-    """(name, command, what it shows)."""
+QUICK_SCENARIOS = "temporal,injection,injection_document,injection_forwarded,aggregation," \
+                  "aggregation_money"
+
+
+def steps(profile: str, quick: bool = False) -> list[tuple[str, list[str], str]]:
+    """(name, command, what it shows). quick: only the scenarios touched by the latest
+    fixes, and the keep-or-drop pipeline on one question (about 1h45 on a laptop CPU)."""
     run_name = "local_keep" if profile == "ollama" else f"local_keep_{profile}"
     run_dir = f"runs/{run_name}"
     prof = [] if profile == "ollama" else ["--profile", profile]
+    only = ["--only", QUICK_SCENARIOS] if quick else []
+    limit = ["--limit", "1"] if quick else []
     return [
         ("tests", [PY, "-m", "pytest", "-q"], "offline unit and integration tests"),
         ("preflight", [PY, "scripts/preflight.py", "--profile", profile],
          "model, schemas, context window, speed"),
         ("scenarios", [PY, "scripts/scenario_check.py", "--profile", profile,
-                       "--variants", "targeted"],
+                       "--variants", "targeted", *only],
          "13 behaviour scenarios; each new feature also switched off where it matters"),
-        ("keep_run", [PY, "-m", "memeval.run", "configs/experiments/local_keep.yaml", *prof],
+        ("keep_run", [PY, "-m", "memeval.run", "configs/experiments/local_keep.yaml", *prof,
+                      *limit],
          "real LongMemEval questions, every leave-one-out variant, judge, report"),
         ("keep_plan", [PY, "scripts/keep_plan.py", run_dir, "--dry-run", "--scenarios",
                        f"out/scenarios/{profile}/report.json"],
@@ -96,11 +104,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="ollama")
     ap.add_argument("--only", help="comma-separated step names")
+    ap.add_argument("--quick", action="store_true",
+                    help="skip tests/preflight/estimate; rerun only the scenarios the latest fixes "
+                         "touch, and the keep pipeline on one question")
     args = ap.parse_args()
     keep_awake()
     out = ROOT / "out" / "local_suite"
     out.mkdir(parents=True, exist_ok=True)
-    todo = steps(args.profile)
+    todo = steps(args.profile, args.quick)
+    if args.quick and not args.only:
+        todo = [t for t in todo if t[0] not in ("tests", "preflight", "estimate")]
     if args.only:
         want = set(args.only.split(","))
         todo = [s for s in todo if s[0] in want]
