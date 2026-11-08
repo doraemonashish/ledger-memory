@@ -12,7 +12,7 @@ over the alternatives, and what testing changed. Measured results are in EVAL.md
 |---|---|
 | Memory persists across restarts | One SQLite file per user namespace (WAL mode); every session commits in a single transaction; ingestion is idempotent and resumable |
 | Claim-level provenance | The raw turn log is the source of truth and every derived item points back to turn ids (`s3:t2`). Answers are lists of claims, each citing turns; citations are verified, not trusted |
-| Open benchmark, measured gains over baselines | LongMemEval-S (cleaned), 7 baselines plus an oracle, all sharing one reader, so differences come from memory |
+| Open benchmark, measured gains over baselines | LongMemEval-S (cleaned), nine baselines plus an oracle, all sharing one reader, so differences come from memory |
 | One-command reproducible evaluation | Pinned data hashes, seeded split, an LLM response cache keyed by the full request, configs frozen by git tag before test runs |
 
 ## 2. Architecture
@@ -177,7 +177,7 @@ that stops the injection scenarios (3/3 with it, 0/3 without).
 
 **Setup.**
 - Benchmark: LongMemEval-S cleaned, with a stratified 50 dev / 150 test split.
-- Comparison: eight baselines and an oracle, all sharing one reader.
+- Comparison: nine baselines and an oracle, all sharing one reader.
 - Judge: the official judge prompts with gpt-4o.
 - Statistics: paired McNemar tests with Holm correction.
 - Also measured: a citation audit, a validation of the judge against human labels, and

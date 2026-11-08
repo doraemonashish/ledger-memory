@@ -4,7 +4,7 @@ Ledger gives an agent memory of past conversations that survives restarts, stays
 fixed context budget, and backs every claim about the past with the exact turns it came from.
 It keeps an append-only log of every turn in one SQLite file, derives facts with validity
 dates from it, retrieves within a token budget, and checks each claim in an answer against
-the turns it cites. The `memeval` harness evaluates it on LongMemEval against six baselines.
+the turns it cites. The `memeval` harness evaluates it on LongMemEval against nine baselines and an oracle.
 
 - Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Walkthrough video: _link_
 - Status: complete. Test results are final and committed (`runs/`, `results/`).
