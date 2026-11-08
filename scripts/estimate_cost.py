@@ -189,7 +189,8 @@ def main() -> None:
                 kind = type(s).__name__
                 for b in ([None] if s.params.get("unbudgeted") else budgets):
                     key = (q.qid, kind, json.dumps(s.params, sort_keys=True), b,
-                           cfg.get("dataset"), cfg.get("haystack_fillers"))
+                           cfg.get("dataset"), cfg.get("haystack_fillers"), m_r,
+                           json.dumps(cfg.get("ledger", {}), sort_keys=True))
                     if key in seen_read:
                         continue
                     seen_read.add(key)
@@ -210,11 +211,11 @@ def main() -> None:
                     M.add(m_r, "read", tin)
                     M.lat += latency(tin, OUT["read"])
                     if kind == "LedgerSystem":
-                        if ov.get("use_query_analysis", True) and q.qid not in seen_analyze:
-                            seen_analyze.add(q.qid)
+                        if lflags.get("use_query_analysis", True) and (q.qid, m_r) not in seen_analyze:
+                            seen_analyze.add((q.qid, m_r))
                             M.add(m_r, "analyze", analyze_in)
                             M.lat += latency(analyze_in, OUT["analyze"])
-                        if ov.get("use_verifier", True):
+                        if lflags.get("use_verifier", True):
                             M.add(m_r, "verify", VERIFY_IN, VERIFY_PER_ANSWER)
                             M.add(m_r, "rewrite", REWRITE_IN, REWRITE_RATE)
                             M.lat += latency(VERIFY_IN, OUT["verify"]) * VERIFY_PER_ANSWER

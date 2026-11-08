@@ -1,0 +1,13 @@
+# Secondary experiment, declared after the freeze and before any test result was seen.
+# Same frozen system, same stores, same 150 test questions and judge; only the model that
+# writes the answers changes, from gpt-4o-mini to gpt-4o. Purpose: (1) how much accuracy
+# the memory design leaves to the reader, (2) comparability with published LongMemEval-S
+# numbers, which mostly use gpt-4o. Ledger and its strongest baseline only (about $11):
+# B1 at 150 x 120k gpt-4o tokens would cost about $45, and the oracle (about $2.60) was
+# left out to stay inside the $50 of credits.
+extends: main_test.yaml
+name: reader_gpt4o
+profile: openai_4o_reader
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L,   type: ledger}

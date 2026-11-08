@@ -94,6 +94,19 @@ close to B1 at a fraction of its context. Citation precision for L above every b
 baseline, because claims are verified against cited turns. If L does not beat B4P, the gain
 over B4 is arithmetic rather than memory, and this document will say so.
 
+**Secondary experiment: a stronger reader** (`configs/experiments/reader_gpt4o.yaml`,
+declared after the freeze and before any test result was seen). The same frozen system and
+stores, with gpt-4o instead of gpt-4o-mini writing the answers, for L and B4 on the 150 test
+questions. Published LongMemEval-S results mostly use gpt-4o, so this is the comparable
+number. **TBD**.
+
+**Published reference points** (LongMemEval-S, gpt-4o judge; different harnesses and the
+full 500 questions, so indicative only): gpt-4o-mini full context 55.4% and Zep with
+gpt-4o-mini 63.8% (Zep, 2025); TiMem with gpt-4o-mini 76.9% (2026); gpt-4o full context
+60.2-63.8%, Zep with gpt-4o 71.2%, oracle with gpt-4o 82.4%, EmergenceMem 86% (2025);
+2026 systems with newer models report 85-96% (e.g. Mastra OM 84.2% with gpt-4o and 94.9%
+with gpt-5-mini).
+
 ## 5. What each component contributes
 
 **Keep-or-drop on dev** (`results/keep_dev/keep_plan.md`). The rule is fixed in

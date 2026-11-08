@@ -45,6 +45,17 @@ profiles:
       judge:     {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
 
+  # Secondary experiment (declared after the freeze, before any test result was seen): the
+  # frozen system and its stores, with gpt-4o writing the answers instead of gpt-4o-mini.
+  # Extraction stays gpt-4o-mini (the stores are reused), so only the reader changes.
+  openai_4o_reader:
+    embedder: e5
+    roles:
+      reader:    {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
+      extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
+      dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+
   # Faster local fallback for plumbing tests on machines without a usable GPU.
   # `ollama pull qwen2.5:3b-instruct`. Weaker at JSON and reasoning: tests the pipes,
   # not the quality.
