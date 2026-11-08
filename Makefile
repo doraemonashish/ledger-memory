@@ -52,7 +52,7 @@ keep-plan:        ## apply the pre-registered keep/drop rule; writes configs/exp
 freeze:           ## freeze configs before any test run
 	git tag v-frozen && echo "tagged v-frozen at $$(git rev-parse --short HEAD)"
 
-eval: eval-main eval-ablations eval-sweep eval-m audit judge-adversarial results  ## THE one command: every test-set experiment, then all tables
+eval: eval-main eval-ablations eval-sweep audit judge-adversarial results  ## THE one command: every test-set experiment, then all tables (M slice: see eval-m)
 
 eval-main:
 	uv run python -m memeval.run configs/experiments/main_test.yaml
@@ -64,7 +64,7 @@ eval-m:
 	uv run python -m memeval.run configs/experiments/m_slice.yaml
 audit:            ## erase-and-re-ask citation audit of Ledger and the strongest baseline
 	uv run python scripts/citation_audit.py runs/main_test --system L
-	uv run python scripts/citation_audit.py runs/main_test --system B4P
+	uv run python scripts/citation_audit.py runs/main_test --system B4
 
 judge-adversarial: ## the judge on answers with known labels
 	uv run python scripts/judge_validation.py adversarial runs/main_test --n 36

@@ -53,7 +53,12 @@ def build_report(run_dir: str | Path) -> Path:
                      for k, q in questions.items()}
     answers = read_jsonl(run_dir / "answers.jsonl")
     judgments = read_jsonl(run_dir / "judge.jsonl")
-    groups = build_rows(questions, answers, judgments)
+    try:
+        from ledger.config import load_profile
+        price = load_profile(meta["profile"]).role("reader").cost
+    except Exception:
+        price = None
+    groups = build_rows(questions, answers, judgments, price)
     if not groups:
         (out / "README.md").write_text("No judged answers yet.\n", encoding="utf-8", newline="\n")
         return out

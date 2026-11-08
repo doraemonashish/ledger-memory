@@ -144,3 +144,11 @@ iteration log in DESIGN.md at the end.
   result was appended. Number words now count as the model's own arithmetic (agree, replace
   a single wrong one, or add "(computed: X)"). Workers raised to 8 questions x 6 extractions
   for the 2M TPM limit: projected wall-clock for the whole plan about 1.5-2 h.
+- Dev runs with gpt-4o-mini (spend so far $4.27): dev check (20 q, all systems) L 70, B4 70,
+  B1 40 (106k-token context), oracle 65. Keep-or-drop (50 q): L 74.0 with everything on;
+  without facts 44 (net +15 for facts), without Chain-of-Note 64 (+5), without time 70 (+2),
+  without provenance 70 (+2), without query analysis 80 (net -3: dropped), programs net 0
+  (dropped; B4P vs B4 net -3). Abstention 33% for every system on dev (1 of 3): a reader
+  issue, not memory. Found while reviewing: cached calls were recorded at $0, so per-query
+  cost in reports understated systems whose calls were cached (real spend was always right).
+  Cached calls now carry their cost; old answers are re-priced from tokens.

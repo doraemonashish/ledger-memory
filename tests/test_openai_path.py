@@ -72,3 +72,23 @@ def test_ollama_truncation_is_detected(tmp_path, capsys):
 def test_local_models_get_a_long_timeout_and_apis_a_short_one():
     assert load_profile("ollama").role("extractor").timeout >= 1800
     assert load_profile("openai").role("reader").timeout == 180
+
+
+def test_cached_call_reports_its_cost_but_spends_nothing(tmp_path, key):
+    fake = FakeOpenAI()
+    llm = client(tmp_path, fake)
+    a = llm.complete("reader", MSGS, schema=P.READER_SCHEMA, tag="read")
+    spent = llm.total_spend()
+    b = llm.complete("reader", MSGS, schema=P.READER_SCHEMA, tag="read")
+    assert b.cached and b.usage.usd == a.usage.usd > 0
+    assert llm.total_spend() == spent            # real spend unchanged by a cache hit
+    fake.close()
+
+
+def test_old_answers_get_their_cost_recomputed():
+    from memeval.metrics import answer_cost
+    price = load_profile("openai").role("reader").cost
+    old = {"usage": {"tokens_in": 10000, "tokens_out": 500, "usd": 0.0, "cached_calls": 2}}
+    assert abs(answer_cost(old, price) - price(10000, 500)) < 1e-12
+    fresh = {"usage": {"tokens_in": 10, "tokens_out": 5, "usd": 0.123, "cached_calls": 0}}
+    assert answer_cost(fresh, price) == 0.123

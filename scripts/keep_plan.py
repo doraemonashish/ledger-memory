@@ -72,11 +72,13 @@ def decide(rule: str, net: int, target_net: int) -> tuple[bool, str]:
             return True, f"tie overall, +{target_net} on its target types"
         return False, "no clear gain: simpler system wins"
     if rule == "safety":
+        if net >= 1:
+            return True, f"safety feature that also gains {net} question(s)"
         return (True, "within the 1-question price of a safety feature") if net >= -1 else \
             (False, f"costs {-net} questions")
     if rule == "cost":
-        return (True, "no accuracy loss and fewer verifier calls") if net >= 0 else \
-            (False, f"costs {-net} question(s)")
+        return (True, "no accuracy loss (its cost effect is in the $/query column)") \
+            if net >= 0 else (False, f"costs {-net} question(s)")
     return (False, f"removing it gains {-net} questions") if net <= -2 else \
         (True, "core component, no clear harm")
 
@@ -112,9 +114,13 @@ def main() -> None:
     if not ref:
         sys.exit(f"no judged answers for L@{budget} in {run_dir}")
 
-    def cost(system):
+    from ledger.config import load_profile
+    from memeval.metrics import answer_cost
+    price = load_profile(meta["profile"]).role("reader").cost
+
+    def cost(system):        # what the system costs per question, whether or not cached
         rows = judged.get((system, budget), {})
-        return sum(j.answer["usage"]["usd"] for j in rows.values()) / max(1, len(rows))
+        return sum(answer_cost(j.answer, price) for j in rows.values()) / max(1, len(rows))
 
     lines = [f"# Keep-or-drop decisions ({meta['name']})", "",
              f"Dev questions with every variant judged; budget {budget}; profile "

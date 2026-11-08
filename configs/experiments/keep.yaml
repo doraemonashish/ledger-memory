@@ -1,14 +1,12 @@
-# Ledger defaults used by every experiment that extends base.yaml.
-# Rewritten by scripts/keep_plan.py from the dev leave-one-out run (runs/keep_dev),
-# before freezing. Until then: every component on.
-decided_by: not yet decided (all components on)
+# Written by scripts/keep_plan.py from runs/keep_dev on 2026-11-08 11:53. Decided on dev only, before freezing.
+decided_by: keep_dev @ 405c5b73 (openai)
 ledger:
   use_facts: true
   use_time: true
   use_supersession: true
   use_verifier: true
   verify_lexical: true
-  use_query_analysis: true
-  use_programs: true
+  use_query_analysis: false
+  use_programs: false
   use_provenance: true
   reader_mode: cn

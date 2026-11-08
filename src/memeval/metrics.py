@@ -13,7 +13,7 @@ def _session_of(tid: str) -> str:
     return tid.split(":")[0]
 
 
-def per_question(q: Question, ans: dict) -> dict:
+def per_question(q: Question, ans: dict, price=None) -> dict:
     """Retrieval and provenance measurements for one answer."""
     sid2src, gold_turns = q.id_maps()
     gold_sessions = set(q.answer_session_ids)
@@ -25,7 +25,7 @@ def per_question(q: Question, ans: dict) -> dict:
         "abstain": ans["abstain"],
         "context_tokens": ans["context_tokens"],
         "tokens_in": ans["usage"]["tokens_in"], "tokens_out": ans["usage"]["tokens_out"],
-        "usd": ans["usage"]["usd"], "latency_ms": ans["latency_ms"],
+        "usd": answer_cost(ans, price), "latency_ms": ans["latency_ms"],
         "n_claims": len(claims), "n_cited_claims": sum(1 for c in claims if c["cites"]),
         "invalid_cites": ans.get("invalid_cites", 0),
     }
@@ -75,8 +75,18 @@ def aggregate(rows: list[dict]) -> dict:
     return out
 
 
+def answer_cost(ans: dict, price=None) -> float:
+    """What answering cost, cache or not. Answers recorded before cached calls were priced
+    carry usd=0 for them; recompute from tokens with the reader's price (every answer-time
+    call uses the reader model)."""
+    u = ans["usage"]
+    if price and u.get("cached_calls"):
+        return price(u["tokens_in"], u["tokens_out"])
+    return u["usd"]
+
+
 def build_rows(questions: dict[str, Question], answers: list[dict],
-               judgments: list[dict]) -> dict[tuple, list[dict]]:
+               judgments: list[dict], price=None) -> dict[tuple, list[dict]]:
     """Join answers with their judgments; keep the latest config_hash per system.
     Returns {(system, budget): [row, ...]}."""
     jkey = {(j["qid"], j["system"], j["budget"], j["config_hash"]): j for j in judgments}
@@ -92,7 +102,7 @@ def build_rows(questions: dict[str, Question], answers: list[dict],
             continue
         q = questions[a["qid"]]
         row = {"qid": q.qid, "qtype": q.qtype, "abstention": q.is_abstention,
-               "correct": bool(j["correct"]), **per_question(q, a["answer"]),
+               "correct": bool(j["correct"]), **per_question(q, a["answer"], price),
                "debug": a["answer"].get("debug", {}), "text": a["answer"]["text"]}
         groups[(a["system"], a["budget"])][q.qid] = row
     return {k: [v[q] for q in sorted(v)] for k, v in groups.items()}

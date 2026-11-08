@@ -1,0 +1,132 @@
+{
+  "name": "keep_dev",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai",
+    "judge_role": "dev_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": null,
+    "ledger": {},
+    "systems": [
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "L-programs",
+        "type": "ledger",
+        "overrides": {
+          "use_programs": false
+        }
+      },
+      {
+        "name": "L-provenance",
+        "type": "ledger",
+        "overrides": {
+          "use_provenance": false
+        }
+      },
+      {
+        "name": "L-lexical",
+        "type": "ledger",
+        "overrides": {
+          "verify_lexical": false
+        }
+      },
+      {
+        "name": "L-verifier",
+        "type": "ledger",
+        "overrides": {
+          "use_verifier": false
+        }
+      },
+      {
+        "name": "L-analysis",
+        "type": "ledger",
+        "overrides": {
+          "use_query_analysis": false
+        }
+      },
+      {
+        "name": "L-time",
+        "type": "ledger",
+        "overrides": {
+          "use_time": false
+        }
+      },
+      {
+        "name": "L-supersession",
+        "type": "ledger",
+        "overrides": {
+          "use_supersession": false
+        }
+      },
+      {
+        "name": "L-facts",
+        "type": "ledger",
+        "overrides": {
+          "use_facts": false
+        }
+      },
+      {
+        "name": "L-notes",
+        "type": "ledger",
+        "overrides": {
+          "reader_mode": "direct"
+        }
+      },
+      {
+        "name": "L-core",
+        "type": "ledger",
+        "overrides": {
+          "use_programs": false,
+          "use_provenance": false,
+          "verify_lexical": false
+        }
+      },
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4P",
+        "type": "hybrid_rag",
+        "k": 50,
+        "programs": true
+      }
+    ],
+    "name": "keep_dev",
+    "split": "dev"
+  },
+  "git_sha": "405c5b730e751ec41a1f8eb01998b367f2da054c",
+  "frozen": false,
+  "profile": "openai",
+  "system_hashes": {
+    "L": "44720f3bdd1d",
+    "L-programs": "5c7b6837402e",
+    "L-provenance": "802ca78df216",
+    "L-lexical": "339bd838196b",
+    "L-verifier": "d1a7b0ddc7ae",
+    "L-analysis": "5e6cb6bfdfd0",
+    "L-time": "5f1ad3884269",
+    "L-supersession": "4982649587a7",
+    "L-facts": "89d66bd10c03",
+    "L-notes": "950470f536c6",
+    "L-core": "529fe1ce8dc8",
+    "B4": "f7c5a3ac1c15",
+    "B4P": "cfcff7742dcc"
+  },
+  "n_questions": 50,
+  "started_at": 1794117501.5610769
+}

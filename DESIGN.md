@@ -150,6 +150,14 @@ decision is written to `configs/experiments/keep.yaml`, which every test-split e
 reads, and the test-split ablations then measure each kept component with confidence
 intervals.
 
+On dev with gpt-4o-mini the rule dropped two components. **Query analysis** (rewrites, a
+time window, question-type flags) cost 3 questions net: with it off, Ledger went from 74%
+to 80%. **Answer programs** changed nothing for Ledger and cost the baseline reader 3
+questions: gpt-4o-mini does this arithmetic correctly on its own, so the feature that fixed
+a 7B model's arithmetic is not needed. Both stay in the code, switched off, so the result
+can be reproduced. Provenance was kept: it gained 2 dev questions and is the only thing
+that stops the injection scenarios (3/3 with it, 0/3 without).
+
 ## 6. Evaluation harness (summary)
 
 Systems: B0 no memory, B1 full context (up to the 128k window), B1t truncated full context,

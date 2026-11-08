@@ -234,7 +234,10 @@ class LLMClient:
         if hit is not None:
             text, tin, tout = hit
             data = parse_json(text) if schema else None
-            usage = Usage(calls=1, cached_calls=1, tokens_in=tin, tokens_out=tout, usd=0.0)
+            # usd = what this call costs (a property of the system); real spend is the
+            # spend table, which a cache hit does not touch.
+            usage = Usage(calls=1, cached_calls=1, tokens_in=tin, tokens_out=tout,
+                          usd=rm.cost(tin, tout))
             self._log(role, rm, tag, usage, cached=True)
             return LLMResult(text, data, usage, True, rm.model)
 

@@ -48,7 +48,7 @@ budget 8,000 tokens of context.
 | B5 | session summaries | per-session digests (cannot cite turns) |
 | B6 | extract-and-overwrite | latest extracted facts only (Mem0-style) |
 | O | oracle | the labelled evidence sessions only (an upper reference, not a system) |
-| L | Ledger | the system in DESIGN.md, with the components kept on dev |
+| L | Ledger | the system in DESIGN.md, with the components kept on dev (query analysis and answer programs dropped, section 5) |
 
 ## 3. Metrics
 
@@ -81,6 +81,10 @@ budget 8,000 tokens of context.
 
 Ledger vs each baseline (McNemar, Holm): **TBD**. Per question type: **TBD**.
 
+**Dev check** (20 dev questions, all systems, judge gpt-4o-mini; not a result, a sanity
+check before the freeze): L 70%, B4 70%, B4P 60%, B3 55%, B6 55%, B1 (full context, 106k
+tokens) 40%, B5 35%, B1t 20%, B2 20%, B0 15%, oracle 65%.
+
 **Budget sweep** (50 stratified test questions, 2k to 32k tokens): **TBD**
 (`results/budget_sweep/budget.png`).
 
@@ -98,17 +102,27 @@ question net, or tie with a gain on their target types; the safety feature may c
 one; the cost-saving feature must not lose any; core components stay unless removing them
 gains two or more.
 
-| Component | Rule | Helped (b) | Hurt (c) | Net | Decision |
-|---|---|---|---|---|---|
-| answer programs | new | TBD | | | |
-| provenance types | safety | | | | |
-| lexical verification | cost | | | | |
-| model verifier | core | | | | |
-| query analysis | core | | | | |
-| time handling | core | | | | |
-| supersession | core | | | | |
-| fact layer | core | | | | |
-| Chain-of-Note | core | | | | |
+Run on the 50 dev questions with gpt-4o-mini (judge: gpt-4o-mini), L with every component
+on: **74.0%** [62–86]; B4 68.0%; B4P 62.0%. Each row switches one component off.
+
+| Component | Rule | L % | without % | Helped (b) | Hurt (c) | Net | Decision |
+|---|---|---|---|---|---|---|---|
+| answer programs | new | 74.0 | 74.0 | 1 | 1 | +0 | **drop**: no gain (and B4P vs B4: net −3) |
+| provenance types | safety | 74.0 | 70.0 | 3 | 1 | +2 | **keep** (also 3/3 vs 0/3 on the injection scenarios) |
+| lexical verification | cost | 74.0 | 74.0 | 0 | 0 | +0 | **keep**: no loss (no cost effect on dev either) |
+| model verifier | core | 74.0 | 74.0 | 0 | 0 | +0 | **keep** |
+| query analysis | core | 74.0 | 80.0 | 0 | 3 | −3 | **drop**: removing it gains 3 questions |
+| time handling | core | 74.0 | 70.0 | 2 | 0 | +2 | **keep** |
+| supersession | core | 74.0 | 74.0 | 2 | 2 | +0 | **keep** |
+| fact layer | core | 74.0 | 44.0 | 17 | 2 | +15 | **keep** (McNemar p < 0.001) |
+| Chain-of-Note | core | 74.0 | 64.0 | 6 | 1 | +5 | **keep** |
+
+All three new components off together (L-core): 74.0%, net 0. Full table:
+`results/keep_dev/keep_plan.md`. Decision written to `configs/experiments/keep.yaml` and
+committed before the freeze tag. Confirmation rule, fixed before running it: the kept
+combination (query analysis and answer programs off) is run on dev; if it is worse than
+everything-on by two or more questions net, the test runs use everything-on instead.
+Kept-combination result on dev: **TBD**.
 
 **Test-split ablations** (150 questions, relative to the kept L): **TBD** from
 `results/ablations/README.md`, as paired differences with intervals.
