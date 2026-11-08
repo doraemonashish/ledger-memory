@@ -99,9 +99,13 @@ Model choices live in `configs/models.yaml` (profiles `openai`, `ollama`, `sarva
 
 ## Runtime and cost
 
-_To be filled with measured numbers after the runs._ Planning estimates: the full core
-evaluation costs about $50–80 with gpt-4o-mini plus the gpt-4o judge; the dev smoke run costs
-a few dollars. Ingest time is set mostly by the API rate limit.
+_Measured numbers go here after the runs._ `scripts/estimate_cost.py` counts input tokens
+exactly from the real prompts and questions: the whole plan (dev check, keep-or-drop run,
+main test, ablations, budget sweep) is about 107M gpt-4o-mini tokens plus 0.8M gpt-4o judge
+tokens, about **$24**. Wall-clock is set by the account's rate limit, not by money: about
+11.5 hours at a new account's tier-1 limit (200k tokens/min), about 2-3 hours at tier 2 or
+above with more workers. `scripts/preflight.py --profile openai` reads your real limits and
+`estimate_cost.py --limits out/preflight_openai.json` re-plans with them.
 
 ## Repository map
 
@@ -109,8 +113,12 @@ a few dollars. Ingest time is set mostly by the API rate limit.
 src/ledger/     the memory system: store, ingest, retrieval, reader, verifier, CLI
 src/memeval/    the harness: data, systems (B0-B6, oracle, Ledger), judge, metrics, stats, report
 configs/        model profiles and experiment configs
-scripts/        data download, subset, fixture generation, judge prompt check
-tests/          unit, persistence, provenance and end-to-end harness tests
-demo/           the scripted Asha sessions
+scripts/        data download, subset, preflight, cost estimate, scenario checks, keep-or-drop,
+                citation audit, judge validation, the unattended local suite
+tests/          unit, persistence, provenance, regression and end-to-end harness tests,
+                and a fake OpenAI server for the paid code paths
+demo/           the scripted Asha sessions and 13 behaviour scenarios
+DESIGN.md       architecture and decisions        EVAL.md   protocol and results
+NOTES.md        lab notebook: what was tried, what failed, what changed
 runs/ results/  raw outputs and generated tables (committed)
 ```

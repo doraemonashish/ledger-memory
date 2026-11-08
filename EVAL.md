@@ -1,0 +1,190 @@
+# Ledger: evaluation
+
+> Status: protocol, systems and pre-registered expectations are final. Every number marked
+> **TBD** is produced by `make eval` (or the commands in section 9) and copied from
+> `results/`. Nothing below was tuned on the test split.
+
+## 1. Benchmark and protocol
+
+**LongMemEval-S, cleaned release** (Wu et al., ICLR 2025; cleaned Sep 2025). Each of 500
+questions comes with its own chat history of about 50 sessions (about 115k tokens), dated,
+with labelled evidence sessions and turns. Question types: single-session user,
+single-session assistant, single-session preference, knowledge update, temporal reasoning,
+multi-session, plus abstention variants (questions whose premise never appeared). Chosen
+because it tests exactly the requirements (persistence across many sessions, updates,
+time, abstention) and its turn-level evidence labels make provenance measurable.
+
+**Split.** A stratified sample of 200 questions (seed 2026, largest-remainder allocation
+across the 7 strata): 50 for development, 150 for test. `scripts/make_subset.py --check`
+reproduces it byte for byte; data files are pinned by SHA-256
+(`data/manifest.json`).
+
+**Freeze.** All design decisions, prompts and the keep-or-drop step (section 5) use dev
+only. Test runs refuse to start until configs are frozen with a git tag (`make freeze`);
+the tag precedes every test result in the history.
+
+**Judge.** The official LongMemEval judge prompts (per question type, abstention
+handled), with gpt-4o-2024-08-06 for test and gpt-4o-mini for dev. Validated in section 6.
+
+**Statistics.** Accuracy with 95% bootstrap confidence intervals (10,000 resamples).
+Ledger versus each baseline: exact McNemar test on the same questions, Holm-corrected
+across baselines. Ablations: paired differences with bootstrap intervals.
+
+## 2. Systems
+
+All systems answer through the same reader (gpt-4o-mini-2024-07-18, same prompt contract,
+temperature 0), so differences come from what each puts in front of the reader. Main
+budget 8,000 tokens of context.
+
+| | System | Context given to the reader |
+|---|---|---|
+| B0 | no memory | nothing |
+| B1 | full context | whole history up to the 128k window. 117 of 200 dev+test histories are longer once rendered with dates and turn ids; the oldest turns are dropped first |
+| B1t | truncated full context | most recent turns that fit the budget |
+| B2 | recency | most recent sessions that fit the budget |
+| B3 | dense RAG | top rounds by e5 similarity |
+| B4 | hybrid RAG | BM25 + dense rounds fused by RRF |
+| B4P | hybrid RAG + answer programs | as B4, and the reader may hand arithmetic to code |
+| B5 | session summaries | per-session digests (cannot cite turns) |
+| B6 | extract-and-overwrite | latest extracted facts only (Mem0-style) |
+| O | oracle | the labelled evidence sessions only (an upper reference, not a system) |
+| L | Ledger | the system in DESIGN.md, with the components kept on dev |
+
+## 3. Metrics
+
+- **QA accuracy**, overall and per question type (official judge).
+- **Citation precision**: share of cited turns that lie in a labelled evidence session
+  (session level) or are labelled evidence turns (turn level).
+- **Citation coverage**: share of claims in answered questions that cite at least one turn.
+- **Evidence recall**: share of evidence sessions (and turns) present in the reader's
+  context.
+- **Abstention**: accuracy on abstention questions, and false abstentions on answerable ones.
+- **Cost and latency** per question (tokens, dollars, seconds), ingest cost per session.
+
+## 4. Main results (test, 150 questions, budget 8k)
+
+**TBD** from `results/main_test/README.md`.
+
+| System | Accuracy % [95% CI] | Citation precision % | Coverage % | Evidence recall % | $ / question | Latency s |
+|---|---|---|---|---|---|---|
+| B0 | TBD | – | – | – | TBD | TBD |
+| B1 | TBD | | | | | |
+| B1t | TBD | | | | | |
+| B2 | TBD | | | | | |
+| B3 | TBD | | | | | |
+| B4 | TBD | | | | | |
+| B4P | TBD | | | | | |
+| B5 | TBD | – | – | – | | |
+| B6 | TBD | | | | | |
+| **L** | **TBD** | | | | | |
+| O | TBD | | | | | |
+
+Ledger vs each baseline (McNemar, Holm): **TBD**. Per question type: **TBD**.
+
+**Budget sweep** (50 stratified test questions, 2k to 32k tokens): **TBD**
+(`results/budget_sweep/budget.png`).
+
+**Expectations written before the test runs.** L above B4 and B4P overall, with the largest
+gains on knowledge update (supersession) and temporal reasoning (dates and programs). L
+close to B1 at a fraction of its context. Citation precision for L above every budgeted
+baseline, because claims are verified against cited turns. If L does not beat B4P, the gain
+over B4 is arithmetic rather than memory, and this document will say so.
+
+## 5. What each component contributes
+
+**Keep-or-drop on dev** (`results/keep_dev/keep_plan.md`). The rule is fixed in
+`scripts/keep_plan.py` (committed before any paid run): new features must gain at least one
+question net, or tie with a gain on their target types; the safety feature may cost at most
+one; the cost-saving feature must not lose any; core components stay unless removing them
+gains two or more.
+
+| Component | Rule | Helped (b) | Hurt (c) | Net | Decision |
+|---|---|---|---|---|---|
+| answer programs | new | TBD | | | |
+| provenance types | safety | | | | |
+| lexical verification | cost | | | | |
+| model verifier | core | | | | |
+| query analysis | core | | | | |
+| time handling | core | | | | |
+| supersession | core | | | | |
+| fact layer | core | | | | |
+| Chain-of-Note | core | | | | |
+
+**Test-split ablations** (150 questions, relative to the kept L): **TBD** from
+`results/ablations/README.md`, as paired differences with intervals.
+
+**Behaviour scenarios** (`demo/scenarios`, 13 hand-written histories, 27 questions; each
+new feature also switched off on the scenarios it targets). Local run with qwen2.5:7b on a
+laptop CPU, before the latest fixes: L passed 23/27. Answer programs on vs off: counting 2/2
+vs 1/2, totals 1/1 vs 0/1. Supersession on vs off: 4/4 vs 3/4. With gpt-4o-mini: **TBD**.
+
+## 6. Is the judge right?
+
+- **Against a person**: 50 judged answers, balanced between judged right and wrong,
+  labelled blind (system names and verdicts hidden). Agreement and Cohen's kappa: **TBD**
+  (`results/main_test/judge_validation.md`).
+- **On answers with known labels**: gold answers padded with extra words, with a number
+  off by one, hedged between two answers, refusals, another question's answer, and for
+  abstention questions refusal versus an invented answer. Judge accuracy per kind: **TBD**
+  (`judge_adversarial.md`).
+
+## 7. Are the citations the real evidence?
+
+A correct answer can carry plausible but decorative citations (Wallat et al. found this for
+up to 57% of RAG citations). For each correct answer the reader is asked again with (a)
+the cited turns removed, (b) only the cited turns, and (c) every gold evidence turn removed
+as a control. Necessity, sufficiency, and the share of answers resting on evidence the
+citations missed: **TBD** for L and B4P (`citation_audit_*.md`).
+
+**Selective answering.** Ledger's own verification gives a confidence score at no extra
+cost. Accuracy of its most confident answers at 90/80/70/50% coverage and the area under
+the risk-coverage curve, against oracle and random orderings: **TBD** (report section and
+`risk_coverage.png`).
+
+## 8. Failure analysis
+
+Each wrong Ledger answer is assigned to the first stage that failed, using the stored
+trace: evidence never extracted, evidence not retrieved, retrieved but cut by the budget,
+in context but misread, right draft changed by verification, or judge error.
+Counts on test: **TBD**.
+
+Failure classes already found while building, each with a fix and a regression test
+(`tests/test_found_locally.py`, NOTES.md):
+
+| Failure | Cause | Fix |
+|---|---|---|
+| Verifier dropped true claims | name guard counted "(Mon)" from our own headers and sentence-initial verbs as names; a 7B verifier rejected near-verbatim claims | names must be used as names in the conversation; near-verbatim claims accepted in code |
+| "last Sunday" stored 3 days off | model did the date arithmetic | literal time words resolved in code |
+| "today" stored as 2023-04-15 | model invented an absolute date | absolute dates kept only if the conversation states them |
+| "13 days" for 44 days, "three" plants for four | reader arithmetic | answer programs |
+| a new purchase "replaced" an older one | linker over-supersession | UPDATES only if the old fact stops being true |
+| planted address from a pasted email won | fact attributed to the wrong speaker; pasted text unmarked in excerpts | speaker from turn role; quoted origin; pasted spans marked |
+| B1 would fail on 117/200 questions | rendered history exceeds 128k | window-capped full context |
+| local runs answered from partial prompts | Ollama silently truncated prompts at a 2k window | truncation detector; preflight context probe |
+
+## 9. Reproducing
+
+```bash
+make setup                                       # dependencies (uv)
+uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
+make subset-check                                # the exact 50/150 split
+make test                                        # offline: 60+ tests, stub model, fake API
+make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
+make freeze && make eval                         # every test experiment, then all tables
+```
+
+Every model call is cached by request hash; `LEDGER_OFFLINE=1 make results` rebuilds all
+tables from stored outputs without calling a model. Measured spend: **TBD** (projected
+$24 for the whole plan; `scripts/estimate_cost.py`).
+
+## 10. Threats to validity
+
+- 150 test questions: confidence intervals are several points wide; per-type results
+  (about 20 questions each) are indicative only.
+- One judge model family; validated against 50 human labels and known-label answers, not
+  against a second judge.
+- The reader and the extractor are the same model family as the dev judge.
+- B1 sees the most recent 120k tokens; for 58% of questions that drops the oldest turns.
+  This is the realistic full-context baseline for this reader, not the ideal one.
+- Keep-or-drop decisions come from 50 dev questions: directional, then measured on test.
+- Single runs at temperature 0; run-to-run variance is not measured.
