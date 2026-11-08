@@ -472,7 +472,7 @@ class Ledger:
                 if cfg.use_facts and fscore:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
-                        int(budget * cfg.memory_share), cfg, a, cutoff)
+                        int(budget * cfg.memory_share), cfg, a, cutoff, exclude=quoted)
                 packed, caps = pack_units(units2, max(0, budget - mtok2))
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps)
                 context_ids = set(packed.turn_ids()) | msrc2
@@ -491,7 +491,7 @@ class Ledger:
                         and str(c.get("placed", "")).startswith(("placeholder", "agreed", "replaced",
                                                                  "appended"))]
             vr = verify(self.llm, question, text, claims, abstain, tmap, computed=computed,
-                        lexical=cfg.verify_lexical)
+                        lexical=cfg.verify_lexical, provenance=cfg.use_provenance)
             usage.add(vr.usage)
             text, claims, abstain = vr.text, vr.claims, vr.abstain
             vinfo = {"dropped": vr.dropped, "repaired": vr.repaired, "lexical": vr.lexical,
@@ -513,7 +513,8 @@ class Ledger:
         return ans
 
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
-                         cutoff: str | None = None):
+                         cutoff: str | None = None, exclude: set | None = None):
+        exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
         for fid in ranked:
@@ -522,7 +523,7 @@ class Ledger:
                 chain = [r["fid"] for r in self.store.fact_chain(ns, fid)
                          if r["fid"] in frows] or [fid]
             for c in chain:
-                if c not in ordered:
+                if c not in ordered and c not in exclude:
                     ordered.append(c)
         lines = ["## Extracted memories (most relevant first; cite their source turn ids)"]
         tokens = count_tokens(lines[0])

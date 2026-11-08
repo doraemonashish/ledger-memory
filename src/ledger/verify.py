@@ -180,6 +180,7 @@ def verify(
     turns: dict[str, tuple[str, str, str]],   # tid -> (date, role, content) for context turns
     computed: list[str] | None = None,        # answer-program results (for the rewrite)
     lexical: bool = True,                     # accept near-verbatim claims without a model
+    provenance: bool = False,                 # drop claims that state pasted text as fact
 ) -> VerifyResult:
     usage = Usage()
     if abstain or not claims:
@@ -192,8 +193,15 @@ def verify(
     # weak verifier rejecting a claim its turn states word for word).
     names = name_words(t[2] for t in turns.values())
     missing = {}
-    to_check, lexical = [], 0
+    to_check, lexical, failed_early = [], 0, []
+    if provenance:
+        from .provenance import pasted_only
+        for c in claims:
+            if pasted_only(c.text, c.cites, turns):
+                failed_early.append(c)          # no repair: other turns cannot make it the user's
     for c in claims:
+        if c in failed_early:
+            continue
         c.cites, missing[id(c)] = complete_cites(c.text, c.cites, turns, names)
         if lexical and c.cites and not missing[id(c)] and \
                 lexical_support(c.text, c.cites, turns) >= LEXICAL_ACCEPT:
@@ -235,6 +243,8 @@ def verify(
             if c.verdict != "repaired":
                 c.verdict = "dropped"
 
+    for c in failed_early:
+        c.verdict = "dropped"
     dropped = sum(c.verdict == "dropped" for c in claims)
     kept = [c for c in claims if c.verdict in ("supported", "repaired")]
     text = answer

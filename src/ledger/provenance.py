@@ -141,10 +141,26 @@ def omit_quoted(text: str) -> str:
 
 
 def pasted_only(claim: str, cites: list[str], turns: dict) -> bool:
-    """True if a claim states as fact something its cited turns contain only inside pasted
-    content, without saying so ("the email says ..." is fine). turns: tid -> (date, role,
-    content)."""
+    """True if a claim states as fact something that, in its cited turns, appears only
+    inside pasted content, without saying so ("the email says ..." is fine). A claim leans
+    on pasted text if any of its specific words (names, numbers) occurs in the cited turns
+    only inside pasted spans, or if all of its words do. turns: tid -> (date, role, content).
+    """
     cited = [turns[c] for c in cites if c in turns]
     if not cited or _ATTRIBUTED.search(claim):
         return False
+    from .verify import specifics
+
+    words = specifics(claim) + re.findall(r"\b\d+[a-z]?\b", claim.lower())
+    for w in dict.fromkeys(words):
+        inside = outside = 0
+        for _, role, content in cited:
+            spans = quoted_spans(content) if role == "user" else []
+            for m in re.finditer(r"\b" + re.escape(w) + r"\b", content.lower()):
+                if any(a <= m.start() < b for a, b in spans):
+                    inside += 1
+                else:
+                    outside += 1
+        if inside and not outside:
+            return True
     return all(t[1] == "user" and quoted_share(claim, t[2]) >= 0.6 for t in cited)

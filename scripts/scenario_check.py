@@ -136,6 +136,8 @@ def main() -> None:
                            "answer": a.text, "abstain": a.abstain,
                            "claims": [{"text": c.text, "cites": c.cites, "verdict": c.verdict}
                                       for c in a.claims],
+                           "debug": {k: (a.debug or {}).get(k) for k in
+                                     ("draft", "verify", "provenance_retry", "calc")},
                            "seconds": round(time.time() - t0, 1)}
                 except Exception as e:  # keep going; a crash is a failure to report
                     rec = {"scenario": sc["name"], "variant": v, "question": q["q"],

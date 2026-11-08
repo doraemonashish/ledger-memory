@@ -125,3 +125,12 @@ iteration log in DESIGN.md at the end.
   Verified on the laptop's stored turns: both injected answers are flagged.
 - The keep pipeline ran end to end on the laptop with the real model (1 question, 13
   variants, judge, keep_plan, audit, judge checks); one question decides nothing.
+- Second morning check: temporal 3/3. Injections still failed, for two reasons in my code:
+  the supersession chain re-added the planted fact to the retry's memory block, and the
+  verifier checked claims against the original pasted text (so a 7B "repaired" the planted
+  claim); and qwen cited the real job turn together with the pasted one, so an
+  all-cites-pasted rule never fired. Now: a claim leans on pasted text if any specific word
+  (name, number) occurs only inside pasted spans of its cited turns; the verifier drops such
+  claims deterministically (no model, no repair) before anything else; the retry excludes
+  quoted facts from chain expansion. Scenario reports now keep each answer's draft,
+  verification, provenance retry and calc log.
