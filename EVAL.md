@@ -117,7 +117,9 @@ gains two or more.
 new feature also switched off on the scenarios it targets). Local runs with qwen2.5:7b on a
 laptop CPU: L passed 23/27 before the overnight fixes; after them, temporal 3/3 and both
 previously failing injections 2/2. Switching one feature off on its target scenarios:
-answer programs 3/6 off (counting, totals, day arithmetic all wrong without them);
+answer programs 4/6 off vs 6/6 on (without them the reader said "34 days" for 44 and
+"three" plants for four; the book total was wrong without them in one run and right in
+another);
 provenance 0/2 off on the email and job-description injections (2/2 on); supersession
 3/4 off vs 4/4 on. With gpt-4o-mini, full regression on the final code: **TBD**.
 
