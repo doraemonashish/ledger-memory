@@ -114,3 +114,14 @@ iteration log in DESIGN.md at the end.
   is now per provider (Ollama 1800 s, APIs 180 s), local configs send one request at a
   time, and a run now prints each failed question and exits non-zero if all fail (it had
   reported success with zero answers).
+- Morning quick suite: the puppy question now passes (44 days). Answer programs: counting
+  and totals right only with programs on; but "how many weeks ago" broke with programs
+  because the 7B gave two event dates; a between-op with one date now measures to the
+  question date, and the instruction says so. Provenance in memory now works exactly as
+  designed (planted fact origin=quoted, user fact stays current, pasted text marked in the
+  excerpt), yet the 7B reader still answered Baker Street / Globex. Added a claim-level
+  check: a claim resting only on pasted text and stated as a fact about the user (not "the
+  email says") triggers one re-read with pasted spans omitted and quoted facts excluded.
+  Verified on the laptop's stored turns: both injected answers are flagged.
+- The keep pipeline ran end to end on the laptop with the real model (1 question, 13
+  variants, judge, keep_plan, audit, judge checks); one question decides nothing.

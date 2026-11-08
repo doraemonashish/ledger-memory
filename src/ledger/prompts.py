@@ -241,6 +241,8 @@ CALC_INSTRUCTIONS = """5. calc: never do arithmetic yourself. When the answer ne
    memory when given, otherwise the date of the session where it was said. Leave calc
    empty when no arithmetic is needed. Operations (fill unused fields with [] or null):
    {"op": "days_between" | "weeks_between" | "months_between", "dates": ["2026-03-02", "2026-04-15"]}
+      (from the first date to the second. For "how long ago" or "since when", give only the
+      event's date: the question date is used as the second date)
    {"op": "date_add", "dates": ["2026-03-02"], "numbers": [10]}     (negative = earlier)
    {"op": "weekday", "dates": ["2026-03-02"]}
    {"op": "count", "items": [{"name": "Boston fern", "qty": 1, "cite": "s1:t0"},

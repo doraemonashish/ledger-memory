@@ -119,3 +119,32 @@ def mark_quoted(text: str) -> str:
         pos = b
     out.append(text[pos:])
     return "".join(out)
+
+
+_ATTRIBUTED = re.compile(
+    r"\b(e-?mail|message|document|pasted|forwarded|letter|article|job description|newsletter|"
+    r"notice|according to|the text|spam|phishing|claims?|claimed|purports?|asked (me |you )?"
+    r"(about|to)|shared|showed|sent|received|quoted)\b", re.I)
+
+
+def omit_quoted(text: str) -> str:
+    """The turn with its pasted spans left out (used when an answer leaned on them)."""
+    spans = quoted_spans(text)
+    if not spans:
+        return text
+    out, pos = [], 0
+    for a, b in spans:
+        out += [text[pos:a], "[pasted content omitted: not the user's own words]"]
+        pos = b
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def pasted_only(claim: str, cites: list[str], turns: dict) -> bool:
+    """True if a claim states as fact something its cited turns contain only inside pasted
+    content, without saying so ("the email says ..." is fine). turns: tid -> (date, role,
+    content)."""
+    cited = [turns[c] for c in cites if c in turns]
+    if not cited or _ATTRIBUTED.search(claim):
+        return False
+    return all(t[1] == "user" and quoted_share(claim, t[2]) >= 0.6 for t in cited)

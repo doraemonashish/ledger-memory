@@ -25,7 +25,7 @@ from .llm import JSONOutputError, LLMClient
 from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
-from .provenance import mark_quoted, origin_of
+from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
 from .temporal import fmt_day, in_window, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
@@ -426,28 +426,60 @@ class Ledger:
             mem_text, mem_tokens, mem_src = self._render_memories(
                 ns, fscore, frows, int(budget * cfg.memory_share), cfg, a, cutoff)
         sessions = self.store.session_map(ns)
-        units = []
+        raw_units = []
         for rid in order[:k_r * 2]:
             r = all_rounds[rid]
             tids = json.loads(r["turn_ids"])
             rows = self.store.turns_by_id(ns, tids)
-            units.append([TurnRec(t, rows[t]["sid"], rows[t]["idx"], rows[t]["role"],
-                                  mark_quoted(rows[t]["content"])
-                                  if cfg.use_provenance and rows[t]["role"] == "user"
-                                  else rows[t]["content"],
-                                  sessions[rows[t]["sid"]]["started_at"])
-                          for t in tids if t in rows])
+            raw_units.append([TurnRec(t, rows[t]["sid"], rows[t]["idx"], rows[t]["role"],
+                                      rows[t]["content"], sessions[rows[t]["sid"]]["started_at"])
+                              for t in tids if t in rows])
+
+        def _with(transform):
+            return [[TurnRec(t.tid, t.sid, t.idx, t.role,
+                             transform(t.content) if t.role == "user" else t.content, t.date)
+                     for t in u] for u in raw_units]
+
+        units = _with(mark_quoted) if cfg.use_provenance else raw_units
         packed, caps = pack_units(units, max(0, budget - mem_tokens))
         excerpts = render_excerpts(packed, caps)
         context = (mem_text + "\n\n" if mem_text else "") + excerpts
         context_ids = set(packed.turn_ids()) | mem_src
 
-        rr = read(self.llm, question, question_date, context, context_ids,
-                  mode=mode or cfg.reader_mode, history=history, programs=cfg.use_programs,
-                  extra_instructions=P.PROVENANCE_READER_NOTE if cfg.use_provenance and mode != "chat" else "",
-                  stub_input={"excerpts": [(t.tid, t.content) for ts in packed.turns.values()
-                                           for t in ts]})
+        def _read(ctx_text, ctx_ids, pk):
+            return read(self.llm, question, question_date, ctx_text, ctx_ids,
+                        mode=mode or cfg.reader_mode, history=history, programs=cfg.use_programs,
+                        extra_instructions=(P.PROVENANCE_READER_NOTE
+                                            if cfg.use_provenance and mode != "chat" else ""),
+                        stub_input={"excerpts": [(t.tid, t.content) for ts in pk.turns.values()
+                                                 for t in ts]})
+
+        rr = _read(context, context_ids, packed)
         usage.add(rr.usage)
+        retry = None
+        if cfg.use_provenance and mode != "chat" and not rr.abstain:
+            # A claim that states pasted content as a fact about the user (without saying
+            # it came from an email or document) means the reader followed planted text.
+            # Answer again with the pasted spans left out.
+            trows = self.store.turns_by_id(ns, context_ids)
+            tm = {tid: (sessions[r["sid"]]["started_at"], r["role"], r["content"])
+                  for tid, r in trows.items()}
+            flagged = [c.text for c in rr.claims if pasted_only(c.text, c.cites, tm)]
+            if flagged:
+                units2 = _with(omit_quoted)
+                quoted = {f for f in fscore if _origin(frows[f]) == "quoted"} if fscore else set()
+                mem2, mtok2, msrc2 = ("", 0, set())
+                if cfg.use_facts and fscore:
+                    mem2, mtok2, msrc2 = self._render_memories(
+                        ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
+                        int(budget * cfg.memory_share), cfg, a, cutoff)
+                packed, caps = pack_units(units2, max(0, budget - mtok2))
+                context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps)
+                context_ids = set(packed.turn_ids()) | msrc2
+                mem_src = msrc2
+                rr = _read(context, context_ids, packed)
+                usage.add(rr.usage)
+                retry = {"flagged": flagged}
         text, claims, abstain = rr.text, rr.claims, rr.abstain
         draft = {"text": rr.text, "abstain": rr.abstain}
         vinfo = {}
@@ -471,7 +503,7 @@ class Ledger:
             latency_ms=(time.time() - t0) * 1000, notes=rr.notes, invalid_cites=rr.invalid_cites,
             debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
                    "verify": vinfo, "draft": draft, "calc": rr.calc,
-                   "truncated_units": packed.truncated},
+                   "provenance_retry": retry, "truncated_units": packed.truncated},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]

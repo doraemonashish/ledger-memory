@@ -66,10 +66,14 @@ def _plural(n: float, unit: str) -> str:
     return f"{_fmt_num(n)} {unit}{'' if abs(n) == 1 else 's'}"
 
 
-def run_op(op: dict) -> tuple[str | None, str]:
-    """Returns (result text, explanation). Result is None if the inputs are unusable."""
+def run_op(op: dict, today: str | None = None) -> tuple[str | None, str]:
+    """Returns (result text, explanation). Result is None if the inputs are unusable.
+    today: the question date; a *_between op given one date measures up to it."""
     kind = op.get("op")
     dates = [d for d in (_date(x) for x in op.get("dates") or []) if d]
+    if kind in ("days_between", "weeks_between", "months_between") and len(dates) == 1 \
+            and _date(today):
+        dates.append(_date(today))
     nums = [float(x) for x in op.get("numbers") or [] if isinstance(x, (int, float))]
     items = [i for i in op.get("items") or [] if isinstance(i, dict) and str(i.get("name", "")).strip()]
     if kind in ("days_between", "weeks_between", "months_between"):
@@ -149,14 +153,14 @@ _PH = re.compile(r"\[\[\s*calc\s*(\d*)\s*\]\]", re.IGNORECASE)
 _INT = re.compile(r"(?<![\w.,-])\d+(?:,\d{3})*(?:\.\d+)?(?![\w.,]\d)")
 
 
-def apply(answer: str, calc: list[dict]) -> tuple[str, list[dict]]:
+def apply(answer: str, calc: list[dict], today: str | None = None) -> tuple[str, list[dict]]:
     """Compute every op and put the results into the answer. Returns (answer, log)."""
     log = []
     results: list[str | None] = []
     for op in calc or []:
         if not isinstance(op, dict):
             continue
-        res, why = run_op(op)
+        res, why = run_op(op, today)
         results.append(res)
         log.append({"op": op.get("op"), "result": res, "detail": why})
     def sub(m):

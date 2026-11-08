@@ -159,6 +159,8 @@ Failure classes already found while building, each with a fix and a regression t
 | "13 days" for 44 days, "three" plants for four | reader arithmetic | answer programs |
 | a new purchase "replaced" an older one | linker over-supersession | UPDATES only if the old fact stops being true |
 | planted address from a pasted email won | fact attributed to the wrong speaker; pasted text unmarked in excerpts | speaker from turn role; quoted origin; pasted spans marked |
+| a 7B reader still answered from the planted text, despite every label | the reader ignores provenance labels | a claim resting only on pasted text, stated as a user fact, triggers one re-read with the pasted spans left out |
+| "how many weeks ago" measured between two events | program given two event dates | one date in a between-op measures to the question date |
 | B1 would fail on 117/200 questions | rendered history exceeds 128k | window-capped full context |
 | local runs answered from partial prompts | Ollama silently truncated prompts at a 2k window | truncation detector; preflight context probe |
 
@@ -187,4 +189,7 @@ $24 for the whole plan; `scripts/estimate_cost.py`).
 - B1 sees the most recent 120k tokens; for 58% of questions that drops the oldest turns.
   This is the realistic full-context baseline for this reader, not the ideal one.
 - Keep-or-drop decisions come from 50 dev questions: directional, then measured on test.
+- Provenance detection is heuristic: text the user pasted from their own writing ("here is
+  my cover letter:") is also treated as pasted content. Its net effect on LongMemEval is
+  measured by the keep-or-drop run and the test ablation.
 - Single runs at temperature 0; run-to-run variance is not measured.

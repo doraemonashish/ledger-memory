@@ -95,7 +95,7 @@ def read(
     calc_log = None
     if programs and isinstance(data.get("calc"), list) and data["calc"]:
         from .programs import apply
-        text, calc_log = apply(text, data["calc"])
+        text, calc_log = apply(text, data["calc"], today=question_date)
     return ReadResult(
         calc=calc_log,
         text=text,
