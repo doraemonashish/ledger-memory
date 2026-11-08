@@ -10,15 +10,26 @@ from typing import Any
 import yaml
 
 
+DOTENV_LOADED: set[str] = set()     # keys taken from .env
+DOTENV_SHADOWED: set[str] = set()   # keys in .env ignored because the environment already had them
+
+
 def load_dotenv(path: Path | None = None) -> None:
-    """Load KEY=VALUE lines from .env (cwd, then repo root) without overriding real env vars."""
+    """Load KEY=VALUE lines from .env (cwd, then repo root) without overriding real env vars.
+    Tolerates a byte-order mark (some Notepad versions write one) and quoted values."""
     for p in [path] if path else [Path.cwd() / ".env", repo_root() / ".env"]:
         if p and p.exists():
-            for line in p.read_text(encoding="utf-8").splitlines():
+            for line in p.read_text(encoding="utf-8-sig").splitlines():
                 if "=" in line and not line.lstrip().startswith("#"):
                     k, v = line.split("=", 1)
-                    if v.strip():
-                        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+                    k, v = k.strip().lstrip("\ufeff"), v.strip().strip('"').strip("'")
+                    if not v:
+                        continue
+                    if k in os.environ and os.environ[k] != v and k not in DOTENV_LOADED:
+                        DOTENV_SHADOWED.add(k)
+                    else:
+                        os.environ.setdefault(k, v)
+                        DOTENV_LOADED.add(k)
             return
 
 

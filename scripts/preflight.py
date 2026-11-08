@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ledger import prompts as P
-from ledger.config import load_dotenv, load_profile, repo_root
+from ledger.config import DOTENV_LOADED, DOTENV_SHADOWED, load_dotenv, load_profile, repo_root
 from ledger.embed import make_embedder
 from ledger.llm import LLMClient, check_openai_strict
 from ledger.tokens import count_tokens
@@ -139,8 +139,18 @@ def main() -> None:
             report(OK, f"{prov}: no API key needed")
             continue
         val = os.environ.get(rm.api_key_env, "")
-        if val:
-            report(OK, f"{prov}: {rm.api_key_env} is set", f"{len(val)} characters (value not shown)")
+        if rm.api_key_env in DOTENV_SHADOWED:
+            report(BAD, f"{prov}: {rm.api_key_env} is set in Windows AND in .env, with different "
+                        "values; the Windows one wins",
+                   "remove it from Windows (Settings > System > About > Advanced system settings "
+                   "> Environment Variables) or run: [Environment]::SetEnvironmentVariable("
+                   f"'{rm.api_key_env}', $null, 'User') and open a new PowerShell window")
+        elif val:
+            src = ".env" if rm.api_key_env in DOTENV_LOADED else "the environment"
+            looks = "looks like an OpenAI key" if val.startswith("sk-") else "does not start with sk-"
+            report(OK if val.startswith("sk-") or prov != "openai" else WARN,
+                   f"{prov}: {rm.api_key_env} is set (from {src})",
+                   f"{len(val)} characters, {looks} (value not shown)")
         else:
             report(BAD, f"{prov}: {rm.api_key_env} is not set",
                    "add it to .env in the repo folder (never paste keys into chat)")
