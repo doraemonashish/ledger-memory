@@ -134,3 +134,6 @@ iteration log in DESIGN.md at the end.
   claims deterministically (no model, no repair) before anything else; the retry excludes
   quoted facts from chain expansion. Scenario reports now keep each answer's draft,
   verification, provenance retry and calc log.
+- Injection check after the fix (qwen2.5:7b, laptop): provenance on 2/2 (Koramangala,
+  Razorpay), off 0/2 (Baker Street, Globex). Local testing of the seven additions is done;
+  the full 13-scenario regression on the current code runs next on gpt-4o-mini.

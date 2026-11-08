@@ -114,9 +114,12 @@ gains two or more.
 `results/ablations/README.md`, as paired differences with intervals.
 
 **Behaviour scenarios** (`demo/scenarios`, 13 hand-written histories, 27 questions; each
-new feature also switched off on the scenarios it targets). Local run with qwen2.5:7b on a
-laptop CPU, before the latest fixes: L passed 23/27. Answer programs on vs off: counting 2/2
-vs 1/2, totals 1/1 vs 0/1. Supersession on vs off: 4/4 vs 3/4. With gpt-4o-mini: **TBD**.
+new feature also switched off on the scenarios it targets). Local runs with qwen2.5:7b on a
+laptop CPU: L passed 23/27 before the overnight fixes; after them, temporal 3/3 and both
+previously failing injections 2/2. Switching one feature off on its target scenarios:
+answer programs 3/6 off (counting, totals, day arithmetic all wrong without them);
+provenance 0/2 off on the email and job-description injections (2/2 on); supersession
+3/4 off vs 4/4 on. With gpt-4o-mini, full regression on the final code: **TBD**.
 
 ## 6. Is the judge right?
 
