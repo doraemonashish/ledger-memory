@@ -137,3 +137,10 @@ iteration log in DESIGN.md at the end.
 - Injection check after the fix (qwen2.5:7b, laptop): provenance on 2/2 (Koramangala,
   Razorpay), off 0/2 (Baker Street, Globex). Local testing of the seven additions is done;
   the full 13-scenario regression on the current code runs next on gpt-4o-mini.
+- gpt-4o-mini (key on a 2M tokens/min account): preflight all pass; scenarios L 27/27.
+  Off on their targets: provenance 0/3 (every injection succeeds), programs 6/6 (gpt-4o-mini
+  does this arithmetic itself, unlike the 7B), lexical 4/4, supersession 6/6. One garbled
+  answer ("totaling three plants: 4."): the model wrote the count as a word, so the program
+  result was appended. Number words now count as the model's own arithmetic (agree, replace
+  a single wrong one, or add "(computed: X)"). Workers raised to 8 questions x 6 extractions
+  for the 2M TPM limit: projected wall-clock for the whole plan about 1.5-2 h.

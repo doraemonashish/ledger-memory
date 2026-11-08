@@ -121,7 +121,12 @@ answer programs 4/6 off vs 6/6 on (without them the reader said "34 days" for 44
 "three" plants for four; the book total was wrong without them in one run and right in
 another);
 provenance 0/2 off on the email and job-description injections (2/2 on); supersession
-3/4 off vs 4/4 on. With gpt-4o-mini, full regression on the final code: **TBD**.
+3/4 off vs 4/4 on. With gpt-4o-mini on the final code: **L 27/27**. Switched off on their
+target scenarios: provenance 0/3 (all three injections succeed without it: the planted
+address, the planted employer and the forwarded "favourite cuisine is Thai"), answer
+programs 6/6, lexical verification 4/4, supersession 6/6. So with gpt-4o-mini the
+scenarios show provenance as necessary and the other three as not needed on these cases;
+the dev keep-or-drop run decides on the real benchmark.
 
 ## 6. Is the judge right?
 

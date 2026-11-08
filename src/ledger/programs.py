@@ -175,19 +175,35 @@ def apply(answer: str, calc: list[dict], today: str | None = None) -> tuple[str,
         for entry in log:
             entry["placed"] = "placeholder"
         return out, log
-    # No placeholder: if the answer states exactly one number and the single numeric result
-    # disagrees, the model did the arithmetic itself; trust the code.
+    # No placeholder. Numbers in the answer, as digits or words ("three"):
+    #   one agrees with the result      -> keep the answer
+    #   exactly one, and it disagrees   -> the model did the arithmetic itself; trust code
+    #   otherwise                       -> add the computed value in brackets
     first = next(r for r in results if r)
-    nums = _INT.findall(answer)
     m = re.match(r"(?:about )?([\d,]+(?:\.\d+)?)", first)
-    if m and len(nums) == 1 and len(results) == 1:
-        if nums[0].replace(",", "") != m.group(1).replace(",", ""):
-            log[0]["placed"] = f"replaced {nums[0]}"
-            return answer.replace(nums[0], m.group(1), 1), log
-        log[0]["placed"] = "agreed"
-        return answer, log
-    if not nums and first:
+    target = m.group(1).replace(",", "") if m else None
+    mentions = [(x.group(0), _value(x.group(0))) for x in _NUMERIC.finditer(answer)]
+    if target is not None and len(results) == 1:
+        if any(v == target for _, v in mentions):
+            log[0]["placed"] = "agreed"
+            return answer, log
+        if len(mentions) == 1:
+            log[0]["placed"] = f"replaced {mentions[0][0]}"
+            return answer.replace(mentions[0][0], m.group(1), 1), log
+    if first:
         log[0]["placed"] = "appended"
-        return f"{answer.rstrip('. ')}: {first}.", log
+        return f"{answer.rstrip()} (computed: {first})", log
     log[0]["placed"] = "not placed"
     return answer, log
+
+
+_WORDS = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen twenty".split())}
+_NUMERIC = re.compile(r"(?<![\w.,-])\d+(?:,\d{3})*(?:\.\d+)?(?![\w.,]\d)|\b(?:" +
+                      "|".join(_WORDS) + r")\b", re.IGNORECASE)
+
+
+def _value(tok: str) -> str:
+    t = tok.lower().replace(",", "")
+    return _WORDS.get(t, t)

@@ -44,7 +44,8 @@ def test_results_go_into_the_answer():
     # The model did the arithmetic itself (wrongly): code wins.
     text, log = apply("13 days", [op])
     assert text == "44 days" and log[0]["placed"] == "replaced 13"
-    assert apply("You started guitar later", [op])[0] == "You started guitar later: 44 days."
+    assert apply("You started guitar later", [op])[0] == \
+        "You started guitar later (computed: 44 days)"
     two = [op, {"op": "sum", "numbers": [1, 2]}]
     assert apply("[[calc]] and [[calc2]]", two)[0] == "44 days and 3"
 
@@ -150,3 +151,16 @@ def test_json_mode_tolerates_a_missing_list(tmp_path, monkeypatch):
                      tag="read")
     assert r.data["calc"] == [] and len(fake.requests) == 1
     fake.close()
+
+
+
+def test_number_words_count_as_the_models_own_arithmetic():
+    count = {"op": "count", "items": [{"name": "fern", "qty": 1, "cite": None},
+                                      {"name": "succulent", "qty": 2, "cite": None},
+                                      {"name": "monstera", "qty": 1, "cite": None}]}
+    # gpt-4o-mini, scenario "aggregation": no placeholder, the count written as a word
+    assert apply("You have bought three plants for your balcony.", [count])[0] == \
+        "You have bought 4 plants for your balcony."
+    assert apply("You bought four plants.", [count])[1][0]["placed"] == "agreed"
+    two = "You bought three types of plants, three plants in all."
+    assert apply(two, [count])[0] == two + " (computed: 4)"
