@@ -122,7 +122,14 @@ All three new components off together (L-core): 74.0%, net 0. Full table:
 committed before the freeze tag. Confirmation rule, fixed before running it: the kept
 combination (query analysis and answer programs off) is run on dev; if it is worse than
 everything-on by two or more questions net, the test runs use everything-on instead.
-Kept-combination result on dev: **TBD**.
+Kept-combination result on dev: **72.0%** [60–84] (36/50, against 37/50 with everything
+on): one question net, under the two-question threshold, so the test runs use the kept
+combination. Note the spread: dropping query analysis alone scored 80%, dropping both 72%.
+Differences of a few questions on 50 are within noise, which is why the decision follows
+the rule fixed in advance rather than the best-looking dev configuration; the test-split
+ablations measure each kept component with intervals. Selective answering on this run:
+the most confident half of Ledger's answers is 87.5% correct (all answered: 73.5%), AURC
+0.129 against 0.041 for a perfect ordering and 0.269 for a random one.
 
 **Test-split ablations** (150 questions, relative to the kept L): **TBD** from
 `results/ablations/README.md`, as paired differences with intervals.

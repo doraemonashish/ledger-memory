@@ -152,3 +152,6 @@ iteration log in DESIGN.md at the end.
   issue, not memory. Found while reviewing: cached calls were recorded at $0, so per-query
   cost in reports understated systems whose calls were cached (real spend was always right).
   Cached calls now carry their cost; old answers are re-priced from tokens.
+- Confirmation on dev (kept combination: analysis and programs off): 72.0% (36/50) vs 74.0%
+  all-on: net -1, under the pre-set two-question threshold, so test runs use it. Dropping
+  analysis alone had scored 80%: an interaction or noise at n=50; left to the test ablations.
