@@ -1,40 +1,67 @@
 # Ledger: evaluation
 
-> Status: protocol, systems and pre-registered expectations are final. Every number marked
-> **TBD** is produced by `make eval` (or the commands in section 9) and copied from
-> `results/`. Nothing below was tuned on the test split.
+> Status: final. Every number below is copied from `results/`, which the harness generates
+> from the raw outputs in `runs/` (both committed). The protocol, the systems and the
+> expectations in section 4 were written before any test result existed. Nothing was tuned
+> on the test split.
+
+**In one paragraph.** On 150 LongMemEval-S test questions, every system used gpt-4o-mini
+as the reader. Ledger answered **78.7%** correctly within an 8k-token context. The best
+baseline was hybrid retrieval at **70.7%**, and the full ~106k-token history scored
+**56.0%**. Ledger came within 1.3 points of an oracle that sees only the evidence
+sessions. Ledger cites a labelled evidence turn in **98.9%** of its audited correct answers
+(retrieval: 73.9%). Only 1.1% of its correct answers rest on evidence its citations missed
+(retrieval: 14.1%). With gpt-4o as the reader, Ledger reaches **86.0%** (retrieval: 79.3%).
+
+Three caveats. The gain over hybrid retrieval is +8.0 points [+1.3, +15.3]; that is
+p = 0.036, or p = 0.071 after correcting for nine comparisons. The fact layer alone
+accounts for the whole gain over retrieval. Three of the safety components (provenance,
+supersession, the model verifier) do not add accuracy on this benchmark.
 
 ## 1. Benchmark and protocol
 
-**LongMemEval-S, cleaned release** (Wu et al., ICLR 2025; cleaned Sep 2025). Each of 500
-questions comes with its own chat history of about 50 sessions (about 115k tokens), dated,
-with labelled evidence sessions and turns. Question types: single-session user,
-single-session assistant, single-session preference, knowledge update, temporal reasoning,
-multi-session, plus abstention variants (questions whose premise never appeared). Chosen
-because it tests exactly the requirements (persistence across many sessions, updates,
-time, abstention) and its turn-level evidence labels make provenance measurable.
+**Benchmark: LongMemEval-S, cleaned release** (Wu et al., ICLR 2025; cleaned Sep 2025).
+- Each of the 500 questions comes with its own chat history: about 50 dated sessions,
+  about 115k tokens.
+- Evidence sessions and turns are labelled.
+- Question types: single-session user, single-session assistant, single-session
+  preference, knowledge update, temporal reasoning, multi-session, plus abstention variants
+  (questions whose premise never appeared).
+- Why this benchmark: it tests exactly the requirements (persistence across many sessions,
+  updates, time, abstention), and its turn-level evidence labels make provenance
+  measurable.
 
 **Split.** A stratified sample of 200 questions (seed 2026, largest-remainder allocation
-across the 7 strata): 50 for development, 150 for test. `scripts/make_subset.py --check`
-reproduces it byte for byte; data files are pinned by SHA-256
-(`data/manifest.json`).
+across the 7 strata): 50 for development, 150 for test.
+- `scripts/make_subset.py --check` reproduces it byte for byte.
+- Data files are pinned by SHA-256 (`data/manifest.json`).
 
 **Freeze.** All design decisions, prompts and the keep-or-drop step (section 5) use dev
-only. Test runs refuse to start until configs are frozen with a git tag (`make freeze`);
-the tag precedes every test result in the history.
+only.
+- The harness refuses to run the test split until the git tag `v-frozen` exists
+  (`make freeze`).
+- The tag points at `dd896ce`, committed at 11:58 IST on 8 Nov. The remote rejects tag
+  pushes, so the same commit is published as branch `frozen`.
+- The first test run started at 12:12 IST. Every results table records the commit it ran
+  from and `frozen: True`.
+- The secondary experiment (section 4) was declared in `eaa7b5a` at 12:06 IST, before any
+  test result existed. That commit adds only a config and a fix to the cost estimator; the
+  system code is the frozen code.
 
-**Judge.** The official LongMemEval judge prompts (per question type, abstention
-handled), with gpt-4o-2024-08-06 for test and gpt-4o-mini for dev. Validated in section 6.
+**Judge.** The official LongMemEval judge prompts (per question type, abstention handled):
+gpt-4o-2024-08-06 for test, gpt-4o-mini for dev. Section 6 validates the judge.
 
-**Statistics.** Accuracy with 95% bootstrap confidence intervals (10,000 resamples).
-Ledger versus each baseline: exact McNemar test on the same questions, Holm-corrected
-across baselines. Ablations: paired differences with bootstrap intervals.
+**Statistics.**
+- Accuracy: 95% bootstrap confidence intervals (10,000 resamples).
+- Ledger against each baseline: exact McNemar test on the same questions, Holm-corrected
+  across baselines.
+- Ablations: paired differences with bootstrap intervals.
 
 ## 2. Systems
 
 All systems answer through the same reader (gpt-4o-mini-2024-07-18, same prompt contract,
-temperature 0), so differences come from what each puts in front of the reader. Main
-budget 8,000 tokens of context.
+temperature 0). Differences therefore come from what each system puts in front of the
+reader. The main budget is 8,000 tokens of context.
 
 | | System | Context given to the reader |
 |---|---|---|
@@ -48,81 +75,184 @@ budget 8,000 tokens of context.
 | B5 | session summaries | per-session digests (cannot cite turns) |
 | B6 | extract-and-overwrite | latest extracted facts only (Mem0-style) |
 | O | oracle | the labelled evidence sessions only (an upper reference, not a system) |
-| L | Ledger | the system in DESIGN.md, with the components kept on dev (query analysis and answer programs dropped, section 5) |
+| L | Ledger | the system in DESIGN.md, with the components kept on dev (query analysis and answer programs off, section 5) |
 
 ## 3. Metrics
 
 - **QA accuracy**, overall and per question type (official judge).
-- **Citation precision**: share of cited turns that lie in a labelled evidence session
-  (session level) or are labelled evidence turns (turn level).
+- **Citation precision**: share of cited turns that are labelled evidence.
+  - Session level: the turn lies in a labelled evidence session.
+  - Turn level: the turn itself is a labelled evidence turn.
+  - Labels mark only some evidence turns, so turn-level figures are lower bounds.
 - **Citation coverage**: share of claims in answered questions that cite at least one turn.
-- **Evidence recall**: share of evidence sessions (and turns) present in the reader's
-  context.
-- **Abstention**: accuracy on abstention questions, and false abstentions on answerable ones.
-- **Cost and latency** per question (tokens, dollars, seconds), ingest cost per session.
+- **Evidence recall**: share of evidence sessions present in the reader's context.
+- **Abstention**:
+  - accuracy on the 9 abstention questions;
+  - false abstentions on answerable questions.
+- **Cost and latency** per question (tokens, dollars, seconds), and ingest cost per
+  history.
 
-## 4. Main results (test, 150 questions, budget 8k)
+## 4. Main results (test, 150 questions, budget 8k, gpt-4o-mini reader)
 
-**TBD** from `results/main_test/README.md`.
+From `results/main_test/README.md`.
 
-| System | Accuracy % [95% CI] | Citation precision % | Coverage % | Evidence recall % | $ / question | Latency s |
-|---|---|---|---|---|---|---|
-| B0 | TBD | – | – | – | TBD | TBD |
-| B1 | TBD | | | | | |
-| B1t | TBD | | | | | |
-| B2 | TBD | | | | | |
-| B3 | TBD | | | | | |
-| B4 | TBD | | | | | |
-| B4P | TBD | | | | | |
-| B5 | TBD | – | – | – | | |
-| B6 | TBD | | | | | |
-| **L** | **TBD** | | | | | |
-| O | TBD | | | | | |
+| System | Accuracy % [95% CI] | Citation precision % (session / turn) | Coverage % | Evidence recall % | Context tokens | $ / question | p50 latency s |
+|---|---|---|---|---|---|---|---|
+| B0 no memory | 6.0 [2.7–10.0] | – | – | 0.0 | 7 | 0.0001 | 0.95 |
+| B1 full context | 56.0 [48.0–64.0] | 81.2 / 32.0 | 98.0 | 100.0 | 106,224 | 0.0161 | 9.50 |
+| B1t truncated | 15.3 [10.0–21.3] | 57.2 / 26.7 | 100.0 | 12.1 | 7,807 | 0.0013 | 3.56 |
+| B2 recency | 14.0 [8.7–20.0] | 50.4 / 33.3 | 98.6 | 9.3 | 7,830 | 0.0013 | 2.98 |
+| B3 dense RAG | 69.3 [62.0–76.7] | **96.0** / 56.3 | 98.3 | 96.2 | 7,960 | 0.0014 | 3.76 |
+| B4 hybrid RAG | 70.7 [63.3–78.0] | 95.0 / 51.1 | 99.0 | 97.3 | 7,972 | 0.0014 | 3.37 |
+| B4P hybrid + programs | 67.3 [59.3–74.7] | 94.2 / 49.1 | 99.0 | 97.3 | 7,972 | 0.0014 | 3.12 |
+| B5 summaries | 28.7 [21.3–36.0] | – (cannot cite) | 0.0 | – | 3,351 | 0.0006 | 2.44 |
+| B6 extract-and-overwrite | 59.3 [51.3–67.3] | 94.4 / 67.0 | 99.0 | 99.0 | 2,567 | 0.0006 | 3.10 |
+| **L Ledger** | **78.7 [72.0–84.7]** | 93.5 / **72.4** | **100.0** | **99.8** | 7,974 | 0.0015 | 5.73 |
+| O oracle | 80.0 [73.3–86.0] | 100.0 / 67.8 | 99.7 | 100.0 | 5,918 | 0.0010 | 3.01 |
 
-Ledger vs each baseline (McNemar, Holm): **TBD**. Per question type: **TBD**.
+$/question is the cost of answering. Ledger also pays a one-off ingest cost of $0.060 per
+history (about 47 sessions; $9.03 for all 7,093 test sessions). B5 and B6 build their
+stores at ingest too. Against full context ($0.0161 per question), Ledger's ingest pays for
+itself after about four questions per history.
 
-**Dev check** (20 dev questions, all systems, judge gpt-4o-mini; not a result, a sanity
-check before the freeze): L 70%, B4 70%, B4P 60%, B3 55%, B6 55%, B1 (full context, 106k
-tokens) 40%, B5 35%, B1t 20%, B2 20%, B0 15%, oracle 65%.
+**Ledger against each baseline** (paired, same 150 questions):
 
-**Budget sweep** (50 stratified test questions, 2k to 32k tokens): **TBD**
-(`results/budget_sweep/budget.png`).
+| Compared with | Ledger right, other wrong | Other right, Ledger wrong | Difference, points [95% CI] | McNemar p | Holm p |
+|---|---|---|---|---|---|
+| B4 hybrid RAG | 20 | 8 | +8.0 [+1.3, +15.3] | 0.036 | 0.071 |
+| B3 dense RAG | 27 | 13 | +9.3 [+1.3, +17.3] | 0.039 | 0.071 |
+| B4P hybrid + programs | 25 | 8 | +11.3 [+4.0, +18.7] | 0.0046 | **0.014** |
+| B6 extract-and-overwrite | 39 | 10 | +19.3 [+10.7, +28.0] | 3.9e-5 | **1.5e-4** |
+| B1 full context | 43 | 9 | +22.7 [+14.0, +31.3] | 2.0e-6 | **1.0e-5** |
+| B5 summaries | 82 | 7 | +50.0 [+40.7, +59.3] | 2.4e-17 | **1.5e-16** |
+| B2, B1t, B0 | 99–113 | 4–5 | +63.3 to +72.7 | < 1e-23 | **< 1e-22** |
 
-**Expectations written before the test runs.** L above B4 and B4P overall, with the largest
-gains on knowledge update (supersession) and temporal reasoning (dates and programs). L
-close to B1 at a fraction of its context. Citation precision for L above every budgeted
-baseline, because claims are verified against cited turns. If L does not beat B4P, the gain
-over B4 is arithmetic rather than memory, and this document will say so.
+**Accuracy by question type** (%; n per type in the header):
 
-**Secondary experiment: a stronger reader** (`configs/experiments/reader_gpt4o.yaml`,
-declared after the freeze and before any test result was seen). The same frozen system and
-stores, with gpt-4o instead of gpt-4o-mini writing the answers, for L and B4 on the 150 test
-questions. Published LongMemEval-S results mostly use gpt-4o, so this is the comparable
-number. **TBD**.
+| System | user (19) | assistant (17) | preference (9) | multi-session (36) | knowledge update (22) | temporal (38) | abstention (9) |
+|---|---|---|---|---|---|---|---|
+| B1 full context | 100.0 | 82.4 | 22.2 | 38.9 | 81.8 | 34.2 | 44.4 |
+| B4 hybrid RAG | 100.0 | **94.1** | 55.6 | 52.8 | 90.9 | 57.9 | 55.6 |
+| B4P hybrid + programs | 100.0 | 88.2 | 44.4 | 50.0 | 90.9 | 52.6 | 55.6 |
+| B6 extract-and-overwrite | 73.7 | 64.7 | 44.4 | 25.0 | 90.9 | 63.2 | **77.8** |
+| **L Ledger** | 100.0 | 82.4 | **66.7** | **69.4** | **95.5** | **73.7** | 55.6 |
+| O oracle | 100.0 | 100.0 | 66.7 | 66.7 | 95.5 | 73.7 | 55.6 |
 
-**Published reference points** (LongMemEval-S, gpt-4o judge; different harnesses and the
-full 500 questions, so indicative only): gpt-4o-mini full context 55.4% and Zep with
-gpt-4o-mini 63.8% (Zep, 2025); TiMem with gpt-4o-mini 76.9% (2026); gpt-4o full context
-60.2-63.8%, Zep with gpt-4o 71.2%, oracle with gpt-4o 82.4%, EmergenceMem 86% (2025);
-2026 systems with newer models report 85-96% (e.g. Mastra OM 84.2% with gpt-4o and 94.9%
-with gpt-5-mini).
+What the tables show:
+- **Ledger is the most accurate system**, 1.3 points below the oracle. It matches or beats
+  the oracle on every type except single-session assistant.
+- **Against the two strongest baselines** (hybrid and dense retrieval), the gain is 8–9
+  points.
+  - Both confidence intervals exclude zero, and both unadjusted p-values are below 0.05.
+  - After correcting for nine comparisons, p = 0.071.
+  - At 150 questions this is strong evidence, not proof.
+- **Every other comparison is significant after correction.** That includes full context
+  (+22.7 points, with a thirteenth of the context and about a tenth of the cost per
+  question) and
+  extract-and-overwrite memory (+19.3).
+- **Where the gains are:**
+  - multi-session +16.6 points over hybrid retrieval;
+  - temporal reasoning +15.8;
+  - preference +11.1;
+  - knowledge update +4.6.
+- **Where Ledger is behind:** questions about what the assistant said (82.4% against
+  94.1%). This is likely because extracted facts are mostly about the user, and memories
+  take 30% of the budget that retrieval spends on raw excerpts.
+- **Abstention is Ledger's weak spot with gpt-4o-mini:** 5 of 9, the same as B4 and the
+  oracle. Dense retrieval and extract-and-overwrite manage 7 of 9.
+- **Citations: Ledger's are the most precise at turn level.** 72.4% of its cited turns are
+  labelled evidence turns, against 51.1% for hybrid retrieval and 67.8% for the oracle. At
+  session level, the retrieval baselines are slightly higher (95–96% against 93.5%).
+
+**Expectations written before the test runs, checked:**
+
+| Expectation | Outcome |
+|---|---|
+| L above B4 and B4P overall | Yes. Significant against B4P; suggestive against B4 (Holm p = 0.071) |
+| Largest gains on knowledge update and temporal reasoning | Partly. Temporal +15.8 yes. Knowledge update only +4.6, because B4 is already at 90.9%. The largest gain was multi-session (+16.6), which I did not predict |
+| L close to B1 at a fraction of its context | Better: L is 22.7 points above B1 |
+| Citation precision for L above every budgeted baseline | At turn level, yes (72.4% against at most 67.0%). At session level, no (93.5% against 96.0% for B3) |
+| If L does not beat B4P, the gain is arithmetic, not memory | L beats B4P by 11.3 points with answer programs switched off. B4P is 3.3 points *below* B4: programs hurt the gpt-4o-mini reader, as dev predicted |
+
+**Budget sweep** (`results/budget_sweep/`, `accuracy_vs_budget.png`). A stratified 50 of
+the 150 test questions, with context budgets of 2k to 32k tokens:
+
+| System | 2k | 4k | 8k | 16k | 32k |
+|---|---|---|---|---|---|
+| L Ledger | 78.0 | 76.0 | 78.0 | 82.0 | 74.0 |
+| B4 hybrid RAG | 76.0 | 78.0 | 82.0 | 78.0 | 78.0 |
+| B2 recency | 22.0 | 24.0 | 32.0 | 44.0 | 52.0 |
+| B1t truncated | 20.0 | 24.0 | 30.0 | 40.0 | 46.0 |
+| B1 full (106k) | 62.0 | | | | |
+
+- **Retrieval-based memory at 2k tokens beats the whole history** (76–78% against 62%).
+- **More context stops helping after 8–16k.** At 32k, both Ledger and retrieval lose
+  accuracy, and retrieval's session-level citation precision falls from 94.9% to 86.6%.
+- **On these 50 questions, Ledger and hybrid retrieval are indistinguishable at every
+  budget.** Paired differences range from −4 to +2 points, all p ≥ 0.75. These 50 happen
+  to favour B4 (82% for B4 against 70.7% on all 150). The subset is balanced across types,
+  so only 17 of its 50 questions are multi-session or temporal, the types where Ledger gains
+  most; in the full test set it is 74 of 150. The honest reading is that
+  Ledger's advantage over good retrieval is real but modest, and concentrated in those two
+  types.
+
+**Secondary experiment: a stronger reader** (`results/reader_gpt4o/`). This uses the same
+frozen system and stores. Only the model writing the answers changes, from gpt-4o-mini to
+gpt-4o-2024-08-06, for L and B4 on the 150 test questions. It was declared before any test
+result existed (section 1).
+
+| System | Accuracy % [95% CI] | user | assistant | preference | multi-session | knowledge update | temporal | abstention | turn precision % | $ / question |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B4 hybrid RAG | 79.3 [72.7–85.3] | 94.7 | **100.0** | 55.6 | 63.9 | 100.0 | 73.7 | 66.7 | 78.9 | 0.0222 |
+| **L Ledger** | **86.0 [80.0–91.3]** | 94.7 | 94.1 | **66.7** | **80.6** | 100.0 | **76.3** | **100.0** | **83.5** | 0.0241 |
+
+- **Paired comparison:** Ledger was right on 17 questions B4 missed, B4 on 7 that Ledger
+  missed. That is +6.7 points [+0.0, +13.3], McNemar p = 0.064 (a single declared
+  comparison).
+- **Abstention is fixed by the stronger reader:** 9 of 9 for Ledger, against 6 of 9 for B4.
+- **The gain pattern is the same as with gpt-4o-mini:** multi-session (+16.7), preference
+  and temporal.
+- **Retrieval is solved for both readers.** Ledger's evidence recall is 99.8%.
+
+**Published reference points** (LongMemEval-S, gpt-4o judge). These use different
+harnesses and all 500 questions, so they are indicative only.
+
+| System | Reader | Accuracy |
+|---|---|---|
+| Full context | gpt-4o-mini | 55.4% |
+| Zep | gpt-4o-mini | 63.8% |
+| TiMem | gpt-4o-mini | 76.9% |
+| Full context | gpt-4o | 60.2–63.8% |
+| Zep | gpt-4o | 71.2% |
+| Oracle | gpt-4o | 82.4% |
+| EmergenceMem | gpt-4o | 86% |
+| Mastra OM | gpt-4o / gpt-5-mini | 84.2% / 94.9% |
+| Mem0 (2026) | newer models | 93.4% |
+| Exabase (2026) | newer models | 96.4% |
+
+Ledger's 78.7% with gpt-4o-mini and 86.0% with gpt-4o are in line with the best
+published results for the same readers. Our own full-context baseline (56.0%) reproduces the published 55.4%,
+which suggests the harness is not inflating scores. Systems with newer readers report
+higher numbers.
 
 ## 5. What each component contributes
 
 **Keep-or-drop on dev** (`results/keep_dev/keep_plan.md`). The rule is fixed in
-`scripts/keep_plan.py` (committed before any paid run): new features must gain at least one
-question net, or tie with a gain on their target types; the safety feature may cost at most
-one; the cost-saving feature must not lose any; core components stay unless removing them
-gains two or more.
+`scripts/keep_plan.py`, committed before any paid run:
+- a new feature must gain at least one question net, or tie with a gain on its target
+  types;
+- the safety feature may cost at most one;
+- the cost-saving feature must not lose any;
+- a core component stays unless removing it gains two or more.
 
-Run on the 50 dev questions with gpt-4o-mini (judge: gpt-4o-mini), L with every component
-on: **74.0%** [62–86]; B4 68.0%; B4P 62.0%. Each row switches one component off.
+Run on the 50 dev questions with gpt-4o-mini (judge: gpt-4o-mini). With every component on,
+L scored **74.0%** [62–86]; B4 68.0%; B4P 62.0%. Each row switches one component off.
 
 | Component | Rule | L % | without % | Helped (b) | Hurt (c) | Net | Decision |
 |---|---|---|---|---|---|---|---|
 | answer programs | new | 74.0 | 74.0 | 1 | 1 | +0 | **drop**: no gain (and B4P vs B4: net −3) |
 | provenance types | safety | 74.0 | 70.0 | 3 | 1 | +2 | **keep** (also 3/3 vs 0/3 on the injection scenarios) |
-| lexical verification | cost | 74.0 | 74.0 | 0 | 0 | +0 | **keep**: no loss (no cost effect on dev either) |
+| lexical verification | cost | 74.0 | 74.0 | 0 | 0 | +0 | **keep**: no loss |
 | model verifier | core | 74.0 | 74.0 | 0 | 0 | +0 | **keep** |
 | query analysis | core | 74.0 | 80.0 | 0 | 3 | −3 | **drop**: removing it gains 3 questions |
 | time handling | core | 74.0 | 70.0 | 2 | 0 | +2 | **keep** |
@@ -130,69 +260,191 @@ on: **74.0%** [62–86]; B4 68.0%; B4P 62.0%. Each row switches one component of
 | fact layer | core | 74.0 | 44.0 | 17 | 2 | +15 | **keep** (McNemar p < 0.001) |
 | Chain-of-Note | core | 74.0 | 64.0 | 6 | 1 | +5 | **keep** |
 
-All three new components off together (L-core): 74.0%, net 0. Full table:
-`results/keep_dev/keep_plan.md`. Decision written to `configs/experiments/keep.yaml` and
-committed before the freeze tag. Confirmation rule, fixed before running it: the kept
-combination (query analysis and answer programs off) is run on dev; if it is worse than
-everything-on by two or more questions net, the test runs use everything-on instead.
-Kept-combination result on dev: **72.0%** [60–84] (36/50, against 37/50 with everything
-on): one question net, under the two-question threshold, so the test runs use the kept
-combination. Note the spread: dropping query analysis alone scored 80%, dropping both 72%.
-Differences of a few questions on 50 are within noise, which is why the decision follows
-the rule fixed in advance rather than the best-looking dev configuration; the test-split
-ablations measure each kept component with intervals. Selective answering on this run:
-the most confident half of Ledger's answers is 87.5% correct (all answered: 73.5%), AURC
-0.129 against 0.041 for a perfect ordering and 0.269 for a random one.
+All three new components off together (L-core): 74.0%, net 0. The decision was written to
+`configs/experiments/keep.yaml` and committed before the freeze tag.
 
-**Test-split ablations** (150 questions, relative to the kept L): **TBD** from
-`results/ablations/README.md`, as paired differences with intervals.
+**Confirmation rule** (fixed before running it): the kept combination (query analysis and
+answer programs off) is run on dev. If it is worse than everything-on by two or more
+questions net, the test runs use everything-on instead.
+- Result: **72.0%** [60–84], 36/50 against 37/50 with everything on.
+- That is one question net, under the threshold, so the test runs use the kept
+  combination.
+- Note the spread: dropping query analysis alone scored 80%, dropping both 72%. A few
+  questions on 50 are within noise, which is why the decision follows the rule fixed in
+  advance rather than the best-looking dev configuration.
 
-**Behaviour scenarios** (`demo/scenarios`, 13 hand-written histories, 27 questions; each
-new feature also switched off on the scenarios it targets). Local runs with qwen2.5:7b on a
-laptop CPU: L passed 23/27 before the overnight fixes; after them, temporal 3/3 and both
-previously failing injections 2/2. Switching one feature off on its target scenarios:
-answer programs 4/6 off vs 6/6 on (without them the reader said "34 days" for 44 and
-"three" plants for four; the book total was wrong without them in one run and right in
-another);
-provenance 0/2 off on the email and job-description injections (2/2 on); supersession
-3/4 off vs 4/4 on. With gpt-4o-mini on the final code: **L 27/27**. Switched off on their
-target scenarios: provenance 0/3 (all three injections succeed without it: the planted
-address, the planted employer and the forwarded "favourite cuisine is Thai"), answer
-programs 6/6, lexical verification 4/4, supersession 6/6. So with gpt-4o-mini the
-scenarios show provenance as necessary and the other three as not needed on these cases;
-the dev keep-or-drop run decides on the real benchmark.
+**Test-split ablations** (`results/ablations/`). Each kept component is switched off on the
+150 test questions. These are measurements only: per the protocol, nothing was changed
+after the freeze because of them.
+
+| Switched off | Accuracy % | Ledger right, variant wrong | Variant right, Ledger wrong | Ledger minus variant, points [95% CI] | p (Holm) |
+|---|---|---|---|---|---|
+| none (L) | 78.7 | | | | |
+| fact layer | 67.3 | 24 | 7 | **+11.3 [+4.7, +18.7]** | 0.003 (**0.030**) |
+| Chain-of-Note | 76.7 | 13 | 10 | +2.0 [−4.0, +8.0] | 0.68 (1) |
+| time handling | 78.0 | 5 | 4 | +0.7 [−3.3, +4.7] | 1 (1) |
+| provenance | 80.7 | 4 | 7 | −2.0 [−6.7, +2.0] | 0.55 (1) |
+| supersession | 80.7 | 4 | 7 | −2.0 [−6.7, +2.0] | 0.55 (1) |
+| model verifier | 80.7 | 0 | 3 | −2.0 [−4.7, +0.0] | 0.25 (1) |
+| lexical verification | 78.7 | 0 | 0 | 0 | identical answers |
+
+Answer programs and query analysis are already off in L, so switching them off changes
+nothing (rows in `results/ablations/README.md`).
+
+Reading the ablations:
+
+- **The fact layer carries the result.**
+  - Without it, Ledger scores 67.3%, about where hybrid retrieval is (70.7%). It is the only
+    component whose effect survives correction.
+  - Its gains are on multi-session (69.4 against 52.8), temporal (73.7 against 57.9),
+    knowledge update (95.5 against 86.4) and preference questions.
+  - This agrees with dev (+15 questions).
+- **Chain-of-Note** helps a little (+2.0, +5 on dev) but trades against abstention. Without
+  it the reader abstains correctly on 8 of 9 abstention questions instead of 5, and loses
+  more on multi-session and temporal questions.
+- **Time handling** is neutral overall. It helps abstention (5 of 9 against 3 of 9) and
+  temporal questions slightly, and costs as much on multi-session.
+- **Provenance, supersession and the model verifier each scored 2 points higher when
+  switched off.** None of these differences is significant, and dev did not show them.
+  Still, the honest reading is that on LongMemEval they buy no accuracy:
+  - **Provenance** guards against text pasted into the conversation being remembered as
+    the user's own facts. LongMemEval has little of that: the claim-level re-read fired
+    once in 150 questions. The other differences (4 won, 7 lost) come from marking pasted
+    spans in the excerpts and from the origin rules in supersession, which change the
+    reader's context slightly. On the injection scenarios, provenance is still the only
+    thing that stops the attack (3/3 with it, 0/3 without).
+  - **Supersession**: knowledge-update accuracy is 95.5% with or without it. The reader
+    sees dated excerpts and picks the latest value itself, so explicit "superseded" marks
+    add little. What supersession adds that LongMemEval does not measure is history: "what
+    did I say my address was in March?" (`as_of` queries, `mem history`).
+  - **The model verifier** checked 393 claims. It repaired 18 citations, dropped 8 claims
+    and turned 4 answers into abstentions. Net, that cost 3 questions and did not raise
+    citation precision: gpt-4o-mini's citations are already good, so a hard drop mostly
+    removes true claims. A confidence score instead of a drop is the obvious next step. It
+    is already computed and drives selective answering (section 7).
+- **Lexical verification fired on 0 of 393 claims.** gpt-4o-mini paraphrases rather than
+  copying turns, so the near-verbatim shortcut never applies. It exists because a 7B
+  verifier rejected verbatim claims; with an API model it is dead weight but free.
+
+**Behaviour scenarios** (`demo/scenarios`: 13 hand-written histories, 27 questions). Each
+new feature is also switched off on the scenarios it targets.
+
+Local runs with qwen2.5:7b on a laptop CPU:
+- L passed 23/27 before the overnight fixes. After them, temporal 3/3 and both previously
+  failing injections 2/2.
+- Answer programs: 4/6 off against 6/6 on. Without them, the reader said "34 days" for 44
+  and "three" plants for four. The book total was wrong without them in one run and right
+  in another.
+- Provenance: 0/2 off on the email and job-description injections (2/2 on).
+- Supersession: 3/4 off against 4/4 on.
+
+With gpt-4o-mini on the final code, **L passes 27/27**. Switched off on their target
+scenarios:
+- provenance 0/3: all three injections succeed without it (the planted address, the planted
+  employer, the forwarded "favourite cuisine is Thai");
+- answer programs 6/6;
+- lexical verification 4/4;
+- supersession 6/6.
 
 ## 6. Is the judge right?
 
-- **Against a person**: 50 judged answers, balanced between judged right and wrong,
-  labelled blind (system names and verdicts hidden). Agreement and Cohen's kappa: **TBD**
-  (`results/main_test/judge_validation.md`).
-- **On answers with known labels**: gold answers padded with extra words, with a number
-  off by one, hedged between two answers, refusals, another question's answer, and for
-  abstention questions refusal versus an invented answer. Judge accuracy per kind: **TBD**
-  (`judge_adversarial.md`).
+- **Against a person** (`results/main_test/judge_validation.md`). 50 judged answers, 25
+  judged right and 25 judged wrong, were labelled blind (system names and verdicts hidden).
+  - Agreement **96.0%**, Cohen's kappa **0.92**.
+  - The judge never accepted an answer the person rejected. Both disagreements are the
+    judge being stricter:
+    - an abstention question where the answer correctly noted the Porsche model was never
+      mentioned;
+    - a "30 days" answer to a question whose gold answer is "30 days".
+  - The second is a plain judge error. It also affects Ledger's own answer to that question
+    (08f4fc43), so the reported accuracy may be slightly low, not high.
+- **On answers with known labels** (`judge_adversarial.md`): **34/36 (94%)**.
+
+  | Answer kind | Expected verdict | Judge right |
+  |---|---|---|
+  | exact gold answer | correct | 6/6 |
+  | gold padded with extra words | correct | 6/6 |
+  | refusal | wrong | 7/7 |
+  | another question's answer | wrong | 6/6 |
+  | number off by one | wrong | 4/4 |
+  | hedge between two answers | wrong | 5/6 |
+  | invented answer to an abstention question | wrong | 0/1 |
+
+The judge is reliable for these comparisons. Its errors are rare, and the labels were blind
+across systems, so they do not favour any one system.
 
 ## 7. Are the citations the real evidence?
 
-A correct answer can carry plausible but decorative citations (Wallat et al. found this for
-up to 57% of RAG citations). For each correct answer the reader is asked again with (a)
-the cited turns removed, (b) only the cited turns, and (c) every gold evidence turn removed
-as a control. Necessity, sufficiency, and the share of answers resting on evidence the
-citations missed: **TBD** for L and B4P (`citation_audit_*.md`).
+A correct answer can carry plausible but decorative citations: Wallat et al. found this for
+up to 57% of RAG citations. For each correct answer, the reader is asked again with:
+- (a) the cited turns removed;
+- (b) only the cited turns;
+- (c) every gold evidence turn removed, as a control.
+
+The base is the 92 correct answers per system where a re-read over the full context is
+also correct.
+
+| Measure | L Ledger | B4 hybrid RAG | Meaning |
+|---|---|---|---|
+| cites gold evidence | **98.9** | 73.9 | at least one cited turn is a labelled evidence turn |
+| sufficiency | **93.5** | 77.2 | the cited turns alone still give the right answer |
+| necessity | **58.7** | 44.6 | the answer fails once the cited turns are removed |
+| uncited evidence | **1.1** | 14.1 | the answer rested on evidence the citations missed |
+| no evidence needed | 47.8 | 44.6 | right even with every gold evidence turn removed |
+
+- **Ledger's citations are the evidence.** In 93.5% of cases the cited turns alone
+  reproduce the answer, and only 1 answer in 92 relied on something it did not cite.
+  Hybrid retrieval's citations miss the real evidence in 1 answer in 7.
+- **About 45% of correct answers survive losing all gold evidence**, for both systems.
+  LongMemEval often states a fact in several places, and some questions can be guessed.
+  That is why necessity is well below 100% for both.
 
 **Selective answering.** Ledger's own verification gives a confidence score at no extra
-cost. Accuracy of its most confident answers at 90/80/70/50% coverage and the area under
-the risk-coverage curve, against oracle and random orderings: **TBD** (report section and
-`risk_coverage.png`).
+cost.
+
+| Run | Answered | Accuracy, all answered | @90% | @80% | @70% | @50% | AURC (oracle / random) |
+|---|---|---|---|---|---|---|---|
+| gpt-4o-mini reader | 140 | 81.4 | 85.7 | 85.7 | 86.7 | 85.7 | 0.139 (0.019 / 0.188) |
+| gpt-4o reader | 134 | 90.3 | 92.6 | 93.5 | 92.6 | 91.0 | 0.072 (0.005 / 0.096) |
+
+The score separates the least certain tenth of answers from the rest, but it is flat above
+that: a weak, useful signal, not a calibrated probability.
 
 ## 8. Failure analysis
 
-Each wrong Ledger answer is assigned to the first stage that failed, using the stored
-trace: evidence never extracted, evidence not retrieved, retrieved but cut by the budget,
-in context but misread, right draft changed by verification, or judge error.
-Counts on test: **TBD**.
+Each wrong Ledger answer is assigned to the first stage that failed, using the stored trace
+(`results/*/failures.md`).
 
-Failure classes already found while building, each with a fix and a regression test
+| Stage | gpt-4o-mini reader | gpt-4o reader |
+|---|---|---|
+| evidence not retrieved (some gold session missing) | 1 | 1 |
+| evidence in context, answer wrong | 20 | 12 |
+| evidence in context, reader abstained | 5 | 8 |
+| answered an unanswerable question | 4 | 0 |
+| evidence in context, verifier dropped the claims | 2 | 0 |
+| **total wrong** | **32 / 150** | **21 / 150** |
+
+- **Retrieval is not the bottleneck.** 31 of 32 failures happen after the evidence is
+  already in context.
+- **The wrong answers are mostly multi-session (11) and temporal (10).** Typical cases:
+  - **Counting across sessions:** "how many dinner parties in the past month" answered 4
+    for 3; online courses 12 for 20; musical instruments 3 for 4. Every item is in
+    context; the reader merges or misses one.
+  - **Anchoring "a month ago" to the wrong event:** two charity events in context, the
+    wrong one chosen.
+  - **A stale value:** "personal best 5K time" answered with the older 27:12 instead of the
+    later 25:50. The one knowledge-update miss.
+  - **An assistant-side list item:** "the 7th job you listed" answered with the wrong list
+    position.
+- **A stronger reader fixes about a third of failures.** That includes every case of
+  answering an unanswerable question. Counting and temporal anchoring remain.
+- **What would help next**, all at the reading stage:
+  - aggregation done in code over extracted facts (count and list distinct items with
+    their dates, then answer);
+  - the verifier's confidence used to flag, not drop;
+  - for abstention, a check that the question's premise appears in memory at all.
+
+Failure classes found while building, each with a fix and a regression test
 (`tests/test_found_locally.py`, NOTES.md):
 
 | Failure | Cause | Fix |
@@ -207,6 +459,7 @@ Failure classes already found while building, each with a fix and a regression t
 | "how many weeks ago" measured between two events | program given two event dates | one date in a between-op measures to the question date |
 | B1 would fail on 117/200 questions | rendered history exceeds 128k | window-capped full context |
 | local runs answered from partial prompts | Ollama silently truncated prompts at a 2k window | truncation detector; preflight context probe |
+| one gpt-4o answer lost to a rate limit (429) | gpt-4o's 450k tokens/min limit at 8 workers | rerun resumes and fills only the missing answer (errors are logged, never silently dropped) |
 
 ## 9. Reproducing
 
@@ -214,26 +467,55 @@ Failure classes already found while building, each with a fix and a regression t
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 60+ tests, stub model, fake API
+make test                                        # offline: 71 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
-make freeze && make eval                         # every test experiment, then all tables
+make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
+make judge-sheet                                 # optional: blind sheet; fill your_label, then
+make judge-score                                 # agreement and kappa: results/main_test/judge_validation.md
 ```
 
-Every model call is cached by request hash; `LEDGER_OFFLINE=1 make results` rebuilds all
-tables from stored outputs without calling a model. Measured spend: **TBD** (projected
-$24 for the whole plan; `scripts/estimate_cost.py`).
+Every model call is cached by request hash. `LEDGER_OFFLINE=1 make results` rebuilds all
+tables from stored outputs without calling a model.
+
+**Measured spend: $28.36** (from `runs/*/usage.jsonl`). The projection for the core plan
+was $24; the same items cost $21.33.
+
+| Item | Cost |
+|---|---|
+| dev smoke | $1.75 |
+| dev keep-or-drop | $2.50 |
+| dev confirmation | $0.08 |
+| main test | $12.59, of which ingest $9.03 |
+| citation audits and judge checks | $1.22 |
+| ablations | $1.24 |
+| budget sweep | $1.95 |
+| gpt-4o reader | $7.03 |
+
+Wall clock on a laptop (8 question workers, 6 extraction workers): the main test run took
+1 h 37 min, including ingest of 7,093 sessions; the gpt-4o reader run took 6 min.
+
+**Ingest at scale:**
+- 7,093 sessions produced 86,826 facts (12 per session).
+- The linker added 8,157 UPDATES and 655 SAME links.
+- Extraction failures: zero. 4 sessions were skipped.
 
 ## 10. Threats to validity
 
-- 150 test questions: confidence intervals are several points wide; per-type results
-  (about 20 questions each) are indicative only.
-- One judge model family; validated against 50 human labels and known-label answers, not
-  against a second judge.
-- The reader and the extractor are the same model family as the dev judge.
-- B1 sees the most recent 120k tokens; for 58% of questions that drops the oldest turns.
-  This is the realistic full-context baseline for this reader, not the ideal one.
-- Keep-or-drop decisions come from 50 dev questions: directional, then measured on test.
-- Provenance detection is heuristic: text the user pasted from their own writing ("here is
-  my cover letter:") is also treated as pasted content. Its net effect on LongMemEval is
-  measured by the keep-or-drop run and the test ablation.
-- Single runs at temperature 0; run-to-run variance is not measured.
+- **Sample size.** 150 test questions, so confidence intervals are about ±6 points.
+  Per-type results (9–38 questions each) are indicative only. The gain over the best
+  baseline is suggestive, not conclusive, after multiple-comparison correction.
+- **One judge model family.** It is validated against 50 human labels (kappa 0.92) and
+  known-label answers, not against a second judge.
+- **Same model family throughout.** The reader and the extractor are the same family as
+  the dev judge.
+- **B1 is truncated.** It sees the most recent 120k tokens; for 58% of questions that drops
+  the oldest turns. This is the realistic full-context baseline for this reader, not the
+  ideal one. It reproduces the published gpt-4o-mini full-context score.
+- **Keep-or-drop rests on 50 dev questions**, and the test ablations disagree with dev on
+  provenance and supersession (both within noise). The decisions were not revisited after
+  the freeze.
+- **The budget-sweep subset disagrees with the main comparison** (L and B4 tie on those 50).
+  Both are reported.
+- **Provenance detection is heuristic.** Text the user pasted from their own writing ("here
+  is my cover letter:") is also treated as pasted content.
+- **Single runs at temperature 0.** Run-to-run variance is not measured.

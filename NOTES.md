@@ -155,3 +155,25 @@ iteration log in DESIGN.md at the end.
 - Confirmation on dev (kept combination: analysis and programs off): 72.0% (36/50) vs 74.0%
   all-on: net -1, under the pre-set two-question threshold, so test runs use it. Dropping
   analysis alone had scored 80%: an interaction or noise at n=50; left to the test ablations.
+- Test day (frozen at dd896ce, 11:58 IST; first test run 12:12; gpt-4o reader experiment
+  declared at 12:06, before any test result). Main test, 150 q, gpt-4o-mini reader: L 78.7,
+  oracle 80.0, B4 70.7, B3 69.3, B4P 67.3, B6 59.3, B1 56.0 (reproduces the published 55.4
+  for gpt-4o-mini full context). L vs B4 +8.0, p 0.036, Holm 0.071: suggestive, not proven.
+  Gains are multi-session (+16.6) and temporal (+15.8), not knowledge update as I expected
+  (B4 is already at 91 there).
+- Test ablations disagree with dev for three components: provenance, supersession and the
+  model verifier each score 80.7 when switched off (L 78.7), all within noise. Only the
+  fact layer is clearly needed (67.3 without it, Holm p 0.03). Lexical acceptance fired on
+  0 of 393 claims: gpt-4o-mini paraphrases, so the near-verbatim shortcut built for the 7B
+  never applies. Per the protocol nothing changes after the freeze; written up as is.
+- Citation audit: L's citations alone reproduce 93.5% of its correct answers, B4's 77.2%;
+  only 1.1% of L's correct answers rest on uncited evidence (B4 14.1%).
+- Budget sweep (50 q): L and B4 tie at every budget (78 vs 82 at 8k). The subset is
+  type-balanced, so only 17/50 are multi-session or temporal (74/150 in the full test).
+  Both reported.
+- gpt-4o reader: L 86.0, B4 79.3 (+6.7, p 0.064). Abstention 9/9 (gpt-4o-mini: 5/9).
+  One B4 question hit gpt-4o's 450k tokens/min limit (429); the rerun filled only that
+  answer for $0.02.
+- Judge vs my blind labels on 50 answers: 96% agreement, kappa 0.92; both disagreements
+  are the judge being stricter (one is a plain error on a "30 days" answer). Known-label
+  answers 34/36. Total spend $28.36 of the $45 cap.

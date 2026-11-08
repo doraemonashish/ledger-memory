@@ -3,7 +3,7 @@ PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
 
-.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-m eval-local eval-local-dev results clean
+.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -52,7 +52,7 @@ keep-plan:        ## apply the pre-registered keep/drop rule; writes configs/exp
 freeze:           ## freeze configs before any test run
 	git tag v-frozen && echo "tagged v-frozen at $$(git rev-parse --short HEAD)"
 
-eval: eval-main eval-ablations eval-sweep audit judge-adversarial results  ## THE one command: every test-set experiment, then all tables (M slice: see eval-m)
+eval: eval-main eval-ablations eval-sweep eval-reader audit judge-adversarial results  ## THE one command: every test-set experiment in EVAL.md, then all tables (M slice: see eval-m)
 
 eval-main:
 	uv run python -m memeval.run configs/experiments/main_test.yaml
@@ -60,6 +60,8 @@ eval-ablations:
 	uv run python -m memeval.run configs/experiments/ablations.yaml
 eval-sweep:
 	uv run python -m memeval.run configs/experiments/budget_sweep.yaml
+eval-reader:      ## secondary experiment: same frozen system, gpt-4o writes the answers
+	uv run python -m memeval.run configs/experiments/reader_gpt4o.yaml
 eval-m:
 	uv run python -m memeval.run configs/experiments/m_slice.yaml
 audit:            ## erase-and-re-ask citation audit of Ledger and the strongest baseline

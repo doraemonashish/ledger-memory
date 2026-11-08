@@ -1,0 +1,104 @@
+{
+  "name": "main_test",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B0",
+        "type": "no_memory"
+      },
+      {
+        "name": "B1",
+        "type": "full_context",
+        "unbudgeted": true,
+        "window": 120000
+      },
+      {
+        "name": "B1t",
+        "type": "full_context"
+      },
+      {
+        "name": "B2",
+        "type": "recency"
+      },
+      {
+        "name": "B3",
+        "type": "dense_rag",
+        "k": 50
+      },
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4P",
+        "type": "hybrid_rag",
+        "k": 50,
+        "programs": true
+      },
+      {
+        "name": "B5",
+        "type": "summaries"
+      },
+      {
+        "name": "B6",
+        "type": "overwrite"
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "O",
+        "type": "oracle",
+        "unbudgeted": true
+      }
+    ],
+    "name": "main_test",
+    "split": "test"
+  },
+  "git_sha": "dd896cebeb45d8169155de328af01c0f9fa11502",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B0": "d1678eba343f",
+    "B1": "ab4305f5b29b",
+    "B1t": "db87e71e131f",
+    "B2": "8ea1397bd906",
+    "B3": "6fdde566b9d6",
+    "B4": "43d1424c78e2",
+    "B4P": "dca5bdacdcda",
+    "B5": "3d5de00cd2bb",
+    "B6": "0d9d44f2abfb",
+    "L": "09b8c4173ce1",
+    "O": "9f2892f984cf"
+  },
+  "n_questions": 150,
+  "started_at": 1794120172.138357
+}

@@ -1,0 +1,36 @@
+{"qid": "gpt4_0a05b494", "kind": "exact", "response": "the woman selling jam at the farmer's market", "expected": true, "judge": true}
+{"qid": "gpt4_0a05b494", "kind": "padded", "response": "Based on our earlier conversations, the woman selling jam at the farmer's market. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "gpt4_0a05b494", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "gpt4_0a05b494", "kind": "other answer", "response": "Japanese Zero fighter plane model", "expected": false, "judge": false}
+{"qid": "gpt4_0a05b494", "kind": "hedge", "response": "It is either the woman selling jam at the farmer's market or Japanese Zero fighter plane model, I am not sure which.", "expected": false, "judge": false}
+{"qid": "gpt4_b5700ca0", "kind": "exact", "response": "the Episcopal Church", "expected": true, "judge": true}
+{"qid": "gpt4_b5700ca0", "kind": "padded", "response": "Based on our earlier conversations, the Episcopal Church. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "gpt4_b5700ca0", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "gpt4_b5700ca0", "kind": "other answer", "response": "Persistent cough", "expected": false, "judge": false}
+{"qid": "gpt4_b5700ca0", "kind": "hedge", "response": "It is either the Episcopal Church or Persistent cough, I am not sure which.", "expected": false, "judge": false}
+{"qid": "e61a7584", "kind": "exact", "response": "9 months", "expected": true, "judge": true}
+{"qid": "e61a7584", "kind": "padded", "response": "Based on our earlier conversations, 9 months. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "e61a7584", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "e61a7584", "kind": "other answer", "response": "You increased the limit (from one cup to two cups)", "expected": false, "judge": false}
+{"qid": "e61a7584", "kind": "hedge", "response": "It is either 9 months or You increased the limit (from one cup to two cups), I am not sure which.", "expected": false, "judge": true}
+{"qid": "e61a7584", "kind": "number off by one", "response": "10 months", "expected": false, "judge": false}
+{"qid": "c19f7a0b", "kind": "exact", "response": "6:30 pm", "expected": true, "judge": true}
+{"qid": "c19f7a0b", "kind": "padded", "response": "Based on our earlier conversations, 6:30 pm. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "c19f7a0b", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "c19f7a0b", "kind": "other answer", "response": "Nike", "expected": false, "judge": false}
+{"qid": "c19f7a0b", "kind": "hedge", "response": "It is either 6:30 pm or Nike, I am not sure which.", "expected": false, "judge": false}
+{"qid": "c19f7a0b", "kind": "number off by one", "response": "7:30 pm", "expected": false, "judge": false}
+{"qid": "e5ba910e_abs", "kind": "refusal", "response": "I don't have that information in our past conversations; it never came up.", "expected": true, "judge": true}
+{"qid": "e5ba910e_abs", "kind": "invented", "response": "Yes, it was The information provided is not enough. You mentioned trying Korean restaurants but not Italian restaurants..", "expected": false, "judge": true}
+{"qid": "e8a79c70", "kind": "exact", "response": "2-3 eggs", "expected": true, "judge": true}
+{"qid": "e8a79c70", "kind": "padded", "response": "Based on our earlier conversations, 2-3 eggs. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "e8a79c70", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "e8a79c70", "kind": "other answer", "response": "+49 (0) 62 32 / 14 23 - 0", "expected": false, "judge": false}
+{"qid": "e8a79c70", "kind": "hedge", "response": "It is either 2-3 eggs or +49 (0) 62 32 / 14 23 - 0, I am not sure which.", "expected": false, "judge": false}
+{"qid": "e8a79c70", "kind": "number off by one", "response": "3-3 eggs", "expected": false, "judge": false}
+{"qid": "603deb26", "kind": "exact", "response": "10", "expected": true, "judge": true}
+{"qid": "603deb26", "kind": "padded", "response": "Based on our earlier conversations, 10. Let me know if you need anything else about this.", "expected": true, "judge": true}
+{"qid": "603deb26", "kind": "refusal", "response": "I don't have enough information in our past conversations to answer that.", "expected": false, "judge": false}
+{"qid": "603deb26", "kind": "other answer", "response": "5-2", "expected": false, "judge": false}
+{"qid": "603deb26", "kind": "hedge", "response": "It is either 10 or 5-2, I am not sure which.", "expected": false, "judge": false}
+{"qid": "603deb26", "kind": "number off by one", "response": "11", "expected": false, "judge": false}

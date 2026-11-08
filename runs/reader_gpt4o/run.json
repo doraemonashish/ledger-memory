@@ -1,0 +1,53 @@
+{
+  "name": "reader_gpt4o",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai_4o_reader",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      }
+    ],
+    "name": "reader_gpt4o",
+    "split": "test"
+  },
+  "git_sha": "eaa7b5af59315db3c0e7ca761fbdc80106e728b2",
+  "frozen": true,
+  "profile": "openai_4o_reader",
+  "system_hashes": {
+    "B4": "a5d2d0ca53b5",
+    "L": "5b12957bf14e"
+  },
+  "n_questions": 150,
+  "started_at": 1794133178.124018
+}

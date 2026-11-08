@@ -158,26 +158,57 @@ a 7B model's arithmetic is not needed. Both stay in the code, switched off, so t
 can be reproduced. Provenance was kept: it gained 2 dev questions and is the only thing
 that stops the injection scenarios (3/3 with it, 0/3 without).
 
+**What the test split showed** (measured after the freeze, not acted on; EVAL.md section 5).
+- **The fact layer is the design's core contribution.**
+  - Without it, Ledger falls from 78.7% to 67.3%, about the level of hybrid retrieval
+    (70.7%).
+  - Its gains are on multi-session, temporal and knowledge-update questions.
+- **Provenance, supersession and the model verifier buy no accuracy on LongMemEval.** Each
+  scored 2 points higher when switched off; none of these differences is significant.
+- **They stay for what LongMemEval does not test:**
+  - provenance stops memory injection;
+  - supersession keeps the history behind `as_of` queries;
+  - the verifier is what turns citations into checked citations.
+- **Revised view of the verifier.** Its hard drop is too blunt for a strong reader:
+  repairing citations is worth keeping, but dropping claims cost 3 questions. Its confidence
+  is better used to flag than to delete.
+
 ## 6. Evaluation harness (summary)
 
-Systems: B0 no memory, B1 full context (up to the 128k window), B1t truncated full context,
-B2 recency, B3 dense RAG, B4 hybrid RAG, B4P hybrid RAG + answer programs, B5 session
-summaries, B6 extract-and-overwrite, O oracle (evidence sessions only), L Ledger. All use
-the same reader model and prompt contract. Data: LongMemEval-S cleaned (Sep 2025 release),
-stratified 50 dev / 150 test split (seed 2026), official judge prompts with
-gpt-4o-2024-08-06. Statistics: bootstrap confidence intervals, exact McNemar tests with
-Holm correction. Also reported: citation precision and coverage, evidence-session recall,
-an erase-and-re-ask citation audit, risk-coverage curves, cost and latency per question,
-and a validation of the judge against human labels. Details and numbers: EVAL.md.
+**Setup.**
+- Benchmark: LongMemEval-S cleaned, with a stratified 50 dev / 150 test split.
+- Comparison: eight baselines and an oracle, all sharing one reader.
+- Judge: the official judge prompts with gpt-4o.
+- Statistics: paired McNemar tests with Holm correction.
+- Also measured: a citation audit, a validation of the judge against human labels, and
+  cost and latency.
+
+**Headline.**
+- With gpt-4o-mini as the reader, Ledger scored **78.7%** within 8k tokens. The best
+  baseline was hybrid retrieval at 70.7%; the full ~106k-token history scored 56.0%; the
+  oracle 80.0%.
+- With a gpt-4o reader, Ledger scored **86.0%**, against 79.3% for hybrid retrieval.
+- Citations: 98.9% of Ledger's audited correct answers cite labelled evidence, against
+  73.9% for hybrid retrieval.
+
+Details, significance and failure analysis: EVAL.md.
 
 ## 7. Limitations and next steps
 
 - **Scale.** Ingest extracts every session. For histories of thousands of sessions
   (LongMemEval-M), extracting only the sessions a question retrieves, and caching them,
   would make cost scale with questions instead of history.
-- **The linker is the weakest step.** Wrong UPDATES links hide true facts. Links are
-  auditable (`mem facts --all` shows chains), and the supersession ablation measures their
-  net effect.
+- **The linker.** Wrong UPDATES links can hide true facts. Links are auditable
+  (`mem facts --all` shows chains). On test, switching supersession off changed 11 answers
+  (4 won, 7 lost), so its net effect is within noise.
+- **Reading is now the bottleneck, not memory.**
+  - Evidence recall is 99.8%, and 31 of 32 wrong answers had the evidence in context.
+  - The misses are mostly counting across sessions and anchoring relative times.
+  - Next step: do aggregation in code over the extracted facts (list the distinct items
+    with their dates, then count), as answer programs already do for date arithmetic.
+- **Abstention with a small reader.** gpt-4o-mini answered 4 of 9 unanswerable questions;
+  gpt-4o answered none. Next step: check that the question's premise appears in memory at
+  all before reading.
 - **Model-dependence.** Behaviour was debugged on a 7B local model and is measured with
   gpt-4o-mini. Several safeguards (speaker from turn role, grounded dates, lexical
   verification) exist because a small model got things wrong; they cost nothing when the

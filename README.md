@@ -7,7 +7,28 @@ dates from it, retrieves within a token budget, and checks each claim in an answ
 the turns it cites. The `memeval` harness evaluates it on LongMemEval against six baselines.
 
 - Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Walkthrough video: _link_
-- Status: system and harness complete and tested offline; dev and test runs in progress.
+- Status: complete. Test results are final and committed (`runs/`, `results/`).
+
+## Results (LongMemEval-S, 150 held-out test questions)
+
+| System (same gpt-4o-mini reader, 8k-token context) | Accuracy [95% CI] | Cites labelled evidence\* |
+|---|---|---|
+| **Ledger** | **78.7% [72.0–84.7]** | **98.9%** |
+| Hybrid RAG (BM25 + e5, RRF), best baseline | 70.7% [63.3–78.0] | 73.9% |
+| Extract-and-overwrite memory (Mem0-style) | 59.3% | – |
+| Full history (~106k tokens) | 56.0% | – |
+| Oracle: only the evidence sessions | 80.0% | – |
+| **Ledger, gpt-4o reader** | **86.0% [80.0–91.3]** | – |
+| Hybrid RAG, gpt-4o reader | 79.3% [72.7–85.3] | – |
+
+\*Share of audited correct answers whose citations include a labelled evidence turn
+(erase-and-re-ask audit, EVAL.md section 7).
+
+- **Ledger vs hybrid RAG:** +8.0 points (p = 0.036; 0.071 after Holm correction across
+  nine baselines).
+- **Ledger vs the other baselines:** significant after correction.
+- **What drives the gain:** the fact layer. The ablations, the failure analysis and what
+  did *not* help are in [EVAL.md](EVAL.md).
 
 ## Quickstart
 
@@ -80,8 +101,8 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 1 | `make subset` | Builds `data/subset_ids.json`: 50 dev + 150 test questions, stratified, seed 2026 (commit it) |
 | 2 | `make eval-dev-smoke` | 20 dev questions, every system, cheap judge. First paid run |
 | 3 | `make eval-dev` | All 50 dev questions, for tuning |
-| 4 | `make freeze` | Tags `v-frozen`; the harness refuses the test split before this tag exists |
-| 5 | `make eval` | **The one command**: main test run, ablations, budget sweep, M slice, then every table |
+| 4 | `make freeze` | Tags `v-frozen`; the harness refuses the test split before this tag exists (published as branch `frozen`, since the remote rejects tag pushes) |
+| 5 | `make eval` | **The one command**: main test run, ablations, budget sweep, citation audits, judge checks, then every table |
 | 6 | `make results` | Rebuilds every table and plot from `runs/` with the network off (`LEDGER_OFFLINE=1`) |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`, `ingest.jsonl`,
@@ -92,20 +113,35 @@ cache costs nothing and works offline.
 
 Model choices live in `configs/models.yaml` (profiles `openai`, `ollama`, `sarvam_reader`,
 `stub`); experiments in `configs/experiments/`. A spending guard stops paid calls at
-`spend_cap_usd` (default $90).
+`spend_cap_usd` ($45 in the shipped `configs/models.yaml`).
 
 **Before the final test run:** `make check-judge` diffs the judge prompts in
 `src/memeval/judge.py` against the official LongMemEval evaluation script.
 
 ## Runtime and cost
 
-_Measured numbers go here after the runs._ `scripts/estimate_cost.py` counts input tokens
-exactly from the real prompts and questions: the whole plan (dev check, keep-or-drop run,
-main test, ablations, budget sweep) is about 107M gpt-4o-mini tokens plus 0.8M gpt-4o judge
-tokens, about **$24**. Wall-clock is set by the account's rate limit, not by money: about
-11.5 hours at a new account's tier-1 limit (200k tokens/min), about 2-3 hours at tier 2 or
-above with more workers. `scripts/preflight.py --profile openai` reads your real limits and
-`estimate_cost.py --limits out/preflight_openai.json` re-plans with them.
+**Measured spend for everything in EVAL.md: $28.36.**
+- Dev runs: $4.33.
+- Main test: $12.59, of which $9.03 is the one-off ingest of 7,093 sessions.
+- Audits and judge checks: $1.22.
+- Ablations: $1.24.
+- Budget sweep: $1.95.
+- The gpt-4o-reader experiment: $7.03.
+- `scripts/estimate_cost.py` projected $24 for the core plan; the same items cost $21.33.
+
+**Per question:**
+- Ledger costs $0.0015 to answer (gpt-4o-mini reader), plus about $0.06 per 47-session
+  history at ingest.
+- The full-history baseline costs $0.0161 per question.
+
+**Runtime.** On a laptop with an OpenAI account at gpt-4o-mini 2M tokens/min, the main
+test run (11 systems × 150 questions, including ingest) took 1 h 37 min, with 8 question
+workers and 6 extraction workers. Ledger's median answer latency is 5.7 s.
+
+Wall-clock time is set by the account's rate limit, not by money:
+- `scripts/preflight.py --profile openai` reads your real limits;
+- `estimate_cost.py --limits out/preflight_openai.json` re-plans with them;
+- at a new account's tier-1 limit (200k tokens/min), plan on about 11 hours.
 
 ## Repository map
 

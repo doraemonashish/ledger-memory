@@ -1,0 +1,31 @@
+{
+  "L@8k": {
+    "n": 50,
+    "accuracy": 0.72,
+    "per_type": {
+      "single-session-user": 1.0,
+      "single-session-assistant": 1.0,
+      "single-session-preference": 0.3333333333333333,
+      "multi-session": 0.5833333333333334,
+      "knowledge-update": 0.8571428571428571,
+      "temporal-reasoning": 0.6923076923076923
+    },
+    "task_avg_accuracy": 0.7443528693528694,
+    "abstention_accuracy": 0.3333333333333333,
+    "false_abstain_rate": 0.0,
+    "citation_coverage": 1.0,
+    "ev_session_recall": 1.0,
+    "ev_turn_recall": 1.0,
+    "cite_prec_session": 0.9312056737588652,
+    "cite_prec_turn": 0.7209637046307884,
+    "context_tokens": 7973.58,
+    "tokens_in": 9494.82,
+    "tokens_out": 264.58,
+    "usd": 0.0015829709999999996,
+    "latency_ms": 6461.114950180054,
+    "context_tokens_p95": 8006.55,
+    "latency_p50": 4804.368853569031,
+    "latency_p95": 19209.786629676815,
+    "invalid_cites_per_answer": 0.0
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name": "ablations",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "L-programs",
+        "type": "ledger",
+        "overrides": {
+          "use_programs": false
+        }
+      },
+      {
+        "name": "L-provenance",
+        "type": "ledger",
+        "overrides": {
+          "use_provenance": false
+        }
+      },
+      {
+        "name": "L-lexical",
+        "type": "ledger",
+        "overrides": {
+          "verify_lexical": false
+        }
+      },
+      {
+        "name": "L-verifier",
+        "type": "ledger",
+        "overrides": {
+          "use_verifier": false
+        }
+      },
+      {
+        "name": "L-analysis",
+        "type": "ledger",
+        "overrides": {
+          "use_query_analysis": false
+        }
+      },
+      {
+        "name": "L-time",
+        "type": "ledger",
+        "overrides": {
+          "use_time": false
+        }
+      },
+      {
+        "name": "L-supersession",
+        "type": "ledger",
+        "overrides": {
+          "use_supersession": false
+        }
+      },
+      {
+        "name": "L-facts",
+        "type": "ledger",
+        "overrides": {
+          "use_facts": false
+        }
+      },
+      {
+        "name": "L-notes",
+        "type": "ledger",
+        "overrides": {
+          "reader_mode": "direct"
+        }
+      }
+    ],
+    "name": "ablations",
+    "split": "test"
+  },
+  "git_sha": "dd896cebeb45d8169155de328af01c0f9fa11502",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "L": "09b8c4173ce1",
+    "L-programs": "f7fdd4840d0f",
+    "L-provenance": "3f0674e8df06",
+    "L-lexical": "645cd77cc928",
+    "L-verifier": "18797aa7ac85",
+    "L-analysis": "6daa46d9d471",
+    "L-time": "c2d640adc57b",
+    "L-supersession": "250513bade7d",
+    "L-facts": "d7df8b1878a2",
+    "L-notes": "2179fbc262aa"
+  },
+  "n_questions": 150,
+  "started_at": 1794125990.958069
+}

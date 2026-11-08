@@ -1,0 +1,60 @@
+{
+  "B4@8k": {
+    "n": 150,
+    "accuracy": 0.7933333333333333,
+    "per_type": {
+      "single-session-user": 0.9473684210526315,
+      "single-session-assistant": 1.0,
+      "single-session-preference": 0.5555555555555556,
+      "multi-session": 0.6388888888888888,
+      "knowledge-update": 1.0,
+      "temporal-reasoning": 0.7368421052631579
+    },
+    "task_avg_accuracy": 0.8131091617933723,
+    "abstention_accuracy": 0.6666666666666666,
+    "false_abstain_rate": 0.014184397163120567,
+    "citation_coverage": 1.0,
+    "ev_session_recall": 0.9731678486997636,
+    "ev_turn_recall": 0.940307328605201,
+    "cite_prec_session": 0.9761904761904763,
+    "cite_prec_turn": 0.7889285714285714,
+    "context_tokens": 7971.6466666666665,
+    "tokens_in": 8360.02,
+    "tokens_out": 130.68666666666667,
+    "usd": 0.022206916666666673,
+    "latency_ms": 7422.132527033488,
+    "context_tokens_p95": 8010.0,
+    "latency_p50": 3331.717848777771,
+    "latency_p95": 20571.76687717436,
+    "invalid_cites_per_answer": 0.0
+  },
+  "L@8k": {
+    "n": 150,
+    "accuracy": 0.86,
+    "per_type": {
+      "single-session-user": 0.9473684210526315,
+      "single-session-assistant": 0.9411764705882353,
+      "single-session-preference": 0.6666666666666666,
+      "multi-session": 0.8055555555555556,
+      "knowledge-update": 1.0,
+      "temporal-reasoning": 0.7631578947368421
+    },
+    "task_avg_accuracy": 0.8539875014333219,
+    "abstention_accuracy": 1.0,
+    "false_abstain_rate": 0.05673758865248227,
+    "citation_coverage": 1.0,
+    "ev_session_recall": 0.9976359338061467,
+    "ev_turn_recall": 0.9762411347517729,
+    "cite_prec_session": 0.9621749408983453,
+    "cite_prec_turn": 0.8351063829787234,
+    "context_tokens": 7973.513333333333,
+    "tokens_in": 8965.613333333333,
+    "tokens_out": 164.97333333333333,
+    "usd": 0.024063766666666667,
+    "latency_ms": 7239.817500114441,
+    "context_tokens_p95": 8011.55,
+    "latency_p50": 3598.315477371216,
+    "latency_p95": 20779.20485734939,
+    "invalid_cites_per_answer": 0.0
+  }
+}

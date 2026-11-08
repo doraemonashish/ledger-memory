@@ -1,0 +1,75 @@
+{
+  "name": "budget_sweep",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      2000,
+      4000,
+      8000,
+      16000,
+      32000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B1",
+        "type": "full_context",
+        "unbudgeted": true,
+        "window": 120000
+      },
+      {
+        "name": "B1t",
+        "type": "full_context"
+      },
+      {
+        "name": "B2",
+        "type": "recency"
+      },
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 80
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      }
+    ],
+    "name": "budget_sweep",
+    "split": "test",
+    "limit": 50
+  },
+  "git_sha": "dd896cebeb45d8169155de328af01c0f9fa11502",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B1": "ab4305f5b29b",
+    "B1t": "db87e71e131f",
+    "B2": "8ea1397bd906",
+    "B4": "eb9b0c161271",
+    "L": "09b8c4173ce1"
+  },
+  "n_questions": 50,
+  "started_at": 1794126517.200046
+}
