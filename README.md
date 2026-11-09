@@ -65,7 +65,9 @@ uv run python scripts/estimate_cost.py                  # projected $ and hours 
 
 ## Using the memory
 
-Each `mem` command is a new process, so whatever it remembers came from disk.
+Each `mem` command is a new process, so whatever it remembers came from disk. The CLI runs
+the configuration that was evaluated (`configs/experiments/keep.yaml`: query analysis and
+answer programs off); point `LEDGER_CONFIG` at another YAML file to try a different one.
 
 ```bash
 uv run mem ingest demo/asha_s1.json demo/asha_s2.json --user asha   # past sessions (JSON)

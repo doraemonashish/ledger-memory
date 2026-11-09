@@ -8,17 +8,19 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import fields, replace
 from datetime import datetime
 from pathlib import Path
 
 import typer
+import yaml
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
 from .config import load_dotenv, load_profile
 from .llm import LLMClient
-from .memory import Ledger
+from .memory import Ledger, LedgerConfig
 from .store import Store
 from .temporal import fmt_day, parse_date
 from .types import Session, Turn
@@ -27,6 +29,19 @@ app = typer.Typer(add_completion=False, help="Ledger: provenance-first agent mem
 console = Console()
 
 HOME = Path(os.environ.get("LEDGER_HOME", Path.home() / ".ledger"))
+# The component settings the evaluation decided on (scripts/keep_plan.py, dev only). The CLI
+# reads the same file as every test experiment, so `mem` runs the system that was measured.
+KEEP = Path(__file__).resolve().parents[2] / "configs" / "experiments" / "keep.yaml"
+
+
+def cli_config() -> LedgerConfig:
+    """LedgerConfig from keep.yaml (or $LEDGER_CONFIG); the built-in defaults if neither exists."""
+    path = Path(os.environ.get("LEDGER_CONFIG", KEEP))
+    if not path.exists():
+        return LedgerConfig()
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    known = {f.name for f in fields(LedgerConfig)}
+    return replace(LedgerConfig(), **{k: v for k, v in (data.get("ledger") or {}).items() if k in known})
 
 
 def _open(profile: str | None, db: Path | None) -> tuple[Ledger, Store]:
@@ -34,7 +49,7 @@ def _open(profile: str | None, db: Path | None) -> tuple[Ledger, Store]:
     store = Store(db or Path(os.environ.get("LEDGER_DB", HOME / "ledger.db")))
     prof = load_profile(profile)
     llm = LLMClient(prof, Path(os.environ.get("LEDGER_CACHE", HOME / "llm_cache.db")))
-    return Ledger(store, llm), store
+    return Ledger(store, llm, cli_config()), store
 
 
 

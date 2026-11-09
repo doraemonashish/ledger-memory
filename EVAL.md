@@ -63,34 +63,47 @@ All systems answer through the same reader (gpt-4o-mini-2024-07-18, same prompt 
 temperature 0). Differences therefore come from what each system puts in front of the
 reader. The main budget is 8,000 tokens of context.
 
-| | System | Context given to the reader |
-|---|---|---|
-| B0 | no memory | nothing |
-| B1 | full context | whole history up to the 128k window. 117 of 200 dev+test histories are longer once rendered with dates and turn ids; the oldest turns are dropped first |
-| B1t | truncated full context | most recent turns that fit the budget |
-| B2 | recency | most recent sessions that fit the budget |
-| B3 | dense RAG | top rounds by e5 similarity |
-| B4 | hybrid RAG | BM25 + dense rounds fused by RRF |
-| B4P | hybrid RAG + answer programs | as B4, and the reader may hand arithmetic to code |
-| B5 | session summaries | per-session digests (cannot cite turns) |
-| B6 | extract-and-overwrite | latest extracted facts only (Mem0-style) |
-| O | oracle | the labelled evidence sessions only (an upper reference, not a system) |
-| L | Ledger | the system in DESIGN.md, with the components kept on dev (query analysis and answer programs off, section 5) |
+| | System | Context given to the reader | Why it is a fair, standard comparison |
+|---|---|---|---|
+| B0 | no memory | nothing | The floor: what the reader gets from priors and guessing |
+| B1 | full context | whole history up to the 128k window. 117 of 200 dev+test histories are longer once rendered with dates and turn ids; the oldest turns are dropped first | The "just use a long context" approach, and the baseline the LongMemEval paper reports (55.4% for gpt-4o-mini) |
+| B1t | truncated full context | most recent turns that fit the budget | Long context at the same budget as every memory system |
+| B2 | recency | most recent sessions that fit the budget | The simplest memory: keep the last N sessions |
+| B3 | dense RAG | top rounds by e5 similarity | Standard RAG over past turns, a common default in agent frameworks |
+| B4 | hybrid RAG | BM25 + dense rounds fused by RRF | The strongest standard retrieval recipe; same retriever Ledger uses, so the difference is the memory layer |
+| B4P | hybrid RAG + answer programs | as B4, and the reader may hand arithmetic to code | Gives the baseline Ledger's calculator, so gains from arithmetic cannot be credited to memory |
+| B5 | session summaries | per-session digests (cannot cite turns) | Summarisation memory, a common way to compress history |
+| B6 | extract-and-overwrite | latest extracted facts only (Mem0-style) | The popular fact-memory design (Mem0); isolates what the raw log, dates and history add |
+| O | oracle | the labelled evidence sessions only (an upper reference, not a system) | The ceiling for this reader: separates memory errors from reading errors |
+| L | Ledger | the system in DESIGN.md, with the components kept on dev (query analysis and answer programs off, section 5) | The system under test |
 
 ## 3. Metrics
 
-- **QA accuracy**, overall and per question type (official judge).
-- **Citation precision**: share of cited turns that are labelled evidence.
+Each metric answers one question the brief asks of a memory system.
+
+- **QA accuracy**, overall and per question type (official judge). *Does memory make the
+  agent's answers right?* It is LongMemEval's own metric, so results compare with published
+  ones, and the per-type split shows which memory skill (updates, time, aggregation,
+  abstention) a component helps.
+- **Citation precision**: share of cited turns that are labelled evidence. *Do the
+  provenance references point at the real source?*
   - Session level: the turn lies in a labelled evidence session.
   - Turn level: the turn itself is a labelled evidence turn.
   - Labels mark only some evidence turns, so turn-level figures are lower bounds.
 - **Citation coverage**: share of claims in answered questions that cite at least one turn.
-- **Evidence recall**: share of evidence sessions present in the reader's context.
-- **Abstention**:
+  *Is every claim traceable, as the hard requirement demands?*
+- **Citation audit** (section 7): sufficiency and necessity of the cited turns, by erasing
+  and re-asking. *Are the citations the evidence actually used, not decoration?* Precision
+  alone cannot tell.
+- **Evidence recall**: share of evidence sessions present in the reader's context. *Did
+  memory surface the evidence at all?* It separates retrieval failures from reading
+  failures (section 8).
+- **Abstention**: *Does the agent know what it was never told?*
   - accuracy on the 9 abstention questions;
   - false abstentions on answerable questions.
 - **Cost and latency** per question (tokens, dollars, seconds), and ingest cost per
-  history.
+  history. *Does it work within the context budget?* The brief's starting point is that
+  replaying history gets expensive.
 
 ## 4. Main results (test, 150 questions, budget 8k, gpt-4o-mini reader)
 

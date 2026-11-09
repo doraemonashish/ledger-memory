@@ -177,3 +177,12 @@ iteration log in DESIGN.md at the end.
 - Judge vs my blind labels on 50 answers: 96% agreement, kappa 0.92; both disagreements
   are the judge being stricter (one is a plain error on a "30 days" answer). Known-label
   answers 34/36. Total spend $28.36 of the $45 cap.
+- Checked the submission against the brief, line by line. Two fixes, neither touching the
+  harness or any result: (1) the `mem` CLI built Ledger with the code defaults (query
+  analysis and answer programs on), so the demo ran a configuration the evaluation had
+  dropped; it now reads `configs/experiments/keep.yaml` like every test experiment (2 new
+  tests). (2) DESIGN.md ran to 6 A4 pages at 11pt against the brief's 2-4; tightened to 4
+  without dropping content; the architecture diagram now marks the two switched-off steps.
+  EVAL.md now says why each baseline and metric was chosen, as the brief asks.
+- Verified hard requirement 4 end to end: a clean checkout plus the hash-checked data,
+  `make results` with LEDGER_OFFLINE=1, reproduces every committed table byte for byte.
