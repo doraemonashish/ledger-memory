@@ -35,6 +35,9 @@ def to_text(t: dict) -> str:
                 out.append(f"   [{tid}] {fmt_day(tr['date'])} {tr['role']}: "
                            f"{text[:300]}{'…' if len(text) > 300 else ''}")
         out.append("")
+    unc = a.get("debug", {}).get("uncited") or []
+    if unc:
+        out.append("Not backed by a cited claim: " + ", ".join(unc) + "\n")
     v = a.get("debug", {}).get("verify", {})
     out.append(f"Context: {a['context_tokens']} tokens, {len(a['context_ids'])} turn ids visible; "
                f"verifier dropped {v.get('dropped', 0)}, repaired {v.get('repaired', 0)}.")
@@ -75,6 +78,7 @@ margin-right:8px;background:#e1e0d9;color:#0b0b0b}}
 .turn{{border:1px solid #e1e0d9;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff}}
 .tid{{font:600 13px ui-monospace,monospace;color:#2a78d6;margin-right:10px}}
 .meta{{color:#52514e;font-size:13px}} .turn p{{margin:4px 0 0;white-space:pre-wrap}}
+.unc{{color:#8a5a00;background:#fbeccc;padding:6px 12px;border-radius:8px}}
 .none{{color:#898781}} details{{margin-top:28px}} pre{{white-space:pre-wrap;font-size:12.5px;
 background:#fff;border:1px solid #e1e0d9;padding:12px;border-radius:8px}}
 </style></head><body>
@@ -82,6 +86,7 @@ background:#fff;border:1px solid #e1e0d9;padding:12px;border-radius:8px}}
 <p class="sub">Asked {e(fmt_day(t['question_date']))} · answer id {e(t['aid'])} ·
 {a['context_tokens']} context tokens · verifier dropped {v.get('dropped', 0)}, repaired {v.get('repaired', 0)}</p>
 <div class="answer">{e(a['text'])}{' <em>(abstained)</em>' if a['abstain'] else ''}</div>
+{('<p class="unc">Not backed by a cited claim: ' + e(', '.join(a.get('debug', {}).get('uncited') or [])) + '</p>') if a.get('debug', {}).get('uncited') else ''}
 <h2 style="font-size:16px">Claims and the turns they cite</h2>
 <ol>{''.join(claims) or '<p class=none>No claims about past conversations.</p>'}</ol>
 <details><summary>Full context shown to the model</summary><pre>{e(t['context'])}</pre></details>

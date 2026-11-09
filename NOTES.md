@@ -186,3 +186,14 @@ iteration log in DESIGN.md at the end.
   EVAL.md now says why each baseline and metric was chosen, as the brief asks.
 - Verified hard requirement 4 end to end: a clean checkout plus the hash-checked data,
   `make results` with LEDGER_OFFLINE=1, reproduces every committed table byte for byte.
+- Reviewer pass (9 Nov), reading the submission as Sarvam would. Fixed: (1) `mem chat` skipped
+  the verifier (an old latency shortcut), contradicting "citations are checked before the
+  answer is returned"; chat now runs the same checks. (2) The verifier checks claims, but an
+  answer's prose could name things no claim carries; answers now report such names
+  (`uncited`, shown by `mem ask` and `mem trace`). Applied after the fact to the frozen test
+  outputs: 130/140 Ledger answers have every name in a claim; 7 of the 10 others are advice
+  answers naming new suggestions; hybrid RAG shows the same pattern, so it is the reader's
+  writing, not memory. Neither change touches scored outputs. (3) Docs: why LongMemEval and
+  not LoCoMo (LoCoMo histories fit in context), B6 is the Mem0 design not the product,
+  related systems (Zep, Eywa, Mem0, MemGPT, Agent Zero Memory) in DESIGN, a no-key
+  five-minute check in the README. Removed a Windows home path from one error log.

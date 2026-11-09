@@ -29,7 +29,7 @@ from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
 from .temporal import fmt_day, in_window, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
-from .verify import verify
+from .verify import uncited_names, verify
 
 # Anything the user states can update an earlier statement ("moved to Bengaluru" is an
 # event that supersedes "lives in Pune"); the linker decides. Assistant info is excluded.
@@ -483,7 +483,7 @@ class Ledger:
         text, claims, abstain = rr.text, rr.claims, rr.abstain
         draft = {"text": rr.text, "abstain": rr.abstain}
         vinfo = {}
-        if cfg.use_verifier and mode != "chat":
+        if cfg.use_verifier:
             trows = self.store.turns_by_id(ns, context_ids)
             tmap = {tid: (sessions[r["sid"]]["started_at"], r["role"], r["content"])
                     for tid, r in trows.items()}
@@ -503,7 +503,8 @@ class Ledger:
             latency_ms=(time.time() - t0) * 1000, notes=rr.notes, invalid_cites=rr.invalid_cites,
             debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
                    "verify": vinfo, "draft": draft, "calc": rr.calc,
-                   "provenance_retry": retry, "truncated_units": packed.truncated},
+                   "provenance_retry": retry, "truncated_units": packed.truncated,
+                   "uncited": [] if abstain else uncited_names(text, claims, question)},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]

@@ -63,6 +63,18 @@ uv run python -m memeval.run configs/experiments/local_dev.yaml           # 7 re
 uv run python scripts/estimate_cost.py                  # projected $ and hours for the paid plan
 ```
 
+## Check it in a few minutes, without an API key
+
+```bash
+make setup                        # pinned deps + hash-checked LongMemEval download
+make test                         # offline tests: persistence, provenance, supersession, dates
+make demo PROFILE=stub            # cross-session demo with restarts, deterministic stub model
+LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the raw outputs in runs/
+```
+
+The last command reproduces the committed tables byte for byte (verified from a clean
+checkout). The stub model only exercises the mechanics; real answers need `make demo`.
+
 ## Using the memory
 
 Each `mem` command is a new process, so whatever it remembers came from disk. The CLI runs
@@ -74,6 +86,7 @@ uv run mem ingest demo/asha_s1.json demo/asha_s2.json --user asha   # past sessi
 uv run mem chat --user asha                  # chat; the session is saved on /exit
 uv run mem ask "Where do I live now?" --user asha --budget 8000
 uv run mem trace last --user asha --html out/trace.html   # claims -> cited turns -> verdicts
+                                             # (names the answer states outside its claims are listed too)
 uv run mem facts --user asha --all           # extracted facts, current and superseded
 uv run mem history s1:f0 --user asha         # supersession chain for one fact
 uv run mem stats --user asha

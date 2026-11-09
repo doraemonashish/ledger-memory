@@ -88,6 +88,10 @@ def _show_answer(store: Store, user: str, a) -> None:
                 text = " ".join(r["content"].split())
                 console.print(f"     [cyan]{tid}[/cyan] [dim]{fmt_day(smap[r['sid']]['started_at'])} "
                               f"{r['role']}:[/dim] {escape(text[:160])}{'…' if len(text) > 160 else ''}")
+    uncited = a.debug.get("uncited") or []
+    if uncited:
+        console.print(f"  [yellow]Not backed by a cited claim:[/yellow] {escape(', '.join(uncited))} "
+                      "[dim](new suggestions or unchecked detail; not memory)[/dim]")
     console.print(f"[dim]{a.context_tokens} context tokens · {a.usage.calls} model calls "
                   f"({a.usage.cached_calls} cached) · ${a.usage.usd:.4f} · "
                   f"{a.latency_ms / 1000:.1f}s · trace id {a.debug.get('aid', '-')}[/dim]")

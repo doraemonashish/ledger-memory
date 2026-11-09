@@ -30,6 +30,10 @@ supersession, the model verifier) do not add accuracy on this benchmark.
 - Why this benchmark: it tests exactly the requirements (persistence across many sessions,
   updates, time, abstention), and its turn-level evidence labels make provenance
   measurable.
+- Why not LoCoMo, the other common memory benchmark: its conversations average about 9k
+  tokens, so the whole history fits in any modern context window and the problem the brief
+  starts from (history outgrowing the context budget) never arises. A LongMemEval-S
+  history is about 115k tokens, close to gpt-4o-mini's 128k window.
 
 **Split.** A stratified sample of 200 questions (seed 2026, largest-remainder allocation
 across the 7 strata): 50 for development, 150 for test.
@@ -412,6 +416,25 @@ also correct.
   LongMemEval often states a fact in several places, and some questions can be guessed.
   That is why necessity is well below 100% for both.
 
+**Does the answer text say more than its cited claims?** The hard requirement covers every
+factual claim, and an answer's prose could in principle state something no claim carries.
+Since 9 November, Ledger reports any name in the answer text that no surviving claim (or
+the question) contains, with the answer (`mem ask`, `mem trace`). Applying that check after
+the fact to the frozen test outputs:
+
+| Run | Answered | Every name backed by a claim | Not backed: advice answers (new suggestions) | Not backed: other |
+|---|---|---|---|---|
+| Ledger, gpt-4o-mini | 140 | 130 (92.9%) | 7 | 3 |
+| Hybrid RAG, gpt-4o-mini | 140 | 130 (92.9%) | 7 | 3 |
+| Ledger, gpt-4o | 134 | 128 (95.5%) | 5 | 1 |
+
+The advice cases are preference questions ("what should I watch?"), where the answer names
+new suggestions; those are recommendations, not claims about past conversations. Ledger's
+three other cases (gpt-4o-mini) are a shop's location that the conversation states but the
+claim left out, "Australian" where the question says "Australia", and a calculation label
+("Total average age"); only the first is a memory detail outside the claims. The check
+changes no answer and no score: it makes the remaining gap visible instead of implicit.
+
 **Selective answering.** Ledger's own verification gives a confidence score at no extra
 cost.
 
@@ -480,7 +503,7 @@ Failure classes found while building, each with a fix and a regression test
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 71 tests, stub model, fake API
+make test                                        # offline: 78 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
 make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
 make judge-sheet                                 # optional: blind sheet; fill your_label, then
@@ -529,6 +552,9 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
   the freeze.
 - **The budget-sweep subset disagrees with the main comparison** (L and B4 tie on those 50).
   Both are reported.
+- **B6 is the Mem0 design, not the Mem0 product.** It reimplements extract-and-overwrite with
+  the same extractor and reader as every other system, to isolate the design choice. Product
+  numbers for Mem0 and Zep in section 4 come from their own harnesses and models.
 - **Provenance detection is heuristic.** Text the user pasted from their own writing ("here
   is my cover letter:") is also treated as pasted content.
 - **Single runs at temperature 0.** Run-to-run variance is not measured.

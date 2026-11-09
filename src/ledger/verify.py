@@ -64,6 +64,22 @@ def specifics(text: str, names: set[str] | None = None) -> list[str]:
     return out
 
 
+_LABEL = re.compile(r"\b[A-Z][a-z]+:")
+
+
+def uncited_names(answer: str, claims, question: str = "") -> list[str]:
+    """Proper names in the answer text that no surviving claim states and the question does
+    not contain: content the reader wrote outside its cited claims (often a new suggestion in
+    an advice answer). Reported with every answer (`mem ask`, `mem trace`), so nothing in an
+    answer passes as cited when it is not. Numbers are left out, as in `specifics`: answers
+    compute them from cited premises."""
+    kept = " ".join(c.text for c in claims if getattr(c, "verdict", "") != "dropped")
+    ref = f"{kept} {question}".lower()
+    body = _LABEL.sub(" ", answer)          # list labels ("Total:", "Note:") are not names
+    names = name_words([body, kept, question])
+    return [w for w in specifics(body, names) if w not in ref]
+
+
 def _missing(claim: str, cites: list[str], turns: dict, names: set[str] | None = None) -> list[str]:
     text = " ".join(turns[c][2].lower() for c in cites if c in turns)
     return [w for w in specifics(claim, names) if w not in text]
