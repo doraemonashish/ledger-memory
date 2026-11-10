@@ -25,7 +25,7 @@ the turns it cites. The `memeval` harness evaluates it on LongMemEval against ni
 (erase-and-re-ask audit, EVAL.md section 7).
 
 - **Ledger vs hybrid RAG:** +8.0 points (p = 0.036; 0.071 after Holm correction across
-  nine baselines). Repeated after submission on 150 fresh questions: 76.0% vs 66.0%,
+  nine baselines). Repeated after the freeze on 150 fresh questions: 76.0% vs 66.0%,
   +10.0 points (p = 0.014); over all 300 held-out questions +9.0 [+4.0, +14.0],
   p = 0.0007 ([EVAL.md section 11](EVAL.md)).
 - **Ledger vs the other baselines:** significant after correction.
@@ -121,7 +121,7 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 4 | `make freeze` | Tags `v-frozen`; the harness refuses the test split before this tag exists (published as branch `frozen`, since the remote rejects tag pushes) |
 | 5 | `make eval` | **The one command**: main test run, ablations, budget sweep, citation audits, judge checks, then every table |
 | 6 | `make results` | Rebuilds every table and plot from `runs/` with the network off (`LEDGER_OFFLINE=1`) |
-| – | `make subset-v2`, `make ingest-v2` | After submission: a second split from the 300 unused questions (dev2 100, test2 150). The configs `v2_*.yaml` and `scripts/v2_keep.py` reproduce EVAL.md section 11; test2 is refused before the local tag `v2-frozen` (published as branch `frozen-v2`) |
+| – | `make subset-v2`, `make ingest-v2` | After the freeze: a second split from the 300 unused questions (dev2 100, test2 150). The configs `v2_*.yaml` and `scripts/v2_keep.py` reproduce EVAL.md section 11; test2 is refused before the local tag `v2-frozen` (published as branch `frozen-v2`) |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`, `ingest.jsonl`,
 `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus LongMemEval-format

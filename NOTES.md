@@ -200,7 +200,7 @@ iteration log in DESIGN.md at the end.
 
 ## v2: post-freeze changes (10 Nov), written before any v2 answer was scored
 
-v1 stays as submitted (branch `submitted` = 87323e1, frozen test results unchanged). v2 is a
+v1 stays as it was on 9 Nov (branch `submitted` = 87323e1, frozen test results unchanged). v2 is a
 small set of changes chosen from the v1 failure analysis, tested on questions v1 never saw.
 
 - **Questions.** 300 LongMemEval-S questions were unused by v1. `data/subset_v2_ids.json`

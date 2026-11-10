@@ -14,7 +14,7 @@ sessions. Ledger cites a labelled evidence turn in **98.9%** of its audited corr
 (retrieval: 14.1%). With gpt-4o as the reader, Ledger reaches **86.0%** (retrieval: 79.3%).
 
 Three caveats. The gain over hybrid retrieval is +8.0 points [+1.3, +15.3]; that is
-p = 0.036, or p = 0.071 after correcting for nine comparisons. (After submission it was
+p = 0.036, or p = 0.071 after correcting for nine comparisons. (After the freeze it was
 repeated on 150 fresh questions: +10.0 [+2.7, +17.3]; over all 300, +9.0 [+4.0, +14.0],
 p = 0.0007. Section 11.) The fact layer alone
 accounts for the whole gain over retrieval. Three of the safety components (provenance,
@@ -562,10 +562,10 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
   is my cover letter:") is also treated as pasted content.
 - **Single runs at temperature 0.** Run-to-run variance is not measured.
 
-## 11. After submission: 150 fresh questions, and three small changes (10 Nov)
+## 11. After the freeze: 150 fresh questions, and three small changes (10 Nov)
 
 The test result above rests on 150 questions (p = 0.071 after correction), and the next
-steps in section 8 came from reading those same failures. So after submitting I drew a
+steps in section 8 came from reading those same failures. So after the freeze I drew a
 second split from the 300 LongMemEval-S questions the first split never used
 (`data/subset_v2_ids.json`, seed 2027, same stratification): **dev2** (100) for development
 and **test2** (150), locked until the end. Three changes were tested on development
