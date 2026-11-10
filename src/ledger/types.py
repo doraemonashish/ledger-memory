@@ -44,7 +44,7 @@ class Usage:
 class Claim:
     text: str
     cites: list[str]
-    verdict: str = "unchecked"   # supported | repaired | dropped | unchecked
+    verdict: str = "unchecked"   # supported | repaired | unverified | dropped | unchecked
 
 
 @dataclass

@@ -197,3 +197,39 @@ iteration log in DESIGN.md at the end.
   not LoCoMo (LoCoMo histories fit in context), B6 is the Mem0 design not the product,
   related systems (Zep, Eywa, Mem0, MemGPT, Agent Zero Memory) in DESIGN, a no-key
   five-minute check in the README. Removed a Windows home path from one error log.
+
+## v2: post-freeze changes (10 Nov), written before any v2 answer was scored
+
+v1 stays as submitted (branch `submitted` = 87323e1, frozen test results unchanged). v2 is a
+small set of changes chosen from the v1 failure analysis, tested on questions v1 never saw.
+
+- **Questions.** 300 LongMemEval-S questions were unused by v1. `data/subset_v2_ids.json`
+  (seed 2027, same stratification) splits them into dev2 (100), test2 (150) and 50 spare.
+  Development uses the original dev 50 + dev2 100. test2 is run once, after v2 is frozen
+  (local tag `v2-frozen`). The ideas came from reading v1's *test* failures, so v1's test is
+  not a fair place to confirm them; test2 is.
+- **Changes**, each a flag that is off by default (v1 replays from the cache at $0):
+  1. `verify_drop: false`: a claim the model check rejects is kept and marked
+     `unverified` (lower confidence) instead of dropped. Provenance failures still drop.
+     Target: the 3 v1 test questions the hard drop cost.
+  2. `assistant_memory_share: 0.1`: questions about what the assistant said give raw
+     excerpts more of the budget. The question pattern was set on the design pool only
+     (original dev + dev2 + spare; 23/23 assistant questions matched, 0/177 others). An
+     earlier check printed question texts from a pool that also held test2 questions
+     (question text only, no answers or labels); the final pattern was chosen from the
+     design pool. Target: single-session-assistant.
+  3. `time_offsets: true`: every date in the context carries its distance from the
+     question date, computed in code ("34 days before the question"). Target: temporal.
+  4. Indic keyword search: the index kept splitting Hindi (and other Indic) words at vowel
+     signs, and the query builder dropped Indic words entirely. Both fixed for stores built
+     from now on; Latin text tokenizes exactly as before. LongMemEval has no Indic text, so
+     this is checked by unit tests, not the benchmark.
+- **Keep rule (pre-registered).** On the 150 development questions, judged by
+  gpt-4o-mini: keep an accuracy change if it gains at least 2 questions net (paired), its
+  target group does not get worse, and no other question type loses more than 2.
+  Then all kept changes together = v2, checked once on development, frozen, and run once on
+  test2 with v1 (L), v2, hybrid retrieval (B4) and v2 minus each kept change. Losses are
+  reported like wins.
+- **Ingest of the new questions:** dev2 3,761 new sessions, 76 min, $4.72; test2 about
+  5,000 new sessions. Our usage log runs about 5% above the billed amount ($28.36 logged vs
+  $26.87 billed for v1); the cap (47) is checked against the log.

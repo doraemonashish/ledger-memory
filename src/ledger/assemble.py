@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .temporal import fmt_day
+from .temporal import days_before, fmt_day
 from .tokens import count_tokens, truncate_tokens
 
 
@@ -49,13 +49,17 @@ def _sid_key(sid: str) -> int:
 
 
 def render_excerpts(p: Packed, max_turn_tokens: dict[str, int] | None = None,
-                    title: str = "Conversation excerpts") -> str:
+                    title: str = "Conversation excerpts", ref_date: str | None = None) -> str:
     max_turn_tokens = max_turn_tokens or {}
     if not p.turns:
         return f"## {title}\n(none)"
     lines = [f"## {title}"]
     for sid in sorted(p.turns, key=lambda s: (p.session_dates.get(s, ""), _sid_key(s))):
-        lines.append(f"### Session {sid} · {fmt_day(p.session_dates.get(sid))}")
+        head = f"### Session {sid} · {fmt_day(p.session_dates.get(sid))}"
+        if ref_date:
+            off = days_before(p.session_dates.get(sid), ref_date)
+            head += f" · {off}" if off else ""
+        lines.append(head)
         for t in sorted(p.turns[sid], key=lambda x: x.idx):
             lines.append(render_turn(t, max_turn_tokens.get(t.tid, 10_000)))
     return "\n".join(lines)

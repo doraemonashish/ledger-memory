@@ -158,6 +158,7 @@ class VerifyResult:
     dropped: int
     repaired: int
     lexical: int = 0
+    unverified: int = 0
 
 
 def _check(llm: LLMClient, question: str, items: list[tuple[str, list[str]]],
@@ -197,6 +198,7 @@ def verify(
     computed: list[str] | None = None,        # answer-program results (for the rewrite)
     lexical: bool = True,                     # accept near-verbatim claims without a model
     provenance: bool = False,                 # drop claims that state pasted text as fact
+    drop_failed: bool = True,                 # False: keep a claim the check rejects, flagged
 ) -> VerifyResult:
     usage = Usage()
     if abstain or not claims:
@@ -257,7 +259,10 @@ def verify(
                     repaired += 1
         for c in failed:
             if c.verdict != "repaired":
-                c.verdict = "dropped"
+                # Provenance failures are always dropped (below). A claim the model check
+                # rejects is kept but marked when drop_failed is off: on the v1 test the hard
+                # drop removed more true claims than false ones.
+                c.verdict = "dropped" if drop_failed else "unverified"
 
     for c in failed_early:
         c.verdict = "dropped"
@@ -281,4 +286,5 @@ def verify(
             usage.add(res.usage)
             text = str((res.data or {}).get("answer", text))
             abstain = bool((res.data or {}).get("abstain", False))
-    return VerifyResult(text, claims, abstain, usage, dropped, repaired, lexical)
+    unverified = sum(c.verdict == "unverified" for c in claims)
+    return VerifyResult(text, claims, abstain, usage, dropped, repaired, lexical, unverified)

@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 
-SCHEMA = """
+_SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS sessions (
   ns TEXT, sid TEXT, source_id TEXT, started_at TEXT, ingested_at REAL,
@@ -49,20 +49,44 @@ CREATE TABLE IF NOT EXISTS embeddings (
 CREATE TABLE IF NOT EXISTS answers (
   aid TEXT PRIMARY KEY, ns TEXT, created_at REAL, question TEXT, question_date TEXT,
   system TEXT, record TEXT);
-CREATE VIRTUAL TABLE IF NOT EXISTS rounds_fts USING fts5(key_text, ns UNINDEXED, rid UNINDEXED);
-CREATE VIRTUAL TABLE IF NOT EXISTS rounds_raw_fts USING fts5(text, ns UNINDEXED, rid UNINDEXED);
-CREATE VIRTUAL TABLE IF NOT EXISTS facts_fts USING fts5(text, ns UNINDEXED, fid UNINDEXED);
-CREATE VIRTUAL TABLE IF NOT EXISTS turns_fts USING fts5(content, ns UNINDEXED, tid UNINDEXED);
+CREATE VIRTUAL TABLE IF NOT EXISTS rounds_fts USING fts5(key_text, ns UNINDEXED, rid UNINDEXED, tokenize={tok});
+CREATE VIRTUAL TABLE IF NOT EXISTS rounds_raw_fts USING fts5(text, ns UNINDEXED, rid UNINDEXED, tokenize={tok});
+CREATE VIRTUAL TABLE IF NOT EXISTS facts_fts USING fts5(text, ns UNINDEXED, fid UNINDEXED, tokenize={tok});
+CREATE VIRTUAL TABLE IF NOT EXISTS turns_fts USING fts5(content, ns UNINDEXED, tid UNINDEXED, tokenize={tok});
 """
+
+# SQLite's default tokenizer (unicode61) treats the vowel signs and other combining marks of
+# Indic scripts as separators, so "गाड़ी" is indexed as "ग" + "ड" and keyword search over
+# Hindi, Tamil, Bengali and the rest ranks on fragments shared by thousands of words. Listing
+# those marks as token characters keeps words whole. Latin text tokenizes exactly as before.
+# Stores created before this change keep their original index (CREATE ... IF NOT EXISTS).
+_INDIC_BLOCKS = [(0x0900, 0x0D7F)]   # Devanagari through Malayalam, incl. Odia and Gurmukhi
+
+
+def _indic_marks() -> str:
+    import unicodedata
+    chars = [chr(c) for lo, hi in _INDIC_BLOCKS for c in range(lo, hi + 1)
+             if unicodedata.category(chr(c)) in ("Mn", "Mc", "Me")]
+    return "".join(chars) + "\u200c\u200d"   # ZWNJ / ZWJ occur inside Indic words
+
+
+TOKENIZER = "\"unicode61 tokenchars '" + _indic_marks() + "'\""
+SCHEMA = _SCHEMA.replace("{tok}", TOKENIZER)
 
 _STOP = set(
     ["a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could", "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "me", "my", "of", "on", "or", "our", "so", "than", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your", "about", "any", "been", "being", "both", "each", "few", "more", "most", "other", "some", "such", "only", "own", "same", "too", "very", "just", "also", "should", "now"]
 )
 
 
+_INDIC_WORD = re.compile(r"[\u0900-\u0963\u0966-\u0D7F\u200c\u200d]+")   # no danda (U+0964/5)
+
+
 def fts_query(text: str, max_terms: int = 32) -> str | None:
     """Turn free text into a safe FTS5 OR-query of quoted terms."""
     toks = [t.lower() for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9'_-]*", text)]
+    # Indic-script words (letters with their vowel signs), which the pattern above skips
+    # entirely. Text without Indic characters gives exactly the same query as before.
+    toks += _INDIC_WORD.findall(text)
     seen, terms = set(), []
     for t in toks:
         t = t.strip("'_-")

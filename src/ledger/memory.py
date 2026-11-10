@@ -26,7 +26,7 @@ from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
 from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
-from .temporal import fmt_day, in_window, resolve_fact_date
+from .temporal import days_before, fmt_day, in_window, parse_date, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
 from .verify import uncited_names, verify
@@ -61,6 +61,12 @@ class LedgerConfig:
     k_rounds: int = 40
     k_facts: int = 30
     memory_share: float = 0.3         # share of the budget for extracted memories
+    # v2 changes (defaults reproduce v1 exactly):
+    verify_drop: bool = True          # False: a claim the model check rejects is flagged, kept
+    assistant_memory_share: float = -1.0  # >= 0: memory share for questions about what the
+                                          # assistant said (raw excerpts get the rest)
+    time_offsets: bool = False        # dates in the context carry their distance from the
+                                      # question date, computed in code
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -421,10 +427,19 @@ class Ledger:
             order = _spread_sessions(order, all_rounds)
 
         # ---- memories block
+        share = cfg.memory_share
+        if cfg.assistant_memory_share >= 0 and asks_about_assistant(question):
+            share = cfg.assistant_memory_share
+        ref = None
+        if cfg.time_offsets:
+            try:
+                ref = parse_date(question_date)
+            except (TypeError, ValueError):
+                ref = None
         mem_text, mem_tokens, mem_src = "", 0, set()
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
-                ns, fscore, frows, int(budget * cfg.memory_share), cfg, a, cutoff)
+                ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref)
         sessions = self.store.session_map(ns)
         raw_units = []
         for rid in order[:k_r * 2]:
@@ -442,7 +457,7 @@ class Ledger:
 
         units = _with(mark_quoted) if cfg.use_provenance else raw_units
         packed, caps = pack_units(units, max(0, budget - mem_tokens))
-        excerpts = render_excerpts(packed, caps)
+        excerpts = render_excerpts(packed, caps, ref_date=ref)
         context = (mem_text + "\n\n" if mem_text else "") + excerpts
         context_ids = set(packed.turn_ids()) | mem_src
 
@@ -472,9 +487,10 @@ class Ledger:
                 if cfg.use_facts and fscore:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
-                        int(budget * cfg.memory_share), cfg, a, cutoff, exclude=quoted)
+                        int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref)
                 packed, caps = pack_units(units2, max(0, budget - mtok2))
-                context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps)
+                context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
+                                                                             ref_date=ref)
                 context_ids = set(packed.turn_ids()) | msrc2
                 mem_src = msrc2
                 rr = _read(context, context_ids, packed)
@@ -491,10 +507,12 @@ class Ledger:
                         and str(c.get("placed", "")).startswith(("placeholder", "agreed", "replaced",
                                                                  "appended"))]
             vr = verify(self.llm, question, text, claims, abstain, tmap, computed=computed,
-                        lexical=cfg.verify_lexical, provenance=cfg.use_provenance)
+                        lexical=cfg.verify_lexical, provenance=cfg.use_provenance,
+                        drop_failed=cfg.verify_drop)
             usage.add(vr.usage)
             text, claims, abstain = vr.text, vr.claims, vr.abstain
             vinfo = {"dropped": vr.dropped, "repaired": vr.repaired, "lexical": vr.lexical,
+                     "unverified": vr.unverified,
                      "changed_answer": vr.text != draft["text"],
                      "flipped_to_abstain": vr.abstain and not draft["abstain"]}
         ans = Answer(
@@ -514,7 +532,8 @@ class Ledger:
         return ans
 
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
-                         cutoff: str | None = None, exclude: set | None = None):
+                         cutoff: str | None = None, exclude: set | None = None,
+                         ref_date: str | None = None):
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
@@ -532,8 +551,14 @@ class Ledger:
         for fid in ordered:
             r = frows[fid]
             when = f"said {fmt_day(r['mentioned_at'])}"
+            if ref_date:
+                off = days_before(r["mentioned_at"], ref_date)
+                when += f", {off}" if off else ""
             if cfg.use_time and r["event_date"]:
                 when += f"; happens/happened {fmt_day(r['event_date'])}"
+                if ref_date:
+                    off = days_before(r["event_date"], ref_date)
+                    when += f", {off}" if off else ""
             status = ""
             if cfg.use_provenance and _origin(r) == "quoted":
                 status = "[from pasted content, not the user's own statement] "
@@ -552,6 +577,23 @@ class Ledger:
         if len(lines) == 1:
             return "", 0, set()
         return "\n".join(lines), tokens, src
+
+
+_ASKS_ASSISTANT = re.compile(
+    r"\b(?:our|that|the|my) (?:previous|last|earlier|past|prior) "
+    r"(?:chat|conversation|discussion|session|game)s?\b"
+    r"|\byou(?:'ve| have| had)? (?:\w+ )?(?:told|said|mentioned|listed|suggested|recommended|gave|"
+    r"provided|shared|explained|described|offered|wrote|came up with|created|proposed|advised|made|"
+    r"walked me through|helped)\b"
+    r"|\byour (?:suggestion|recommendation|list|answer|advice|response|reply|explanation)s?\b",
+    re.I)
+# Set on the design pool only (original dev, dev2 and the 50 spare questions; never test or
+# test2): it matches 23 of 23 single-session-assistant questions and 0 of 177 others.
+
+
+def asks_about_assistant(question: str) -> bool:
+    """True for questions about what the assistant itself said ("the 7th job you listed")."""
+    return bool(_ASKS_ASSISTANT.search(question))
 
 
 def _origin(row) -> str:

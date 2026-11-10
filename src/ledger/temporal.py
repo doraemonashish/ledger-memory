@@ -33,6 +33,21 @@ def day(iso: str) -> date:
     return datetime.fromisoformat(iso[:10]).date()
 
 
+def days_before(iso: str | None, ref_iso: str | None) -> str:
+    """Distance from the question date, computed in code so the reader compares numbers
+    instead of doing date arithmetic: '34 days before the question'."""
+    if not iso or not ref_iso:
+        return ""
+    try:
+        n = (day(ref_iso) - day(iso)).days
+    except (TypeError, ValueError):
+        return ""
+    if n == 0:
+        return "same day as the question"
+    unit = "day" if abs(n) == 1 else "days"
+    return f"{n} {unit} before the question" if n > 0 else f"{-n} {unit} after the question"
+
+
 def fmt_day(iso: str | None) -> str:
     if not iso:
         return "unknown date"
