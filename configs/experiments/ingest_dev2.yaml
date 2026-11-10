@@ -1,0 +1,4 @@
+# Build the dev2 stores (extraction + linking). Run with --ingest-only: no answers, no scores.
+extends: fresh_base.yaml
+name: ingest_dev2
+split: dev2

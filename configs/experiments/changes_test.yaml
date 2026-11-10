@@ -1,0 +1,8 @@
+# L and the kept change on the original 150 test questions, next to the main results. The
+# idea came from reading this test's failures, so this is not the clean check; test2 is.
+# L comes from the cache.
+extends: main_test.yaml
+name: changes_test
+systems:
+  - {name: L,  type: ledger}
+  - {name: L+dates, type: ledger, overrides: {"time_offsets": true}}

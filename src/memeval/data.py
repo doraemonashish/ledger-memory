@@ -119,9 +119,9 @@ def make_subset(questions: list[Question], n_dev: int = 50, n_test: int = 150,
 
 def make_fresh_subset(questions: list[Question], used: set[str], n_dev: int = 100,
                       n_test: int = 150, seed: int = 2027) -> dict:
-    """Stratified dev2/test2 split drawn only from questions outside `used` (the original
-    dev and test). Same allocation rule as make_subset; the rest of the pool is kept as
-    spare. Deterministic for a given dataset file, used set and seed."""
+    """Second split (dev2 / test2) drawn only from questions outside `used` (the first
+    split's dev and test). Same allocation rule as make_subset; the rest of the pool is
+    kept as spare. Deterministic for a given dataset file, used set and seed."""
     strata: dict[str, list[str]] = {}
     for q in sorted(questions, key=lambda q: q.qid):
         if q.qid not in used:

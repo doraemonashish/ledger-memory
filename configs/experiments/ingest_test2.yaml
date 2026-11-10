@@ -1,0 +1,5 @@
+# Build the test2 stores (extraction + linking). Run with --ingest-only: reads no labels and
+# produces no scores, so it is allowed before the freeze.
+extends: fresh_base.yaml
+name: ingest_test2
+split: test2

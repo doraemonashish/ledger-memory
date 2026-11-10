@@ -1,4 +1,0 @@
-# Build the dev2 stores (extraction + linking). Run with --ingest-only: no answers, no scores.
-extends: v2_base.yaml
-name: v2_ingest_dev2
-split: dev2

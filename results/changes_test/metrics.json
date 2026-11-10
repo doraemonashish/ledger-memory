@@ -1,0 +1,60 @@
+{
+  "L@8k": {
+    "n": 150,
+    "accuracy": 0.7866666666666666,
+    "per_type": {
+      "single-session-user": 1.0,
+      "single-session-assistant": 0.8235294117647058,
+      "single-session-preference": 0.6666666666666666,
+      "multi-session": 0.6944444444444444,
+      "knowledge-update": 0.9545454545454546,
+      "temporal-reasoning": 0.7368421052631579
+    },
+    "task_avg_accuracy": 0.8126713471140716,
+    "abstention_accuracy": 0.5555555555555556,
+    "false_abstain_rate": 0.03546099290780142,
+    "citation_coverage": 1.0,
+    "ev_session_recall": 0.9976359338061467,
+    "ev_turn_recall": 0.9762411347517729,
+    "cite_prec_session": 0.9351943958326938,
+    "cite_prec_turn": 0.7236104714828119,
+    "context_tokens": 7973.513333333333,
+    "tokens_in": 9221.553333333333,
+    "tokens_out": 256.05333333333334,
+    "usd": 0.0015368649999999999,
+    "latency_ms": 594.156314531962,
+    "context_tokens_p95": 8011.55,
+    "latency_p50": 475.9542942047119,
+    "latency_p95": 1556.4815163612343,
+    "invalid_cites_per_answer": 0.013333333333333334
+  },
+  "L+dates@8k": {
+    "n": 150,
+    "accuracy": 0.8,
+    "per_type": {
+      "single-session-user": 1.0,
+      "single-session-assistant": 0.8823529411764706,
+      "single-session-preference": 0.6666666666666666,
+      "multi-session": 0.7777777777777778,
+      "knowledge-update": 0.9545454545454546,
+      "temporal-reasoning": 0.7368421052631579
+    },
+    "task_avg_accuracy": 0.8363641575715878,
+    "abstention_accuracy": 0.3333333333333333,
+    "false_abstain_rate": 0.028368794326241134,
+    "citation_coverage": 1.0,
+    "ev_session_recall": 0.9962174940898345,
+    "ev_turn_recall": 0.9744680851063828,
+    "cite_prec_session": 0.9395482177397071,
+    "cite_prec_turn": 0.7209570374463992,
+    "context_tokens": 8031.973333333333,
+    "tokens_in": 9322.593333333334,
+    "tokens_out": 262.34,
+    "usd": 0.0015557930000000002,
+    "latency_ms": 8395.223491986593,
+    "context_tokens_p95": 8085.1,
+    "latency_p50": 6758.789658546448,
+    "latency_p95": 19638.286650180813,
+    "invalid_cites_per_answer": 0.02666666666666667
+  }
+}

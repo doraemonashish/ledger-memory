@@ -61,7 +61,7 @@ class LedgerConfig:
     k_rounds: int = 40
     k_facts: int = 30
     memory_share: float = 0.3         # share of the budget for extracted memories
-    # v2 changes (defaults reproduce v1 exactly):
+    # Later changes, tested after the main freeze; all off (EVAL.md section 11):
     verify_drop: bool = True          # False: a claim the model check rejects is flagged, kept
     assistant_memory_share: float = -1.0  # >= 0: memory share for questions about what the
                                           # assistant said (raw excerpts get the rest)

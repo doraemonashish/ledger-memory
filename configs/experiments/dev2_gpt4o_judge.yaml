@@ -1,0 +1,10 @@
+# L and hybrid retrieval on dev2, judged by the gpt-4o judge instead of gpt-4o-mini. The
+# answers come from the cache (same prompts as changes_dev2), so only the judge is paid
+# (about $0.10). Checks whether the dev2 gap between them comes from the cheaper judge.
+extends: fresh_base.yaml
+name: dev2_gpt4o_judge
+split: dev2
+judge_role: judge
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}

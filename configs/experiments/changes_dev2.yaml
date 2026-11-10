@@ -1,0 +1,13 @@
+# The three later changes on dev2 (100 questions). L is the configuration in keep.yaml;
+# every variant is paired with it on the same questions.
+extends: fresh_base.yaml
+name: changes_dev2
+split: dev2
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+  # each later change on its own, then all three together
+  - {name: L+flag,   type: ledger, overrides: {verify_drop: false}}
+  - {name: L+assist, type: ledger, overrides: {assistant_memory_share: 0.1}}
+  - {name: L+dates,  type: ledger, overrides: {time_offsets: true}}
+  - {name: L+all3,   type: ledger, overrides: {verify_drop: false, assistant_memory_share: 0.1, time_offsets: true}}

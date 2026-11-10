@@ -1,60 +1,85 @@
-# Ledger: provenance-first agent memory across sessions
+# Ledger: agent memory across sessions, with sources for every claim
 
-Ledger gives an agent memory of past conversations that survives restarts, stays within a
-fixed context budget, and backs every claim about the past with the exact turns it came from.
-It keeps an append-only log of every turn in one SQLite file, derives facts with validity
-dates from it, retrieves within a token budget, and checks each claim in an answer against
-the turns it cites. The `memeval` harness evaluates it on LongMemEval against nine baselines and an oracle.
+Ledger gives a chat agent a memory of past conversations. The memory survives restarts,
+fits in a fixed context budget, and every claim the agent makes about the past points to
+the exact turns it came from, so you can check it.
 
-- Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Walkthrough video: _link_
-- Status: complete. Test results are final and committed (`runs/`, `results/`).
+Under the hood it is one SQLite file per user: an append-only log of every turn, facts
+extracted from it with dates attached, and links from newer facts to the ones they replace.
+Answers are built from a small, budgeted slice of that, and each claim's citations are
+checked before the answer goes out. The `memeval` harness in this repo compares it with nine
+baselines and an oracle on LongMemEval.
 
-## Results (LongMemEval-S, 150 held-out test questions)
+Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Lab notebook:
+[NOTES.md](NOTES.md) · Walkthrough video: _link_
 
-| System (same gpt-4o-mini reader, 8k-token context) | Accuracy [95% CI] | Cites labelled evidence\* |
+## Results
+
+LongMemEval-S, 150 held-out test questions. Every system uses the same reader
+(gpt-4o-mini) and the same 8k-token context, except where noted.
+
+| System | Accuracy [95% CI] | Cites labelled evidence\* |
 |---|---|---|
 | **Ledger** | **78.7% [72.0–84.7]** | **98.9%** |
-| Hybrid RAG (BM25 + e5, RRF), best baseline | 70.7% [63.3–78.0] | 73.9% |
+| Hybrid retrieval (BM25 + e5, fused), best baseline | 70.7% [63.3–78.0] | 73.9% |
 | Extract-and-overwrite memory (Mem0-style) | 59.3% | – |
-| Full history (~106k tokens) | 56.0% | – |
-| Oracle: only the evidence sessions | 80.0% | – |
-| **Ledger, gpt-4o reader** | **86.0% [80.0–91.3]** | – |
-| Hybrid RAG, gpt-4o reader | 79.3% [72.7–85.3] | – |
+| Whole history in context (~106k tokens) | 56.0% | – |
+| Oracle: only the sessions that hold the answer | 80.0% | – |
+| Ledger, gpt-4o reader | 86.0% [80.0–91.3] | – |
+| Hybrid retrieval, gpt-4o reader | 79.3% [72.7–85.3] | – |
 
-\*Share of audited correct answers whose citations include a labelled evidence turn
-(erase-and-re-ask audit, EVAL.md section 7).
+\*Share of correct answers whose citations include a turn the benchmark labels as evidence
+(EVAL.md section 7).
 
-- **Ledger vs hybrid RAG:** +8.0 points (p = 0.036; 0.071 after Holm correction across
-  nine baselines). Repeated after the freeze on 150 fresh questions: 76.0% vs 66.0%,
-  +10.0 points (p = 0.014); over all 300 held-out questions +9.0 [+4.0, +14.0],
-  p = 0.0007 ([EVAL.md section 11](EVAL.md)).
-- **Ledger vs the other baselines:** significant after correction.
-- **What drives the gain:** the fact layer. The ablations, the failure analysis and what
-  did *not* help are in [EVAL.md](EVAL.md).
+Ledger is 8.0 points ahead of hybrid retrieval on this test (p = 0.036, or 0.071 after
+correcting for nine comparisons), which on 150 questions is suggestive rather than settled.
+So I drew 150 more questions the system had never seen and ran it once more: 76.0% against
+66.0%, a 10-point lead (p = 0.014). Over all 300 held-out questions the gap is 9.0 points
+[+4.0, +14.0], p = 0.0007. Every other baseline is behind by a clear margin.
+
+## What worked and what didn't
+
+| Tried | Result |
+|---|---|
+| Extracting typed, dated facts from each session and retrieving them next to the raw turns | Carries the whole gain: without it Ledger drops to 67.3%, level with plain retrieval |
+| Hybrid keyword + embedding retrieval over whole question-answer rounds | Finds the evidence 99.8% of the time; reading it is now the weak step |
+| Chain-of-Note reading (notes on each excerpt before answering) | Small gain (+2), but the reader refuses less often when it should |
+| Provenance (pasted text is never treated as the user's own words) | No accuracy change on LongMemEval; it is the only thing that stops the injection scenarios (3/3 vs 0/3) |
+| Supersession links and a citation verifier | No accuracy change; they buy fact history and checked citations |
+| Query rewriting, and answer programs (the model states arithmetic, code computes it) | Rewriting cost 3 dev questions and programs gained none, so both were dropped before the test |
+| Later: keep claims the verifier rejects, flagged, instead of dropping them | No effect on 150 dev questions; the verifier never dropped a claim there |
+| Later: more raw text for questions about what the assistant said | +1 question on dev, dropped |
+| Later: show each date's distance from the question date, computed in code | +6 on dev, even on the fresh questions: it helps counting and date questions but the reader stops refusing questions it can't answer |
+| Keyword search for Hindi and other Indic scripts | Was broken (words split at vowel signs, Indic query words dropped); fixed |
+
+What I would try next: count items in code instead of asking the model to count, and check
+that a question's premise exists in memory before answering. Those two would address most of
+the remaining errors and would let the date offsets help without the refusals problem.
+Details in [EVAL.md](EVAL.md), sections 5, 8 and 11.
 
 ## Quickstart
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.10+.
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 
 ```bash
 git clone https://github.com/doraemonashish/ledger-memory && cd ledger-memory
 cp .env.example .env            # add OPENAI_API_KEY
-make setup                      # install pinned deps + local e5 embeddings, download and hash-check LongMemEval
+make setup                      # pinned deps + local e5 embeddings, downloads and hash-checks LongMemEval
 make test                       # offline tests (stub model and a fake OpenAI server)
-make demo                       # cross-session demo with restarts (uses gpt-4o-mini)
+make demo                       # cross-session demo with restarts (gpt-4o-mini)
 ```
 
-No API key? Everything also runs fully local with [Ollama](https://ollama.com):
+Without an API key everything also runs locally with [Ollama](https://ollama.com):
 
 ```bash
 ollama pull qwen2.5:7b-instruct
 make demo PROFILE=ollama
 ```
 
-Ollama's default context window is small and it truncates longer prompts silently. For
-anything beyond the demo, raise it before starting Ollama (Windows: `setx OLLAMA_CONTEXT_LENGTH 16384`,
-then restart the Ollama app; macOS/Linux: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`).
-Local mode is for demos and development; reported results use the API models.
+Ollama's default context window is small and it cuts long prompts without warning. For
+anything beyond the demo, raise it before starting Ollama (Windows: `setx
+OLLAMA_CONTEXT_LENGTH 16384` and restart the app; macOS/Linux: `OLLAMA_CONTEXT_LENGTH=16384
+ollama serve`). Local mode is for trying things out; the reported results use the API models.
 
 Before spending anything, these run locally (Ollama) and again with the key:
 
@@ -65,7 +90,7 @@ uv run python -m memeval.run configs/experiments/local_dev.yaml           # 7 re
 uv run python scripts/estimate_cost.py                  # projected $ and hours for the paid plan
 ```
 
-## Check it in a few minutes, without an API key
+## Checking it in a few minutes, without an API key
 
 ```bash
 make setup                        # pinned deps + hash-checked LongMemEval download
@@ -74,29 +99,29 @@ make demo PROFILE=stub            # cross-session demo with restarts, determinis
 LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the raw outputs in runs/
 ```
 
-The last command reproduces the committed tables byte for byte (verified from a clean
-checkout). The stub model only exercises the mechanics; real answers need `make demo`.
+The last command reproduces the committed tables exactly (checked from a clean checkout).
+The stub model only exercises the mechanics; for real answers use `make demo`.
 
 ## Using the memory
 
 Each `mem` command is a new process, so whatever it remembers came from disk. The CLI runs
-the configuration that was evaluated (`configs/experiments/keep.yaml`: query analysis and
-answer programs off); point `LEDGER_CONFIG` at another YAML file to try a different one.
+the evaluated configuration (`configs/experiments/keep.yaml`); point `LEDGER_CONFIG` at
+another YAML file to try a different one.
 
 ```bash
 uv run mem ingest demo/asha_s1.json demo/asha_s2.json --user asha   # past sessions (JSON)
 uv run mem chat --user asha                  # chat; the session is saved on /exit
 uv run mem ask "Where do I live now?" --user asha --budget 8000
 uv run mem trace last --user asha --html out/trace.html   # claims -> cited turns -> verdicts
-                                             # (names the answer states outside its claims are listed too)
 uv run mem facts --user asha --all           # extracted facts, current and superseded
-uv run mem history s1:f0 --user asha         # supersession chain for one fact
+uv run mem history s1:f0 --user asha         # every version of one fact
 uv run mem stats --user asha
 uv run mem forget --user asha                # erase everything stored for a user
 ```
 
 A session file is `{"date": "2026-10-03T19:10", "turns": [{"role": "user", "content": "..."}, ...]}`
-(or a list of them). Memory lives in `~/.ledger/ledger.db` (override with `LEDGER_HOME` or `--db`).
+(or a list of them). Memory lives in `~/.ledger/ledger.db` (override with `LEDGER_HOME` or
+`--db`). The trace also lists any names the answer mentions that none of its claims back.
 
 From Python:
 
@@ -115,64 +140,63 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 
 | Step | Command | What it does |
 |---|---|---|
-| 1 | `make subset` | Builds `data/subset_ids.json`: 50 dev + 150 test questions, stratified, seed 2026 (commit it) |
-| 2 | `make eval-dev-smoke` | 20 dev questions, every system, cheap judge. First paid run |
+| 1 | `make subset` | Builds `data/subset_ids.json`: 50 dev + 150 test questions, stratified, seed 2026 |
+| 2 | `make eval-dev-smoke` | 20 dev questions, every system, cheap judge. The first paid run |
 | 3 | `make eval-dev` | All 50 dev questions, for tuning |
-| 4 | `make freeze` | Tags `v-frozen`; the harness refuses the test split before this tag exists (published as branch `frozen`, since the remote rejects tag pushes) |
+| 4 | `make freeze` | Tags `v-frozen`; the harness refuses the test split before this tag exists (published as branch `frozen`, because the remote rejects tag pushes) |
 | 5 | `make eval` | **The one command**: main test run, ablations, budget sweep, citation audits, judge checks, then every table |
 | 6 | `make results` | Rebuilds every table and plot from `runs/` with the network off (`LEDGER_OFFLINE=1`) |
-| – | `make subset-v2`, `make ingest-v2` | After the freeze: a second split from the 300 unused questions (dev2 100, test2 150). The configs `v2_*.yaml` and `scripts/v2_keep.py` reproduce EVAL.md section 11; test2 is refused before the local tag `v2-frozen` (published as branch `frozen-v2`) |
+| 7 | `make subset-fresh`, `make ingest-fresh`, `make changes`, `make test2` | The second split from the 300 unused questions (dev2 100, test2 150), the later changes and the one test2 run (EVAL.md section 11). test2 is refused before the local tag `test2-frozen` (published as branch `frozen-test2`) |
 
-Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`, `ingest.jsonl`,
-`usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus LongMemEval-format
-hypothesis files in `results/<name>/hyp/` for the official scorer. Reruns resume from where
-they stopped. All model calls are cached in `cache/llm_cache.db`, so a rerun with the shared
-cache costs nothing and works offline.
+Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
+`ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus
+LongMemEval-format hypothesis files in `results/<name>/hyp/` for the official scorer. Runs
+resume where they stopped. Every model call is cached in `cache/llm_cache.db`, so a rerun
+with the same cache costs nothing and works offline.
 
 Model choices live in `configs/models.yaml` (profiles `openai`, `ollama`, `sarvam_reader`,
-`stub`); experiments in `configs/experiments/`. A spending guard stops paid calls at
-`spend_cap_usd` ($45 in the shipped `configs/models.yaml`).
-
-**Before the final test run:** `make check-judge` diffs the judge prompts in
-`src/memeval/judge.py` against the official LongMemEval evaluation script.
+`stub`) and experiments in `configs/experiments/`. A spending guard stops paid calls at
+`spend_cap_usd` ($47 in `configs/models.yaml`). `make check-judge` diffs the judge prompts
+in `src/memeval/judge.py` against the official LongMemEval script.
 
 ## Runtime and cost
 
-**Measured spend for everything in EVAL.md: $28.36.**
-- Dev runs: $4.33.
-- Main test: $12.59, of which $9.03 is the one-off ingest of 7,093 sessions.
-- Audits and judge checks: $1.22.
-- Ablations: $1.24.
-- Budget sweep: $1.95.
-- The gpt-4o-reader experiment: $7.03.
-- `scripts/estimate_cost.py` projected $24 for the core plan; the same items cost $21.33.
+Everything in EVAL.md cost **$41.17** by the usage log (the log runs about 5% above what
+OpenAI bills):
 
-**Per question:**
-- Ledger costs $0.0015 to answer (gpt-4o-mini reader), plus about $0.06 per 47-session
-  history at ingest.
-- The full-history baseline costs $0.0161 per question.
+| Item | Cost |
+|---|---|
+| Dev runs | $4.33 |
+| Main test (incl. the one-off ingest of 7,093 sessions, $9.03) | $12.59 |
+| Citation audits and judge checks | $1.22 |
+| Ablations | $1.24 |
+| Budget sweep | $1.95 |
+| gpt-4o reader | $7.03 |
+| Second split: ingest of 8,814 new sessions | $11.06 |
+| Second split: the later changes, the gpt-4o re-judge, test2 | $1.75 |
 
-**Runtime.** On a laptop with an OpenAI account at gpt-4o-mini 2M tokens/min, the main
-test run (11 systems × 150 questions, including ingest) took 1 h 37 min, with 8 question
-workers and 6 extraction workers. Ledger's median answer latency is 5.7 s.
+Per question, Ledger costs $0.0015 to answer with gpt-4o-mini, plus about $0.06 per
+47-session history at ingest. The whole-history baseline costs $0.0161 per question.
 
-Wall-clock time is set by the account's rate limit, not by money:
-- `scripts/preflight.py --profile openai` reads your real limits;
-- `estimate_cost.py --limits out/preflight_openai.json` re-plans with them;
-- at a new account's tier-1 limit (200k tokens/min), plan on about 11 hours.
+On a laptop with an OpenAI account allowed 2M gpt-4o-mini tokens a minute, the main test run
+(11 systems × 150 questions, including ingest) took 1 h 37 min with 8 question workers and 6
+extraction workers. Ledger's median answer takes 5.7 s. Wall-clock time is set by the rate
+limit, not by money: `scripts/preflight.py --profile openai` reads your real limits, and
+`estimate_cost.py --limits out/preflight_openai.json` plans with them. At a new account's
+200k tokens a minute, plan on about 11 hours.
 
 ## Repository map
 
 ```text
-src/ledger/     the memory system: store, ingest, retrieval, reader, verifier, CLI
+src/ledger/     the memory: store, ingest, retrieval, reader, verifier, CLI
 src/memeval/    the harness: data, systems (B0-B6, oracle, Ledger), judge, metrics, stats, report
 configs/        model profiles and experiment configs
-scripts/        data download, subset, preflight, cost estimate, scenario checks, keep-or-drop,
-                citation audit, judge validation, the unattended local suite
+scripts/        data download, splits, preflight, cost estimate, scenario checks, keep-or-drop
+                rules, citation audit, judge validation, the unattended local suite
 tests/          unit, persistence, provenance, regression and end-to-end harness tests,
                 and a fake OpenAI server for the paid code paths
-demo/           the scripted Asha sessions and 13 behaviour scenarios
+demo/           the Asha sessions and 13 behaviour scenarios
 DESIGN.md       architecture and decisions        EVAL.md   protocol and results
-NOTES.md        lab notebook: what was tried, what failed, what changed
+NOTES.md        lab notebook: what I tried, what failed, what changed
 runs/ results/  raw outputs and generated tables (committed)
 ```

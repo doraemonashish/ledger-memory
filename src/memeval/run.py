@@ -129,10 +129,10 @@ def main(argv: list[str] | None = None) -> Path:
             and os.environ.get("LEDGER_ALLOW_TEST") != "1"):
         sys.exit("refusing to run the test split before the git tag v-frozen exists "
                  "(tune on dev, freeze configs, then `git tag v-frozen`)")
-    if (split == "test2" and not args.ingest_only and not frozen("v2-frozen")
+    if (split == "test2" and not args.ingest_only and not frozen("test2-frozen")
             and os.environ.get("LEDGER_ALLOW_TEST2") != "1"):
-        sys.exit("refusing to run test2 before the git tag v2-frozen exists "
-                 "(develop on dev2, freeze the v2 configs, then `git tag v2-frozen`)")
+        sys.exit("refusing to run test2 before the git tag test2-frozen exists "
+                 "(decide on dev2, freeze the configs, then `git tag test2-frozen`)")
 
     profile = load_profile(cfg.get("profile"))
     llm = LLMClient(profile, root / cfg.get("cache", "cache/llm_cache.db"),

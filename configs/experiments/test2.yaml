@@ -1,0 +1,10 @@
+# Written by scripts/changes_keep.py from the development results. The one run on test2:
+# needs the local git tag test2-frozen. gpt-4o judge, as for the main test.
+extends: fresh_base.yaml
+name: test2
+split: test2
+judge_role: judge
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+  - {name: L+dates, type: ledger, overrides: {"time_offsets": true}}

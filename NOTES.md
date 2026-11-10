@@ -1,7 +1,6 @@
 # Lab notebook
 
-Dated notes on what was tried, what the numbers were, and what changed. Condensed into the
-iteration log in DESIGN.md at the end.
+Dated notes on what I tried, what the numbers were, and what I changed because of them.
 
 ## 2026-11-07
 
@@ -198,60 +197,55 @@ iteration log in DESIGN.md at the end.
   related systems (Zep, Eywa, Mem0, MemGPT, Agent Zero Memory) in DESIGN, a no-key
   five-minute check in the README. Removed a Windows home path from one error log.
 
-## v2: post-freeze changes (10 Nov), written before any v2 answer was scored
+## 2026-11-10
 
-v1 stays as it was on 9 Nov (branch `submitted` = 87323e1, frozen test results unchanged). v2 is a
-small set of changes chosen from the v1 failure analysis, tested on questions v1 never saw.
-
-- **Questions.** 300 LongMemEval-S questions were unused by v1. `data/subset_v2_ids.json`
-  (seed 2027, same stratification) splits them into dev2 (100), test2 (150) and 50 spare.
-  Development uses the original dev 50 + dev2 100. test2 is run once, after v2 is frozen
-  (local tag `v2-frozen`). The ideas came from reading v1's *test* failures, so v1's test is
-  not a fair place to confirm them; test2 is.
-- **Changes**, each a flag that is off by default (v1 replays from the cache at $0):
-  1. `verify_drop: false`: a claim the model check rejects is kept and marked
-     `unverified` (lower confidence) instead of dropped. Provenance failures still drop.
-     Target: the 3 v1 test questions the hard drop cost.
-  2. `assistant_memory_share: 0.1`: questions about what the assistant said give raw
-     excerpts more of the budget. The question pattern was set on the design pool only
-     (original dev + dev2 + spare; 23/23 assistant questions matched, 0/177 others). An
-     earlier check printed question texts from a pool that also held test2 questions
-     (question text only, no answers or labels); the final pattern was chosen from the
-     design pool. Target: single-session-assistant.
-  3. `time_offsets: true`: every date in the context carries its distance from the
-     question date, computed in code ("34 days before the question"). Target: temporal.
-  4. Indic keyword search: the index kept splitting Hindi (and other Indic) words at vowel
-     signs, and the query builder dropped Indic words entirely. Both fixed for stores built
-     from now on; Latin text tokenizes exactly as before. LongMemEval has no Indic text, so
-     this is checked by unit tests, not the benchmark.
-- **Keep rule (pre-registered).** On the 150 development questions, judged by
-  gpt-4o-mini: keep an accuracy change if it gains at least 2 questions net (paired), its
-  target group does not get worse, and no other question type loses more than 2.
-  Then all kept changes together = v2, checked once on development, frozen, and run once on
-  test2 with v1 (L), v2, hybrid retrieval (B4) and v2 minus each kept change. Losses are
-  reported like wins.
-- **Ingest of the new questions:** dev2 3,761 new sessions, 76 min, $4.72; test2 about
-  5,000 new sessions. Our usage log runs about 5% above the billed amount ($28.36 logged vs
-  $26.87 billed for v1); the cap (47) is checked against the log.
-- **Development results (10 Nov, gpt-4o-mini judge, 150 questions).** v1 (L) 104/150, hybrid
-  retrieval (B4) 111/150. On dev2 alone L 68 vs B4 77; re-judged by the gpt-4o judge, 72 vs 75,
-  so most of that gap was the cheaper judge (several dev2 "losses" are answers with the same
-  content as B4's, e.g. "5 tomato and 3 cucumber plants" for a gold answer of 8). The real
-  misses are again counting across sessions (4 tanks for 3, 1 bike for 2). On the original
-  dev L 36 vs B4 34.
-- **Keep decisions** (`scripts/v2_keep.py`, `results/v2_keep.md`): verifier flagging net +0
-  (on these questions the model check never dropped a claim, so it changes nothing): drop.
-  Assistant routing net +1: drop. Date offsets net +6 (10 won, 4 lost; temporal +3, no type
-  worse than -1): keep. All three together: also +6. **v2 = v1 + date offsets.**
-  Latency in these dev runs is not comparable across variants: unchanged prompts come from
-  the cache in milliseconds.
-- **Frozen** before any test2 answer: branch `frozen-v2`, local tag `v2-frozen`. Next and
-  last: `configs/experiments/v2_test2.yaml` (B4, L, V2 on test2, gpt-4o judge) and
-  `v2_oldtest.yaml` (L, V2 on the original test, for comparison only).
-- **Test2, the one run (10 Nov, gpt-4o judge):** Ledger v1 76.0, hybrid retrieval 66.0
-  (+10.0 [+2.7, +17.3], p 0.014; Holm over the two comparisons 0.027). With the v1 test, 300
-  held-out questions: +9.0 [+4.0, +14.0], p 0.0007. The kept change (date offsets) scored
-  74.7 (4 won, 6 lost); on the original test 80.0 vs 78.7 (6 won, 4 lost). It helps
-  multi-session and temporal questions and loses every abstention question it touches, so
-  v1 stays the evaluated configuration and the offsets stay behind their flag. v1 on the
-  original test reran from the cache: 118/150, identical. Total v2 spend $12.81 (log).
+- Two things were still open after the main test: the +8 over hybrid retrieval is p 0.071
+  after correction, and the fixes suggested by the failure analysis were untested. Trying
+  them on the main test would be tuning on it, since they came from reading its failures.
+  So I built a second split from the 300 questions the first split never used
+  (`data/subset_fresh_ids.json`, seed 2027): dev2 (100) to try ideas on, test2 (150) left
+  alone until the end, 50 spare.
+- Ingested both before trying anything (ingest reads no labels): dev2 3,761 new sessions,
+  76 min, $4.72; test2 5,053 more, $6.34. One test2 question died on a Windows socket error
+  and another request hung; stopping and resuming finished both for a few cents.
+- Three ideas, each behind a switch that is off by default:
+  1. `verify_drop: false`: keep a claim the model check rejects, marked unverified, instead
+     of dropping it. In the test ablation the hard drop cost 3 questions.
+  2. `assistant_memory_share: 0.1`: questions about what the assistant said get more raw
+     excerpts and fewer extracted facts (facts are mostly about the user). The question
+     pattern was set on development questions only (original dev, dev2, spare): 23/23
+     assistant questions matched, 0/177 others. An earlier check printed question texts
+     from a pool that also held test2 (question text only, no answers); noting it here.
+  3. `time_offsets: true`: next to every date in the context, how far it is from the
+     question date, computed in code ("34 days before the question"). Aimed at temporal
+     questions and at "how many in the last month" counting.
+- Found while testing with Hindi: the keyword index split Indic words at vowel signs ("गाड़ी"
+  became "ग" + "ड"), and the query builder dropped Indic words entirely, so keyword search
+  did nothing for Hindi. Fixed for new stores; Latin text tokenizes exactly as before. Unit
+  tests for Hindi, Tamil and Bengali.
+- Keep rule, written down before scoring any of this: on the 150 development questions
+  (gpt-4o-mini judge), keep an idea if it wins at least 2 more questions than it loses, its
+  target type does not get worse, and no other type loses more than 2. Then freeze and run
+  test2 once with the gpt-4o judge: hybrid retrieval, Ledger, and Ledger with what was kept.
+- With the switches added but off, Ledger and B4 on the original dev came entirely from the
+  cache: $0.00 and the same answers. The evaluated configuration is untouched.
+- Dev results: Ledger 104/150, B4 111/150. Dev2 alone was 68 vs 77, which worried me until
+  the gpt-4o judge made it 72 vs 75: several "losses" were the same answer as B4's, marked
+  wrong by the cheaper judge ("5 tomato and 3 cucumber plants" for a gold answer of 8). The
+  real misses are counting again (4 tanks for 3, 1 bike for 2). The new stores look like the
+  old ones (sessions, facts, links and embeddings per question), so it is not an ingest
+  problem.
+- Keep decisions (`results/changes_keep.md`, 16:40): verifier flagging 0 won, 0 lost (the
+  check never dropped a claim on these questions, so it changes nothing): drop. Assistant
+  routing +1: drop. Date distances 10 won, 4 lost, +6: keep. All three together also +6.
+  Frozen before any test2 answer (branch `frozen-test2`, local tag `test2-frozen`).
+- Test2, run once: Ledger 76.0, hybrid retrieval 66.0, +10.0 [+2.7, +17.3], p 0.014.
+  Together with the main test, 300 held-out questions: +9.0 [+4.0, +14.0], p 0.0007. That
+  settles the main comparison more clearly than I expected.
+- The date distances did not hold up: 74.7 on test2 (4 won, 6 lost) and 80.0 vs 78.7 on the
+  main test (6 won, 4 lost). They help multi-session and temporal questions (9 won, 3 lost
+  across both) and lose every abstention question they touch (0 won, 4 lost): with "34 days
+  before the question" in front of it, the reader stops refusing. Left off. Worth another
+  try together with a premise check.
+- Spend today $12.81 by the log; $41.17 for everything. The log runs about 5% above the bill
+  ($28.36 logged vs $26.87 billed for the first round).

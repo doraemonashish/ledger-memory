@@ -246,10 +246,10 @@ def verify(
             ranked = sorted(turns, key=lambda tid: len(ct & _terms(turns[tid][2])), reverse=True)
             pairs += [(ci, t) for t in ranked[:3] if ct & _terms(turns[t][2])]
         if pairs:
-            v2 = _check(llm, question, [(failed[ci].text, [t]) for ci, t in pairs], turns, usage,
+            recheck = _check(llm, question, [(failed[ci].text, [t]) for ci, t in pairs], turns, usage,
                         "verify_repair")
             good: dict[int, list[str]] = {}
-            for (ci, t), v in zip(pairs, v2):
+            for (ci, t), v in zip(pairs, recheck):
                 if v in ("yes", "partial"):
                     good.setdefault(ci, []).append(t)
             for ci, cites in good.items():
@@ -259,9 +259,9 @@ def verify(
                     repaired += 1
         for c in failed:
             if c.verdict != "repaired":
-                # Provenance failures are always dropped (below). A claim the model check
-                # rejects is kept but marked when drop_failed is off: on the v1 test the hard
-                # drop removed more true claims than false ones.
+                # Provenance failures are always dropped (below). With drop_failed off, a
+                # claim the model check rejects is kept and marked instead: in the test
+                # ablation the hard drop removed more true claims than false ones.
                 c.verdict = "dropped" if drop_failed else "unverified"
 
     for c in failed_early:

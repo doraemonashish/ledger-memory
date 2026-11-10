@@ -1,0 +1,6 @@
+# Shared settings for the second split: the 300 LongMemEval-S questions the first split never
+# used (data/subset_fresh_ids.json, seed 2027).
+#   dev2  (100): trying the later changes
+#   test2 (150): run once, after those decisions were frozen (needs the local tag test2-frozen)
+extends: base.yaml
+subset: data/subset_fresh_ids.json

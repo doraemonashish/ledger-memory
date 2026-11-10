@@ -3,7 +3,7 @@ PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
 
-.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-v2 subset-v2-check ingest-v2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
+.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -98,15 +98,25 @@ estimate:         ## projected $ and wall-clock for the paid plan (exact input t
 ingest-test:      ## build test-set stores (extraction) before freezing: no answers, no scores
 	uv run python -m memeval.run configs/experiments/main_test.yaml --ingest-only
 
-subset-v2:        ## build data/subset_v2_ids.json (100 dev2 / 150 test2 from unused questions, seed 2027)
-	uv run python scripts/make_subset_v2.py
+subset-fresh:     ## build data/subset_fresh_ids.json (dev2 100 / test2 150 from the unused questions, seed 2027)
+	uv run python scripts/make_subset_fresh.py
 
-subset-v2-check:  ## verify the committed second split is reproduced byte for byte
-	uv run python scripts/make_subset_v2.py --check
+subset-fresh-check: ## verify the committed second split is reproduced byte for byte
+	uv run python scripts/make_subset_fresh.py --check
 
-ingest-v2:        ## build dev2 then test2 stores (extraction + linking): no answers, no scores
-	uv run python -m memeval.run configs/experiments/v2_ingest_dev2.yaml --ingest-only
-	uv run python -m memeval.run configs/experiments/v2_ingest_test2.yaml --ingest-only
+ingest-fresh:     ## build the dev2 then test2 stores (extraction + linking): no answers, no scores
+	uv run python -m memeval.run configs/experiments/ingest_dev2.yaml --ingest-only
+	uv run python -m memeval.run configs/experiments/ingest_test2.yaml --ingest-only
+
+changes:          ## the later changes on dev and dev2, the gpt-4o re-judge, then the keep rule
+	uv run python -m memeval.run configs/experiments/changes_dev.yaml
+	uv run python -m memeval.run configs/experiments/changes_dev2.yaml
+	uv run python -m memeval.run configs/experiments/dev2_gpt4o_judge.yaml
+	uv run python scripts/changes_keep.py
+
+test2:            ## the one test2 run (needs the local tag test2-frozen), then the same change on the main test
+	uv run python -m memeval.run configs/experiments/test2.yaml
+	uv run python -m memeval.run configs/experiments/changes_test.yaml
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done
