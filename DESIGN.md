@@ -146,7 +146,9 @@ blunt for a strong reader; its confidence should flag, not delete.
   answers had the evidence in context; most are counting across sessions or anchoring
   relative times. Next: aggregation in code over extracted facts (list distinct items with
   dates, then count), and a premise check before abstaining (gpt-4o-mini answered 4 of 9
-  unanswerable questions; gpt-4o none).
+  unanswerable questions; gpt-4o none). Showing each date's distance from the question,
+  computed in code, won 9 temporal and multi-session questions but lost every abstention it
+  touched (EVAL section 11), so it waits for that premise check.
 - **Scale.** Ingest extracts every session (one call each, cached by content); for thousands
   of sessions, extracting only retrieved sessions would make cost scale with questions.
 - **Heuristics.** Wrong UPDATES links can hide true facts (auditable with `mem history`, not

@@ -14,7 +14,9 @@ sessions. Ledger cites a labelled evidence turn in **98.9%** of its audited corr
 (retrieval: 14.1%). With gpt-4o as the reader, Ledger reaches **86.0%** (retrieval: 79.3%).
 
 Three caveats. The gain over hybrid retrieval is +8.0 points [+1.3, +15.3]; that is
-p = 0.036, or p = 0.071 after correcting for nine comparisons. The fact layer alone
+p = 0.036, or p = 0.071 after correcting for nine comparisons. (After submission it was
+repeated on 150 fresh questions: +10.0 [+2.7, +17.3]; over all 300, +9.0 [+4.0, +14.0],
+p = 0.0007. Section 11.) The fact layer alone
 accounts for the whole gain over retrieval. Three of the safety components (provenance,
 supersession, the model verifier) do not add accuracy on this benchmark.
 
@@ -538,8 +540,9 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
 ## 10. Threats to validity
 
 - **Sample size.** 150 test questions, so confidence intervals are about ±6 points.
-  Per-type results (9–38 questions each) are indicative only. The gain over the best
-  baseline is suggestive, not conclusive, after multiple-comparison correction.
+  Per-type results (9–38 questions each) are indicative only. On this test alone the gain
+  over the best baseline is suggestive after multiple-comparison correction; the repeat on
+  150 fresh questions (section 11) brings the pooled difference to p = 0.0007.
 - **One judge model family.** It is validated against 50 human labels (kappa 0.92) and
   known-label answers, not against a second judge.
 - **Same model family throughout.** The reader and the extractor are the same family as
@@ -558,3 +561,71 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
 - **Provenance detection is heuristic.** Text the user pasted from their own writing ("here
   is my cover letter:") is also treated as pasted content.
 - **Single runs at temperature 0.** Run-to-run variance is not measured.
+
+## 11. After submission: 150 fresh questions, and three small changes (10 Nov)
+
+The test result above rests on 150 questions (p = 0.071 after correction), and the next
+steps in section 8 came from reading those same failures. So after submitting I drew a
+second split from the 300 LongMemEval-S questions the first split never used
+(`data/subset_v2_ids.json`, seed 2027, same stratification): **dev2** (100) for development
+and **test2** (150), locked until the end. Three changes were tested on development
+questions, one was kept by a rule written down before any score existed (NOTES.md), the
+configuration was frozen (branch `frozen-v2`), and test2 was run once with the gpt-4o
+judge. Spend: $12.81 by our log ($11.06 to ingest 8,814 new sessions, $1.75 for runs).
+
+**v1 replicates on fresh questions** (`results/v2_test2/`). Same configuration as the
+submitted test run, gpt-4o-mini reader, 8k context, gpt-4o judge:
+
+| | Test (section 4) | Test2 (new) | Both (300) |
+|---|---|---|---|
+| Ledger | 78.7 | 76.0 [69.3–82.7] | 77.3 |
+| Hybrid RAG (B4) | 70.7 | 66.0 [58.0–73.3] | 68.3 |
+| Difference, points [95% CI] | +8.0 [+1.3, +15.3] | +10.0 [+2.7, +17.3] | +9.0 [+4.0, +14.0] |
+| Ledger right / B4 right (discordant) | 20 / 8 | 24 / 9 | 44 / 17 |
+| McNemar p | 0.036 | 0.014 | 0.0007 |
+
+- On test2 Ledger is ahead on every question type: assistant 93.8 vs 81.2, knowledge
+  update 90.9 vs 77.3, temporal 63.2 vs 52.6, multi-session 67.6 vs 59.5, preference 66.7
+  vs 55.6, abstention 5/9 vs 4/9, user 100 vs 94.7.
+- On development questions the gap was smaller and once reversed: original dev 72 vs 68;
+  dev2 72 vs 75 with the gpt-4o judge (68 vs 77 with gpt-4o-mini, which marked several
+  Ledger answers wrong that state the same thing as B4's). A 100-question sample moves by
+  about ±9 points, which is why the claim rests on the 300 held-out questions.
+- v1 is untouched: rerun on the original test it gives the same 118/150, entirely from the
+  cache.
+
+**Three changes, decided on 150 development questions** (`results/v2_keep.md`,
+gpt-4o-mini judge; won/lost are paired against v1):
+
+| Change (flag, off by default) | Won | Lost | Net | Decision |
+|---|---|---|---|---|
+| Verifier flags a rejected claim instead of dropping it (`verify_drop`) | 0 | 0 | 0 | drop: the check never removed a claim on these questions |
+| More raw excerpts for questions about what the assistant said (`assistant_memory_share`) | 1 | 0 | +1 | drop |
+| Every date in the context also says how far it is from the question date, computed in code (`time_offsets`) | 10 | 4 | +6 | keep |
+
+**The kept change did not hold up** (`results/v2_test2/`, `results/v2_oldtest/`):
+
+| | Ledger v1 | + date offsets | Won / lost | p |
+|---|---|---|---|---|
+| Test2 | 76.0 | 74.7 | 4 / 6 | 0.75 |
+| Original test (not a clean check: the idea came from its failures) | 78.7 | 80.0 | 6 / 4 | 0.75 |
+
+Across both sets the offsets win 9 multi-session and temporal questions and lose 3, but
+they lose all 4 abstention questions they change: with a computed distance in front of it,
+the reader answers questions it should refuse. Preference also fell on test2 (0 won, 3
+lost). Net zero, so **the evaluated configuration stays v1** (`keep.yaml` is unchanged) and
+the offsets stay available behind their flag. The next attempt is offsets together with a
+check that the question's premise is in memory at all (section 8).
+
+**Indic keyword search.** SQLite's default tokenizer treated the vowel signs of Indic
+scripts as separators ("गाड़ी" was indexed as "ग" + "ड"), and the query builder dropped
+Indic words entirely, so keyword search did nothing for Hindi. Both are fixed for stores
+created from now on; Latin text tokenizes exactly as before. LongMemEval has no Indic text,
+so this is covered by unit tests (Hindi, Tamil, Bengali; `tests/test_v2_changes.py`), not
+by a benchmark number.
+
+**Protocol notes.** The keep rule, the question pattern for assistant questions and the
+decision to use test2 only once were written down before any v2 answer was scored. One
+early check of that pattern printed question texts from a pool that also contained test2
+(question text only, no answers); the pattern itself was set on development questions
+(original dev, dev2 and the 50 spare questions), and the change was dropped anyway.

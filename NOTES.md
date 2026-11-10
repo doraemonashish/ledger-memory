@@ -248,3 +248,10 @@ small set of changes chosen from the v1 failure analysis, tested on questions v1
 - **Frozen** before any test2 answer: branch `frozen-v2`, local tag `v2-frozen`. Next and
   last: `configs/experiments/v2_test2.yaml` (B4, L, V2 on test2, gpt-4o judge) and
   `v2_oldtest.yaml` (L, V2 on the original test, for comparison only).
+- **Test2, the one run (10 Nov, gpt-4o judge):** Ledger v1 76.0, hybrid retrieval 66.0
+  (+10.0 [+2.7, +17.3], p 0.014; Holm over the two comparisons 0.027). With the v1 test, 300
+  held-out questions: +9.0 [+4.0, +14.0], p 0.0007. The kept change (date offsets) scored
+  74.7 (4 won, 6 lost); on the original test 80.0 vs 78.7 (6 won, 4 lost). It helps
+  multi-session and temporal questions and loses every abstention question it touches, so
+  v1 stays the evaluated configuration and the offsets stay behind their flag. v1 on the
+  original test reran from the cache: 118/150, identical. Total v2 spend $12.81 (log).
