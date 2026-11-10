@@ -1,0 +1,6 @@
+# Post-freeze work (v2). Same settings as v1; questions come from the second split, which
+# is drawn only from questions the first split never used (data/subset_v2_ids.json).
+#   dev2  (100): development of the v2 changes
+#   test2 (150): touched once, after v2 is frozen (needs the local git tag v2-frozen)
+extends: base.yaml
+subset: data/subset_v2_ids.json

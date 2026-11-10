@@ -4,7 +4,7 @@
 # dev_judge) and picks an embedder. Prices are USD per million tokens and are used
 # only for cost accounting and the spending guard.
 
-spend_cap_usd: 45     # stop before the $50 of credits run out (plan estimate: about $24)
+spend_cap_usd: 47     # v1 used $28.36 by this log ($26.87 billed); v2 plan about $16; $50 of credits
 
 providers:
   openai:

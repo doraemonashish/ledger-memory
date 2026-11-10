@@ -3,7 +3,7 @@ PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
 
-.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
+.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-v2 subset-v2-check ingest-v2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -97,6 +97,16 @@ estimate:         ## projected $ and wall-clock for the paid plan (exact input t
 
 ingest-test:      ## build test-set stores (extraction) before freezing: no answers, no scores
 	uv run python -m memeval.run configs/experiments/main_test.yaml --ingest-only
+
+subset-v2:        ## build data/subset_v2_ids.json (100 dev2 / 150 test2 from unused questions, seed 2027)
+	uv run python scripts/make_subset_v2.py
+
+subset-v2-check:  ## verify the committed second split is reproduced byte for byte
+	uv run python scripts/make_subset_v2.py --check
+
+ingest-v2:        ## build dev2 then test2 stores (extraction + linking): no answers, no scores
+	uv run python -m memeval.run configs/experiments/v2_ingest_dev2.yaml --ingest-only
+	uv run python -m memeval.run configs/experiments/v2_ingest_test2.yaml --ingest-only
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done

@@ -117,6 +117,34 @@ def make_subset(questions: list[Question], n_dev: int = 50, n_test: int = 150,
     }
 
 
+def make_fresh_subset(questions: list[Question], used: set[str], n_dev: int = 100,
+                      n_test: int = 150, seed: int = 2027) -> dict:
+    """Stratified dev2/test2 split drawn only from questions outside `used` (the original
+    dev and test). Same allocation rule as make_subset; the rest of the pool is kept as
+    spare. Deterministic for a given dataset file, used set and seed."""
+    strata: dict[str, list[str]] = {}
+    for q in sorted(questions, key=lambda q: q.qid):
+        if q.qid not in used:
+            strata.setdefault(q.stratum, []).append(q.qid)
+    sizes = {k: len(v) for k, v in strata.items()}
+    dev_alloc = _largest_remainder(sizes, n_dev)
+    test_alloc = _largest_remainder(sizes, n_test)
+    rng = np.random.default_rng(seed)
+    dev, test, spare = [], [], []
+    for k in sorted(strata):
+        ids = list(strata[k])
+        rng.shuffle(ids)
+        dev += ids[:dev_alloc[k]]
+        test += ids[dev_alloc[k]:dev_alloc[k] + test_alloc[k]]
+        spare += ids[dev_alloc[k] + test_alloc[k]:]
+    return {
+        "seed": seed,
+        "counts": {"dev2": {k: dev_alloc[k] for k in sorted(dev_alloc)},
+                   "test2": {k: test_alloc[k] for k in sorted(test_alloc)}},
+        "dev2": sorted(dev), "test2": sorted(test), "spare": sorted(spare),
+    }
+
+
 def cap_haystack(q: Question, fillers: int, seed: int = 2026) -> Question:
     """A smaller haystack for local runs: every evidence session plus `fillers` other
     sessions drawn at random (seeded per question), in the original date order. The

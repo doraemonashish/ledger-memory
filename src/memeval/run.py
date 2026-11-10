@@ -45,10 +45,10 @@ def git_sha() -> str:
         return "unknown"
 
 
-def frozen() -> bool:
+def frozen(tag: str = "v-frozen") -> bool:
     try:
-        out = subprocess.check_output(["git", "tag", "-l", "v-frozen"], cwd=repo_root(), text=True)
-        return out.strip() == "v-frozen"
+        out = subprocess.check_output(["git", "tag", "-l", tag], cwd=repo_root(), text=True)
+        return out.strip() == tag
     except Exception:
         return False
 
@@ -129,6 +129,10 @@ def main(argv: list[str] | None = None) -> Path:
             and os.environ.get("LEDGER_ALLOW_TEST") != "1"):
         sys.exit("refusing to run the test split before the git tag v-frozen exists "
                  "(tune on dev, freeze configs, then `git tag v-frozen`)")
+    if (split == "test2" and not args.ingest_only and not frozen("v2-frozen")
+            and os.environ.get("LEDGER_ALLOW_TEST2") != "1"):
+        sys.exit("refusing to run test2 before the git tag v2-frozen exists "
+                 "(develop on dev2, freeze the v2 configs, then `git tag v2-frozen`)")
 
     profile = load_profile(cfg.get("profile"))
     llm = LLMClient(profile, root / cfg.get("cache", "cache/llm_cache.db"),

@@ -59,3 +59,28 @@ def test_keep_file_feeds_test_configs_but_not_the_keep_run(tmp_path):
     assert load_config(str(tmp_path / "a.yaml"))["ledger"] == {"use_programs": False,
                                                                "use_time": False}
     assert load_config(str(tmp_path / "b.yaml"))["ledger"] == {}
+
+
+def test_fresh_subset_is_disjoint_and_deterministic():
+    """The second split never reuses a first-split question and is reproducible."""
+    import json
+    from pathlib import Path
+
+    from memeval.data import make_fresh_subset
+
+    root = Path(__file__).resolve().parents[1]
+    data = root / "data/raw/longmemeval_s_cleaned.json"
+    if not data.exists():
+        import pytest
+        pytest.skip("dataset not downloaded")
+    from memeval.data import load_longmemeval
+    first = json.loads((root / "data/subset_ids.json").read_text(encoding="utf-8"))
+    used = set(first["dev"]) | set(first["test"])
+    qs = load_longmemeval(data)
+    a = make_fresh_subset(qs, used)
+    b = make_fresh_subset(qs, used)
+    assert a == b
+    assert len(a["dev2"]) == 100 and len(a["test2"]) == 150
+    assert not (set(a["dev2"]) & set(a["test2"]))
+    assert not ((set(a["dev2"]) | set(a["test2"]) | set(a["spare"])) & used)
+    assert len(a["dev2"]) + len(a["test2"]) + len(a["spare"]) == len(qs) - len(used)
