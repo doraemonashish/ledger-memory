@@ -3,7 +3,8 @@
 Every number here is copied from `results/`, which the harness generates from the raw
 outputs in `runs/` (both committed). The protocol, the systems and my expectations in
 section 4 were written down before any test result existed, and nothing was tuned on a test
-split.
+split. The later ideas in section 11 came from reading the main test's failures, which is why
+they were judged on new questions instead.
 
 **Summary.** On 150 LongMemEval-S test questions, with gpt-4o-mini as the reader for every
 system, Ledger answered **78.7%** correctly within an 8k-token context. The best baseline,
@@ -506,17 +507,21 @@ Failure classes found while building, each with a fix and a regression test
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 78 tests, stub model, fake API
+make test                                        # offline: 89 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
 make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
 make judge-sheet                                 # optional: blind sheet; fill your_label, then
 make judge-score                                 # agreement and kappa: results/main_test/judge_validation.md
+make subset-fresh-check && make ingest-fresh     # section 11: the second split and its stores
+make changes                                     # the three later ideas on dev, then the keep rule
+make test2                                       # the one test2 run (after `git tag test2-frozen`)
 ```
 
 Every model call is cached by request hash. `LEDGER_OFFLINE=1 make results` rebuilds all
 tables from stored outputs without calling a model.
 
-**Measured spend: $28.36** (from `runs/*/usage.jsonl`). The projection for the core plan
+**Measured spend: $41.17** (from `runs/*/usage.jsonl`; the log runs about 5% above the
+bill): $28.36 for sections 1–10 and $12.81 for section 11. The projection for the core plan
 was $24; the same items cost $21.33.
 
 | Item | Cost |
@@ -529,6 +534,8 @@ was $24; the same items cost $21.33.
 | ablations | $1.24 |
 | budget sweep | $1.95 |
 | gpt-4o reader | $7.03 |
+| second split: ingest of 8,814 new sessions (section 11) | $11.06 |
+| second split: later ideas, gpt-4o re-judge, test2 (section 11) | $1.75 |
 
 Wall clock on a laptop (8 question workers, 6 extraction workers): the main test run took
 1 h 37 min, including ingest of 7,093 sessions; the gpt-4o reader run took 6 min.

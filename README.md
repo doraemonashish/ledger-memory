@@ -35,7 +35,8 @@ Ledger is 8.0 points ahead of hybrid retrieval on this test (p = 0.036, or 0.071
 correcting for nine comparisons), which on 150 questions is suggestive rather than settled.
 So I drew 150 more questions the system had never seen and ran it once more: 76.0% against
 66.0%, a 10-point lead (p = 0.014). Over all 300 held-out questions the gap is 9.0 points
-[+4.0, +14.0], p = 0.0007. Every other baseline is behind by a clear margin.
+[+4.0, +14.0], p = 0.0007. Dense retrieval alone (69.3%) is about as close as hybrid; every
+other baseline is behind by a margin that survives the correction.
 
 ## What worked and what didn't
 

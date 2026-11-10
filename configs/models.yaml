@@ -67,7 +67,7 @@ profiles:
       judge:     {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
 
-  # Reader robustness stretch: Sarvam-105B reads, everything else unchanged.
+  # Sarvam-105B as the reader, everything else unchanged. Prepared but not run for EVAL.md.
   sarvam_reader:
     embedder: e5
     roles:

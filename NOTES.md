@@ -185,7 +185,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   EVAL.md now says why each baseline and metric was chosen, as the brief asks.
 - Verified hard requirement 4 end to end: a clean checkout plus the hash-checked data,
   `make results` with LEDGER_OFFLINE=1, reproduces every committed table byte for byte.
-- Reviewer pass (9 Nov), reading the submission as Sarvam would. Fixed: (1) `mem chat` skipped
+- Reviewer pass (9 Nov): read the whole submission the way a reviewer would. Fixed: (1) `mem chat` skipped
   the verifier (an old latency shortcut), contradicting "citations are checked before the
   answer is returned"; chat now runs the same checks. (2) The verifier checks claims, but an
   answer's prose could name things no claim carries; answers now report such names
