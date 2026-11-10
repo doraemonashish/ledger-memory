@@ -1,0 +1,8 @@
+# v1 and v2 on the original 150 test questions, for comparison with the published v1
+# numbers. The v2 ideas came from v1's test failures, so this is not the clean check;
+# test2 is. L comes from the cache.
+extends: main_test.yaml
+name: v2_oldtest
+systems:
+  - {name: L,  type: ledger}
+  - {name: V2, type: ledger, overrides: {"time_offsets": true}}

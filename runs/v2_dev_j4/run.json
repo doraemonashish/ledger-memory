@@ -1,0 +1,53 @@
+{
+  "name": "v2_dev_j4",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_v2_ids.json",
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      }
+    ],
+    "name": "v2_dev_j4",
+    "split": "dev2"
+  },
+  "git_sha": "d2877b9b0fa1f0935dcd00678b6af29ca8d93060",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "835a9d3c3712",
+    "L": "c24a18fd8058"
+  },
+  "n_questions": 100,
+  "started_at": 1794308972.981566
+}

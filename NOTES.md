@@ -233,3 +233,18 @@ small set of changes chosen from the v1 failure analysis, tested on questions v1
 - **Ingest of the new questions:** dev2 3,761 new sessions, 76 min, $4.72; test2 about
   5,000 new sessions. Our usage log runs about 5% above the billed amount ($28.36 logged vs
   $26.87 billed for v1); the cap (47) is checked against the log.
+- **Development results (10 Nov, gpt-4o-mini judge, 150 questions).** v1 (L) 104/150, hybrid
+  retrieval (B4) 111/150. On dev2 alone L 68 vs B4 77; re-judged by the gpt-4o judge, 72 vs 75,
+  so most of that gap was the cheaper judge (several dev2 "losses" are answers with the same
+  content as B4's, e.g. "5 tomato and 3 cucumber plants" for a gold answer of 8). The real
+  misses are again counting across sessions (4 tanks for 3, 1 bike for 2). On the original
+  dev L 36 vs B4 34.
+- **Keep decisions** (`scripts/v2_keep.py`, `results/v2_keep.md`): verifier flagging net +0
+  (on these questions the model check never dropped a claim, so it changes nothing): drop.
+  Assistant routing net +1: drop. Date offsets net +6 (10 won, 4 lost; temporal +3, no type
+  worse than -1): keep. All three together: also +6. **v2 = v1 + date offsets.**
+  Latency in these dev runs is not comparable across variants: unchanged prompts come from
+  the cache in milliseconds.
+- **Frozen** before any test2 answer: branch `frozen-v2`, local tag `v2-frozen`. Next and
+  last: `configs/experiments/v2_test2.yaml` (B4, L, V2 on test2, gpt-4o judge) and
+  `v2_oldtest.yaml` (L, V2 on the original test, for comparison only).
