@@ -156,6 +156,13 @@ blunt for a strong reader; its confidence should flag, not delete.
   injection attacks are not covered. Safeguards built for a 7B model (grounded dates,
   lexical acceptance) cost nothing with gpt-4o-mini; lexical acceptance never fired.
 
+- **Standing instructions.** Retrieval brings back what is similar to the question, so an
+  instruction like "always show code with syntax highlighting" is missed when a later
+  question asks for code without mentioning it. BEAM tests exactly this (EVAL section 12),
+  and I expect Ledger to do badly there. The fix I would try: extract standing instructions
+  and preferences into a small profile that is always in the context, outside the budget
+  given to retrieval.
+
 ## Related systems and sources
 
 Ledger is closest to Zep/Graphiti (Rasmussen et al., 2025), which keeps raw episodes and

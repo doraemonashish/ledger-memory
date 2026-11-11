@@ -155,6 +155,8 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 5 | `make eval` | **The one command**: main test run, ablations, budget sweep, citation audits, judge checks, then every table |
 | 6 | `make results` | Rebuilds every table and plot from `runs/` with the network off (`LEDGER_OFFLINE=1`) |
 | 7 | `make subset-fresh`, `make ingest-fresh`, `make changes`, `make test2` | The second split from the 300 unused questions (dev2 100, test2 150), the later changes and the one test2 run (EVAL.md section 11). test2 is refused before the local tag `test2-frozen` (published as branch `frozen-test2`) |
+| 8 | `make valset` | What the existing runs say about validation sets and choosing questions (`results/valset/`, no model calls) |
+| 9 | `make hard-setup`, `make hard-cost`, `make hard-build`, `make hard-freeze`, `make hard-test` | The evaluations beyond LongMemEval-S (EVAL.md section 12): download and convert FactConsolidation and BEAM, check the stress tests, show the cost, run the build sets, freeze, run each test once. `make hard-more` runs the rest when more credits are available |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
 `ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus
@@ -164,9 +166,10 @@ with the same cache costs nothing and works offline.
 
 Model choices live in `configs/models.yaml` (profiles `openai`, `openai_4o_reader`, `ollama`,
 `ollama_small`, `sarvam_reader`, `stub`) and experiments in `configs/experiments/`. A
-spending guard stops paid calls at `spend_cap_usd` ($47 in `configs/models.yaml`). `make
-check-judge` checks the judge prompts in `src/memeval/judge.py` against the official
-LongMemEval script.
+spending guard stops paid calls at `spend_cap_usd` ($49 in `configs/models.yaml`; set
+`LEDGER_SPEND_CAP` in `.env` to use another cap without editing the file). A run stopped by
+the guard keeps its finished answers and resumes when run again. `make check-judge` checks
+the judge prompts against the official LongMemEval and BEAM code.
 
 ## Runtime and cost
 
@@ -194,6 +197,10 @@ limit, not by money: `scripts/preflight.py --profile openai` reads your real lim
 `estimate_cost.py --limits out/preflight_openai.json` plans with them. At a new account's
 200k tokens a minute, plan on about 11 hours.
 
+The evaluations beyond LongMemEval-S (EVAL.md section 12) are not run yet. `make hard-cost`
+prints their cost from exact token counts: about $6.00 for the build sets and one run of
+each test set (at most $7.00), about $17 more for the remaining systems and larger runs.
+
 ## Repository map
 
 ```text
@@ -201,7 +208,10 @@ src/ledger/     the memory: store, ingest, retrieval, reader, verifier, CLI
 src/memeval/    the harness: data, systems (B0-B6, oracle, Ledger), judge, metrics, stats, report
 configs/        model profiles and experiment configs
 scripts/        data download, splits, preflight, cost estimate, scenario checks, keep-or-drop
-                rules, citation audit, judge validation, the unattended local suite
+                rules, citation audit, judge validation, the unattended local suite, and for
+                section 12: benchmark download and conversion, stress-test generation,
+                validation-set study, subset check
+data/           split ids, pinned hashes, benchmark sources and subsets, stress tests
 tests/          unit, persistence, provenance, regression and end-to-end harness tests,
                 and a fake OpenAI server for the paid code paths
 demo/           the Asha sessions and 13 behaviour scenarios

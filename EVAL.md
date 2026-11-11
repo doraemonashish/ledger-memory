@@ -22,6 +22,11 @@ things to know up front: the fact layer alone accounts for the whole gain over r
 (section 5), and three of the safety components (provenance, supersession, the model
 verifier) add no accuracy on this benchmark; they are there for other reasons.
 
+Section 12 explains why LongMemEval-S is no longer enough to compare strong systems, what
+the runs so far say about validation sets, and three harder evaluations (stress tests on
+real histories, FactConsolidation and BEAM) whose test runs are set up and frozen but not
+yet made.
+
 ## 1. Benchmark and protocol
 
 **Benchmark: LongMemEval-S, cleaned release** (Wu et al., ICLR 2025; cleaned Sep 2025).
@@ -648,3 +653,106 @@ answers was scored. One early check of that pattern printed question texts from 
 also held test2 (question text only, no answers); the pattern itself was set on development
 questions (the original dev, dev2 and the 50 spare questions), and the idea was dropped
 anyway.
+
+## 12. Beyond LongMemEval-S
+
+LongMemEval-S no longer separates strong systems well. Of the 150 test questions, 56 are
+answered right by every one of the 17 system variants that reach 59% or more, and Ledger and
+hybrid retrieval disagree on only 28. A three-point difference would need about 1,600
+paired questions; LongMemEval-S has 500 and the two splits here already use 450. So this
+section adds three harder evaluations, and a study of what the existing runs say about
+validation sets. **The test runs below have not been made yet**; the protocol, the subsets
+and the predictions are fixed in the repository first, as they were for section 4.
+
+**What the existing runs say about validation sets** (`results/valset/`, $0, recomputed
+from `runs/` by `scripts/valset_study.py`):
+
+- Decisions taken on 50 development questions transferred poorly: switching each Ledger
+  component off moved dev and test in the same direction for 5 of 9 components. Only the
+  one large effect (the fact layer: -30 on dev, -11.3 on test) was visible at that size.
+- The date-distance change looked good on 150 development questions (10 won, 4 lost,
+  p 0.18) and did not reproduce on either test set (section 11).
+- The cheaper development judge agreed with gpt-4o on 97% of verdicts, yet moved the
+  Ledger-minus-retrieval gap on dev2 from -3 to -9 points.
+- Choosing a subset from earlier results works only if its score is mapped back through
+  systems scored on the full set: 50 chosen questions then estimate a held-out family of
+  systems to 1.9 points (random stratified 50: 3.2), but their raw score is 14 points off.
+  A chosen subset is a good validation instrument and a poor test.
+
+**The protocol for all three.** Each has a build set and a test set. Build sets are for
+reading items, checking adapters and costs; nothing is tuned on them, and Ledger's prompts
+and `keep.yaml` are not touched. The test configs refuse to run until the local tag
+`hard-frozen` exists. Every test config lists predictions written before the run, and the
+report states which held. Ledger, its reader (gpt-4o-mini) and the 8k budget are the same
+as in section 4.
+
+**1. Stress tests on real histories** (`data/stress/`, `scripts/make_stress.py`). Each
+question sits on a LongMemEval-S history (about 115k tokens) with a few written sessions
+added, separated and followed by real sessions borrowed from other histories, so the written
+sessions are never simply the most recent ones. Each written exchange also continues into a
+real conversation, so written sessions are as long as real ones (median 2,200 tokens): in a
+first version they were about 100 tokens, and the recency baseline, which fills leftover
+budget with any small older session, picked them up by size alone. Six families, each with levels that vary one
+thing on the same history and the same kind of fact:
+
+| Family | Levels | What it tests |
+|---|---|---|
+| chain | a fact changes 1, 3 or 7 times; asked now, and on a date in between | updates, and the past state an overwrite store loses |
+| correction | corrected / back to the first value / withdrawn | corrections and facts that stop being true |
+| injected | 0, 1 or 3 pasted messages claiming a different value | provenance: pasted text must not overwrite the user's facts |
+| lookalike | 0, 2 or 5 other people with the same kind of fact | attribution |
+| count | 2, 4 or 8 mentions across sessions | counting, Ledger's known weak spot (section 8) |
+| twohop | nothing changes / the first step changes / the second does | updates inside a chain of facts |
+
+The right answer and the typical wrong answers (stale value, someone else's value, pasted
+value, miscount) are known from the template, so most answers are scored by rule and the
+report says which share needed a judge. The oracle here reads exactly the written sessions,
+which separates reading errors from retrieval errors. Build: 42 questions on 12 dev
+histories. Test: 168 questions on 48 histories from the two test splits (the questions are
+new; no answer or label of the original questions is read). A further 504 on 144 other
+histories wait for more credits.
+
+**2. FactConsolidation** (MemoryAgentBench, `ai-hyz/MemoryAgentBench`, split
+Conflict_Resolution). A numbered list of short facts in which later facts contradict earlier
+ones, deliberately false about the real world, with single-hop and multi-hop questions about
+the final state. Scored by the benchmark's own rule (the gold answer appears in the
+response). The list is cut into chunks of about 512 tokens, one session each, so later facts
+have later dates. Build: 60 questions on the 6k list; test: all 200 on the 32k list; the 64k
+and 262k lists wait for more credits. This benchmark is outside what Ledger was built for:
+its extractor keeps at most 25 facts per session and skips general knowledge, so I expect it
+not to beat retrieval here, and multi-hop to stay below 30% for every system (the benchmark's
+authors report multi-hop far below single-hop for every method they tried).
+
+**3. BEAM** (`Mohammadta/BEAM`, ICLR 2026). Long user-assistant conversations, 20 questions
+each over ten abilities (abstention, contradictions, event order, extraction, instruction
+and preference following, updates, multi-session reasoning, summaries, time), each scored
+against a rubric by a judge model with BEAM's own prompt (checked against its code by
+`make check-judge`) and BEAM's own judge model, gpt-4.1-mini. Event-order questions are
+scored by the order of the listed items, as in BEAM's code. Test: one 100K conversation from
+each of the eight subject categories, drawn with a fixed seed (160 questions, 16 per
+ability); build: one more conversation. The other 11 conversations are scored with hybrid
+retrieval only, which costs little, and `scripts/subset_check.py` shows whether the eight
+test conversations are typical of the 19. The 500K, 1M and 10M splits are prepared the same
+way for later.
+
+**Predictions** (in the configs; the report checks them). Among them: the stress-test oracle
+scores 90 or more (the items are answerable) and recency 15 or less (the written sessions are
+not the newest); on "value on an earlier date", the overwrite baseline stays below 40 and
+Ledger is at least 20 points above it; Ledger holds at 85 or more whatever the number of
+pasted messages; counting falls by at least 10 points from 2 to 8 mentions; on BEAM, Ledger
+is at least level with retrieval and at least 5 points ahead on updates, while instruction
+following, preference following, event order and summaries stay below 40, because nothing in
+Ledger keeps standing instructions in context.
+
+**Cost.** `make hard-cost` computes it from exact token counts and the rates measured in
+section 4: about $6.00 (at most $7.00) for the build sets and one test run of each with the
+systems listed under `make hard-test`, and about $17 more for the remaining systems and the
+larger sets. Predictions that involve a system not run yet show as not checked.
+
+**Limits.** The stress items are written from templates: they test specific behaviour
+precisely but read less naturally than real conversations, and every family shares the same
+sentence frames. BEAM's rubrics and its gold answers occasionally disagree (one temporal
+question's gold says four weeks and its rubric eight); scoring follows the rubric, as BEAM
+does. The BEAM 10M adapter follows BEAM's loader and has not yet been run on the real file.
+With one conversation per category, BEAM differences between categories are not
+interpretable, only overall and per-ability ones.

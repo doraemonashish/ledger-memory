@@ -255,3 +255,42 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   try together with a premise check.
 - Spend today $12.81 by the log; $41.17 for everything. The log runs about 5% above the bill
   ($28.36 logged vs $26.87 billed for the first round).
+
+## 2026-11-11
+
+- Feedback from someone who looked at the work: LongMemEval is getting saturated; pick
+  harder evaluations, choose samples carefully, and think about what makes a good
+  validation set. Started by asking what the runs I already have say ($0):
+  56 of 150 test questions are answered right by all 17 strong variants, Ledger and
+  retrieval disagree on 28, and a 3-point difference would need ~1,600 paired questions.
+- Dev-to-test transfer of the ablations was weak (same sign for 5 of 9); only the fact
+  layer's effect was large enough to see on 50 questions. The date-distance change was the
+  same story. The cheaper dev judge agreed with gpt-4o on 97% of verdicts but moved the dev2
+  gap by 6 points.
+- My first guess was that choosing "hard" questions from old results would not help. A
+  rough pilot seemed to agree. The proper version (`scripts/valset_study.py`) says the
+  opposite once the subset's score is mapped back through systems scored on everything: 50
+  chosen questions estimate a hidden family of systems to 1.9 points, random 50 to 3.2. Read
+  raw they are 14 points off. Wrote it up the way the numbers came out.
+- Chose three harder evaluations: stress tests built on real LongMemEval histories (I can
+  vary one factor at a time on the same history), FactConsolidation (updates at scale,
+  outside what Ledger is built for, a boundary check) and BEAM (ten abilities, long
+  conversations, its own rubric judge).
+- First stress-test draft put the written sessions at the end of the history; then recency
+  alone would find them. Real sessions from other histories now sit between them and after
+  them (at least 10k tokens after the last one). The stub run still showed recency with the
+  evidence in context for 88% of questions: the written sessions were ~100 tokens, and the
+  packer fills leftover budget with any small older session. Each written exchange now
+  continues into a real conversation (median 2,200 tokens per written session); recency's
+  share fell to 6%.
+- BEAM details that cost time: the evidence ids come in five shapes (nested lists, dicts,
+  none); 43 assistant messages also carry the generation marker; one gold answer disagrees
+  with its rubric. BEAM's code judges with gpt-4.1-mini, so the BEAM runs do too.
+- FactConsolidation: every fact parses into one of 41 sentence templates (two are the
+  data's own misspellings); 26 of the 100 single-hop questions at 6k ask about a fact
+  stated once, a free control group.
+- Everything is set up and checked offline with the stub model (all three build sets and the
+  BEAM test/pool runs end to end, 16 new unit tests, committed results rebuild unchanged).
+  Cost from exact token counts: about $6.00 for the build sets and one run of each test,
+  at most $7.00, so a few systems wait for more credits.
+  Not run with a real model yet.
