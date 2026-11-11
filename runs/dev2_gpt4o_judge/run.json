@@ -41,7 +41,7 @@
     "name": "dev2_gpt4o_judge",
     "split": "dev2"
   },
-  "git_sha": "d2877b9b0fa1f0935dcd00678b6af29ca8d93060",
+  "git_sha": "75cd602e57a8ab340d9fb97a8379db61f35eb63c",
   "frozen": true,
   "profile": "openai",
   "system_hashes": {

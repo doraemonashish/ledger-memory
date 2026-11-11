@@ -1,6 +1,6 @@
 # Results: ablations
 
-Split `test` · 150 questions · profile `openai` · git `dd896ceb` · frozen: True
+Split `test` · 150 questions · profile `openai` · git `214cb63c` · frozen: True
 
 ## Main results
 

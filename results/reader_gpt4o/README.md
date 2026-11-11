@@ -1,6 +1,6 @@
 # Results: reader_gpt4o
 
-Split `test` · 150 questions · profile `openai_4o_reader` · git `eaa7b5af` · frozen: True
+Split `test` · 150 questions · profile `openai_4o_reader` · git `bf33d77a` · frozen: True
 
 ## Main results
 

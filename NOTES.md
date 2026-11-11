@@ -154,7 +154,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 - Confirmation on dev (kept combination: analysis and programs off): 72.0% (36/50) vs 74.0%
   all-on: net -1, under the pre-set two-question threshold, so test runs use it. Dropping
   analysis alone had scored 80%: an interaction or noise at n=50; left to the test ablations.
-- Test day (frozen at dd896ce, 11:58 IST; first test run 12:12; gpt-4o reader experiment
+- Test day (frozen at 214cb63, 11:58 IST; first test run 12:12; gpt-4o reader experiment
   declared at 12:06, before any test result). Main test, 150 q, gpt-4o-mini reader: L 78.7,
   oracle 80.0, B4 70.7, B3 69.3, B4P 67.3, B6 59.3, B1 56.0 (reproduces the published 55.4
   for gpt-4o-mini full context). L vs B4 +8.0, p 0.036, Holm 0.071: suggestive, not proven.

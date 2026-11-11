@@ -1,6 +1,6 @@
 # Keep-or-drop decisions (keep_dev)
 
-Dev questions with every variant judged; budget 8000; profile openai; git 405c5b73. Rule: see scripts/keep_plan.py.
+Dev questions with every variant judged; budget 8000; profile openai; git 62698167. Rule: see scripts/keep_plan.py.
 
 | Component | Rule | L acc % | without % | helped (b) | hurt (c) | net | diff, points [95% CI] | McNemar p | target types net | scenarios | $/query change | Decision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

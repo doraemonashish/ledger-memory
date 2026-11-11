@@ -48,11 +48,11 @@ across the 7 strata): 50 for development, 150 for test.
 only.
 - The harness refuses to run the test split until the git tag `v-frozen` exists
   (`make freeze`).
-- The tag points at `dd896ce`, committed at 11:58 IST on 8 Nov. The remote rejects tag
+- The tag points at `214cb63`, committed at 11:58 IST on 8 Nov. The remote rejects tag
   pushes, so the same commit is published as branch `frozen`.
 - The first test run started at 12:12 IST. Every results table records the commit it ran
   from and `frozen: True`.
-- The secondary experiment (section 4) was declared in `eaa7b5a` at 12:06 IST, before any
+- The secondary experiment (section 4) was declared in `bf33d77` at 12:06 IST, before any
   test result existed. That commit adds only a config and a fix to the cost estimator; the
   system code is the frozen code.
 

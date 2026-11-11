@@ -1,5 +1,5 @@
 # Written by scripts/keep_plan.py from runs/keep_dev on 2026-11-08 11:53. Decided on dev only, before freezing.
-decided_by: keep_dev @ 405c5b73 (openai)
+decided_by: keep_dev @ 62698167 (openai)
 ledger:
   use_facts: true
   use_time: true

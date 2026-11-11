@@ -1,6 +1,6 @@
 # Results: test2
 
-Split `test2` · 150 questions · profile `openai` · git `685423bb` · frozen: True
+Split `test2` · 150 questions · profile `openai` · git `09ab4377` · frozen: True
 
 ## Main results
 

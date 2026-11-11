@@ -83,7 +83,7 @@
     "name": "ingest_test2",
     "split": "test2"
   },
-  "git_sha": "6ceaa5bcaa7374ae037f15954c4ecb7ccfcfc2dd",
+  "git_sha": "a6dbc6930685b9743d5d52fb440590569c6d3247",
   "frozen": true,
   "profile": "openai",
   "system_hashes": {},

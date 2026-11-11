@@ -1,6 +1,6 @@
 # Results: dev_smoke
 
-Split `dev` · 20 questions · profile `openai` · git `405c5b73` · frozen: False
+Split `dev` · 20 questions · profile `openai` · git `62698167` · frozen: False
 
 ## Main results
 

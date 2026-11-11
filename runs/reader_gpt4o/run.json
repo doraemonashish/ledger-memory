@@ -41,7 +41,7 @@
     "name": "reader_gpt4o",
     "split": "test"
   },
-  "git_sha": "eaa7b5af59315db3c0e7ca761fbdc80106e728b2",
+  "git_sha": "bf33d77af6780bcedbe6899106171ab63a070314",
   "frozen": true,
   "profile": "openai_4o_reader",
   "system_hashes": {

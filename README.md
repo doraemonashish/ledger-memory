@@ -102,6 +102,8 @@ LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the ra
 ```
 
 The last command reproduces the committed tables exactly (checked from a clean checkout).
+On Windows, `git status` may then list rebuilt files as modified; that is line endings only,
+and `git diff` shows no change. The plots can differ by a few pixels with different fonts.
 The stub model only exercises the mechanics; for real answers use `make demo`.
 
 ## Using the memory
