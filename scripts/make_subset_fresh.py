@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from memeval.data import file_sha256, load_longmemeval, make_fresh_subset
+from memeval.data import file_sha256, load_longmemeval, make_fresh_subset  # noqa: E402
 
 
 def main() -> None:

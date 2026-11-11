@@ -61,7 +61,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
     counts only if the conversation uses it as a name) and near-verbatim claims (85% of
     content words and every number present in the cited turns) are now accepted without a
     model call. This also cuts verifier cost. Whether the model verifier helps at all is
-    measured on dev with gpt-4o-mini (L vs L-A4) before freezing.
+    measured on dev with gpt-4o-mini (with and without it) before freezing.
   - "last Sunday" said on a Wednesday became "7 days ago": extraction now copies the literal
     time phrase and code resolves it, overriding the model's arithmetic.
   - the reader found both correct dates and answered "13 days" (truth: 44), and listed four
@@ -87,6 +87,9 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   types; safety may cost at most 1; cost-savers must not lose; core parts stay unless
   removing them gains >= 2) and writes configs/experiments/keep.yaml, which test runs read.
   The rule's commit precedes the results, so it is pre-registered in git history.
+
+## 2026-11-08
+
 - Overnight local suite, scenarios: 23/27 (from 15/21). Fixed by earlier changes: the
   half-marathon date, the preference answer, the plant count (programs on: 4; off: "three")
   and the book total (on: 1,950; off: 2,050); as-of, isolation and the forwarded-message
@@ -176,6 +179,9 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 - Judge vs my blind labels on 50 answers: 96% agreement, kappa 0.92; both disagreements
   are the judge being stricter (one is a plain error on a "30 days" answer). Known-label
   answers 34/36. Total spend $28.36 of the $45 cap.
+
+## 2026-11-09
+
 - Checked the submission against the brief, line by line. Two fixes, neither touching the
   harness or any result: (1) the `mem` CLI built Ledger with the code defaults (query
   analysis and answer programs on), so the demo ran a configuration the evaluation had
@@ -185,17 +191,17 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   EVAL.md now says why each baseline and metric was chosen, as the brief asks.
 - Verified hard requirement 4 end to end: a clean checkout plus the hash-checked data,
   `make results` with LEDGER_OFFLINE=1, reproduces every committed table byte for byte.
-- Reviewer pass (9 Nov): read the whole submission the way a reviewer would. Fixed: (1) `mem chat` skipped
-  the verifier (an old latency shortcut), contradicting "citations are checked before the
-  answer is returned"; chat now runs the same checks. (2) The verifier checks claims, but an
-  answer's prose could name things no claim carries; answers now report such names
-  (`uncited`, shown by `mem ask` and `mem trace`). Applied after the fact to the frozen test
-  outputs: 130/140 Ledger answers have every name in a claim; 7 of the 10 others are advice
-  answers naming new suggestions; hybrid RAG shows the same pattern, so it is the reader's
-  writing, not memory. Neither change touches scored outputs. (3) Docs: why LongMemEval and
-  not LoCoMo (LoCoMo histories fit in context), B6 is the Mem0 design not the product,
-  related systems (Zep, Eywa, Mem0, MemGPT, Agent Zero Memory) in DESIGN, a no-key
-  five-minute check in the README. Removed a Windows home path from one error log.
+- Reviewer pass: read the whole submission the way a reviewer would. Fixed: (1) `mem chat`
+  skipped the verifier (an old latency shortcut), contradicting "citations are checked
+  before the answer is returned"; chat now runs the same checks. (2) The verifier checks
+  claims, but an answer's prose could name things no claim carries; answers now report such
+  names (`uncited`, shown by `mem ask` and `mem trace`). Applied after the fact to the
+  frozen test outputs: 130/140 Ledger answers have every name in a claim; 7 of the 10 others
+  are advice answers naming new suggestions; hybrid RAG shows the same pattern, so it is the
+  reader's writing, not memory. Neither change touches scored outputs. (3) Docs: why
+  LongMemEval and not LoCoMo (LoCoMo histories fit in context), B6 is the Mem0 design not
+  the product, related systems (Zep, Eywa, Mem0, MemGPT, Agent Zero Memory) in DESIGN, a
+  no-key five-minute check in the README. Removed a Windows home path from one error log.
 
 ## 2026-11-10
 

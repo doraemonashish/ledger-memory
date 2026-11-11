@@ -244,7 +244,7 @@ def main() -> None:
     print(f"\n{'experiment':<14}{'q':>4}{'calls':>9}{'M tok in':>10}{'M tok out':>10}"
           f"{'cost $':>9}{'min @limits':>13}{'min @workers':>14}  bound")
     tot_usd = tot_t = 0.0
-    for name, nq, M, usd, tmin, lmin, mj in rows:
+    for name, nq, M, usd, tmin, lmin, _ in rows:
         calls = sum(M.calls.values())
         tin = sum(M.tin.values()) / 1e6
         tout = sum(M.tout.values()) / 1e6

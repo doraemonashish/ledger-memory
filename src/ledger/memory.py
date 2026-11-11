@@ -22,10 +22,10 @@ from .assemble import TurnRec, pack_units, render_excerpts
 from .embed import make_embedder
 from .index import build_rounds, build_turns
 from .llm import JSONOutputError, LLMClient
+from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
 from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
-from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
 from .temporal import days_before, fmt_day, in_window, parse_date, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
@@ -314,15 +314,15 @@ class Ledger:
         valid_pairs = set(pairs)
         links, supersede, done = [], [], set()
         data = res.data if isinstance(res.data, dict) else {}
-        for l in data.get("links", []) or []:
-            if not isinstance(l, dict):
+        for link in data.get("links", []) or []:
+            if not isinstance(link, dict):
                 continue
-            nv, ov = str(l.get("new", "")).strip(), str(l.get("old", "")).strip()
+            nv, ov = str(link.get("new", "")).strip(), str(link.get("old", "")).strip()
             i = inv_new.get(nv, by_text_new.get(_norm(nv)))
             fid = inv_old.get(ov, by_text_old.get(_norm(ov)))
             if i is None or fid is None or (i, fid) not in valid_pairs:
                 continue
-            label = str(l.get("label", "")).upper()
+            label = str(link.get("label", "")).upper()
             links.append({"new_fid": facts[i]["fid"], "old_fid": fid, "label": label})
             if label == "UPDATES" and fid not in done:
                 supersede.append({"old_fid": fid, "new_fid": facts[i]["fid"], "valid_to": day})

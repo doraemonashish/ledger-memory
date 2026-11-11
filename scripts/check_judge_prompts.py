@@ -25,7 +25,7 @@ def norm(s: str) -> str:
 def main() -> None:
     src = sys.argv[1] if len(sys.argv) > 1 else None
     text = Path(src).read_text(encoding="utf-8") if src else urllib.request.urlopen(URL, timeout=30).read().decode()
-    upstream = norm(text)
+    upstream = norm(text.replace("{}", " "))
     missing = 0
     for key, prompt in PROMPTS.items():
         for sent in re.split(r"(?<=[.?])\s+", norm(prompt.replace("{}", " "))):

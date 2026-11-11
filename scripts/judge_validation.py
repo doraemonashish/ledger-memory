@@ -57,7 +57,7 @@ def sheet(run_dir: Path, n: int, seed: int) -> None:
     d = out_dir(meta)
     key = {}
     with open(d / "judge_labels.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["item", "question", "gold_answer", "response", "your_label"])
         for i, j in enumerate(pick, 1):
             q = qs[j.qid]

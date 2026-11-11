@@ -141,6 +141,7 @@ def test_json_mode_tolerates_a_missing_list(tmp_path, monkeypatch):
     from dataclasses import replace
 
     from fake_openai import FakeOpenAI
+
     from ledger.config import load_profile
     from ledger.llm import LLMClient
     fake = FakeOpenAI()                      # replies without a "calc" key

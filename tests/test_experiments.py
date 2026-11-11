@@ -12,7 +12,6 @@ from ledger.temporal import days_before
 from ledger.types import Claim
 from ledger.verify import verify
 
-
 # ---------- Indic keyword search
 
 def test_hindi_words_are_indexed_whole(tmp_path):

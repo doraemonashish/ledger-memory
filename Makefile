@@ -2,6 +2,8 @@
 PROFILE ?= openai
 DEMO = LEDGER_HOME=out/demo uv run mem
 RUNS = $(wildcard runs/*/run.json)
+# scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
+SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
@@ -47,7 +49,7 @@ keep-dev:         ## leave-one-out run on dev: what each Ledger component contri
 	uv run python -m memeval.run configs/experiments/keep_dev.yaml
 
 keep-plan:        ## apply the pre-registered keep/drop rule; writes configs/experiments/keep.yaml
-	uv run python scripts/keep_plan.py runs/keep_dev --scenarios out/scenarios/openai/report.json
+	uv run python scripts/keep_plan.py runs/keep_dev --scenarios $(SCENARIOS)
 
 freeze:           ## freeze configs before any test run
 	git tag v-frozen && echo "tagged v-frozen at $$(git rev-parse --short HEAD)"
@@ -89,7 +91,7 @@ eval-local-dev:   ## 7 real dev questions, small haystacks, every system + judge
 preflight:        ## check a profile end to end before spending: key, schemas, live calls, limits
 	uv run python scripts/preflight.py --profile $(PROFILE)
 
-scenarios:        ## behaviour tests: 9 hand-written histories, one memory skill each
+scenarios:        ## behaviour tests: 13 hand-written histories, one memory skill each
 	uv run python scripts/scenario_check.py --profile $(PROFILE)
 
 estimate:         ## projected $ and wall-clock for the paid plan (exact input token counts)

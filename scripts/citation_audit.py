@@ -43,8 +43,6 @@ from memeval.judge import judge_one  # noqa: E402
 from memeval.results import load_judged, run_meta  # noqa: E402
 from memeval.systems import strip_question_sessions  # noqa: E402
 
-CONDITIONS = ["full", "erased", "cited_only", "no_gold"]
-
 
 def audit_one(llm, judge_role, q, judged, programs: bool) -> dict | None:
     ans = judged.answer

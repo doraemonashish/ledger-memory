@@ -189,7 +189,7 @@ def build_report(run_dir: str | Path) -> Path:
 
     # ------------------------------------------------- per-question CSV + hyps
     with (out / "per_question.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["system", "budget", "qid", "qtype", "abstention", "correct", "abstain",
                     "ev_session_recall", "cite_prec_session", "context_tokens", "usd"])
         for (s, b), rows in sorted(groups.items(), key=lambda kv: str(kv[0])):
@@ -205,6 +205,23 @@ def build_report(run_dir: str | Path) -> Path:
                 f.write(json.dumps({"question_id": r["qid"], "hypothesis": r["text"]}) + "\n")
     print(f"report: {out}/README.md")
     return out
+
+
+def _save_png(fig, path: Path) -> None:
+    """Write the figure unless the file already holds the same picture. PNG compression
+    differs between platforms, so a rebuild would otherwise rewrite identical plots."""
+    import io
+
+    from PIL import Image, ImageChops
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", facecolor=SURFACE)
+    if path.exists():
+        with Image.open(path) as old, Image.open(io.BytesIO(buf.getvalue())) as new:
+            a, b = old.convert("RGBA"), new.convert("RGBA")
+            if a.size == b.size and ImageChops.difference(a, b).getbbox() is None:
+                return
+    path.write_bytes(buf.getvalue())
 
 
 def _plot_risk(curves: dict, path: Path) -> None:
@@ -233,7 +250,7 @@ def _plot_risk(curves: dict, path: Path) -> None:
     ax.legend(frameon=False, fontsize=8.5, labelcolor=INK2)
     ax.set_title("Most confident answers first", color=INK, fontsize=11, loc="left")
     fig.tight_layout()
-    fig.savefig(path, facecolor=SURFACE)
+    _save_png(fig, path)
     plt.close(fig)
 
 
@@ -274,7 +291,7 @@ def _plot_sweep(sweep: dict, groups: dict, path: Path, order: list[str]) -> None
     ax.legend(frameon=False, fontsize=8.5, labelcolor=INK2, loc="lower right")
     ax.set_title("Accuracy at each context budget", loc="left", fontsize=11, color=INK)
     fig.tight_layout()
-    fig.savefig(path, facecolor=SURFACE)
+    _save_png(fig, path)
     plt.close(fig)
 
 

@@ -232,10 +232,6 @@ class Store:
                 out[r["tid"]] = r
         return out
 
-    def session_turns(self, ns: str, sid: str) -> list[sqlite3.Row]:
-        return self.db.execute("SELECT * FROM turns WHERE ns=? AND sid=? ORDER BY idx",
-                               (ns, sid)).fetchall()
-
     def rounds(self, ns: str) -> list[sqlite3.Row]:
         return self.db.execute("SELECT * FROM rounds WHERE ns=? ORDER BY ts, sid, rid",
                                (ns,)).fetchall()
@@ -254,17 +250,6 @@ class Store:
     def facts(self, ns: str, current_only: bool = False) -> list[sqlite3.Row]:
         q = "SELECT * FROM facts WHERE ns=?" + (" AND superseded_by IS NULL" if current_only else "")
         return self.db.execute(q + " ORDER BY mentioned_at, fid", (ns,)).fetchall()
-
-    def facts_by_id(self, ns: str, fids: Iterable[str]) -> dict[str, sqlite3.Row]:
-        fids = list(dict.fromkeys(fids))
-        out: dict[str, sqlite3.Row] = {}
-        for i in range(0, len(fids), 500):
-            chunk = fids[i:i + 500]
-            q = ",".join("?" * len(chunk))
-            for r in self.db.execute(f"SELECT * FROM facts WHERE ns=? AND fid IN ({q})",
-                                     (ns, *chunk)):
-                out[r["fid"]] = r
-        return out
 
     def fact_chain(self, ns: str, fid: str) -> list[sqlite3.Row]:
         """All versions of a fact, oldest first, following supersession both ways."""

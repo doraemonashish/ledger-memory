@@ -210,10 +210,11 @@ the 150 test questions, with context budgets of 2k to 32k tokens:
 - More context stops helping after 8–16k. At 32k, both Ledger and retrieval lose
   accuracy, and retrieval's session-level citation precision falls from 94.9% to 86.6%.
 - **On these 50 questions, Ledger and hybrid retrieval are indistinguishable at every
-  budget.** Paired differences range from −4 to +2 points, all p ≥ 0.75. These 50 happen
-  to favour B4 (82% for B4 against 70.7% on all 150). The subset is balanced across types,
-  so only 17 of its 50 questions are multi-session or temporal, the types where Ledger gains
-  most; in the full test set it is 74 of 150. My reading is that
+  budget.** At equal budgets they are within 4 points of each other. Paired, Ledger at 8k
+  minus hybrid retrieval at each budget ranges from −4 to +2 points, all p ≥ 0.75.
+- These 50 happen to favour B4 (82% for B4 against 70.7% on all 150). The subset is
+  balanced across types, so only 17 of its 50 questions are multi-session or temporal, the
+  types where Ledger gains most; in the full test set it is 74 of 150. My reading is that
   Ledger's advantage over good retrieval is real but modest, and concentrated in those two
   types.
 
@@ -252,9 +253,9 @@ harnesses and all 500 questions, so they are indicative only.
 | Exabase (2026) | newer models | 96.4% |
 
 Ledger's 78.7% with gpt-4o-mini and 86.0% with gpt-4o are in line with the best
-published results for the same readers. Our own full-context baseline (56.0%) reproduces the published 55.4%,
-which suggests the harness is not inflating scores. Systems with newer readers report
-higher numbers.
+published results for the same readers. Our own full-context baseline (56.0%) reproduces
+the published 55.4%, which suggests the harness is not inflating scores. Systems with newer
+readers report higher numbers.
 
 ## 5. What each component contributes
 

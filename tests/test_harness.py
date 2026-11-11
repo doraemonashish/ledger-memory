@@ -16,7 +16,7 @@ def test_fixture_experiment_end_to_end(tmp_path, monkeypatch):
                    .replace("cache/fixture_cache.db", str(tmp_path / "cache.db"))
                    .replace("stores/fixture", str(tmp_path / "stores")), encoding="utf-8", newline="\n")
     run_dir = runmod.main([str(cfg)])
-    answers = [json.loads(l) for l in (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
+    answers = [json.loads(line) for line in (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
     systems = {a["system"] for a in answers}
     assert systems == {"B0", "B1", "B1t", "B2", "B3", "B4", "B4P", "B5", "B6", "L", "O"}
     assert not (run_dir / "errors.jsonl").exists(), (run_dir / "errors.jsonl").read_text(encoding="utf-8")

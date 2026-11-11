@@ -47,12 +47,14 @@ def test_dotenv_tolerates_bom_and_reports_shadowed_keys(tmp_path, monkeypatch):
     env.write_bytes("﻿OPENAI_API_KEY=sk-from-file\nOTHER='x'\n".encode("utf-8"))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OTHER", raising=False)
-    C.DOTENV_LOADED.clear(); C.DOTENV_SHADOWED.clear()
+    C.DOTENV_LOADED.clear()
+    C.DOTENV_SHADOWED.clear()
     C.load_dotenv(env)
     import os
     assert os.environ["OPENAI_API_KEY"] == "sk-from-file" and os.environ["OTHER"] == "x"
     monkeypatch.setenv("OPENAI_API_KEY", "sk-old-windows-key")
-    C.DOTENV_LOADED.clear(); C.DOTENV_SHADOWED.clear()
+    C.DOTENV_LOADED.clear()
+    C.DOTENV_SHADOWED.clear()
     C.load_dotenv(env)
     assert os.environ["OPENAI_API_KEY"] == "sk-old-windows-key"
     assert "OPENAI_API_KEY" in C.DOTENV_SHADOWED

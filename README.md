@@ -46,12 +46,12 @@ other baseline is behind by a margin that survives the correction.
 | Extracting typed, dated facts from each session and retrieving them next to the raw turns | Carries the whole gain: without it Ledger drops to 67.3%, level with plain retrieval |
 | Hybrid keyword + embedding retrieval over whole question-answer rounds | Finds the evidence 99.8% of the time; reading it is now the weak step |
 | Chain-of-Note reading (notes on each excerpt before answering) | Small gain (+2), but the reader refuses less often when it should |
-| Provenance (pasted text is never treated as the user's own words) | No accuracy change on LongMemEval; it is the only thing that stops the injection scenarios (3/3 vs 0/3) |
-| Supersession links and a citation verifier | No accuracy change; they buy fact history and checked citations |
+| Provenance (pasted text is never treated as the user's own words) | No accuracy gain on LongMemEval (2 points higher without it, not significant); it is the only thing that stops the injection scenarios (3/3 vs 0/3) |
+| Supersession links and a citation verifier | No accuracy gain (each 2 points higher switched off, not significant); they buy fact history and checked citations |
 | Query rewriting, and answer programs (the model states arithmetic, code computes it) | Rewriting cost 3 dev questions and programs gained none, so both were dropped before the test |
 | Later: keep claims the verifier rejects, flagged, instead of dropping them | No effect on 150 dev questions; the verifier never dropped a claim there |
 | Later: more raw text for questions about what the assistant said | +1 question on dev, dropped |
-| Later: show each date's distance from the question date, computed in code | +6 on dev, even on the fresh questions: it helps counting and date questions but the reader stops refusing questions it can't answer |
+| Later: show each date's distance from the question date, computed in code | +6 on dev, but no gain on test (2 questions down on the fresh test2, 2 up on the main test): it helps counting and date questions, but the reader stops refusing questions it can't answer |
 | Keyword search for Hindi and other Indic scripts | Was broken (words split at vowel signs, Indic query words dropped); fixed |
 
 What I would try next: count items in code instead of asking the model to count, and check
@@ -65,7 +65,7 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 
 ```bash
 git clone https://github.com/doraemonashish/ledger-memory && cd ledger-memory
-cp .env.example .env            # add OPENAI_API_KEY
+cp .env.example .env            # add OPENAI_API_KEY (or: uv run python scripts/set_key.py, input hidden)
 make setup                      # pinned deps + local e5 embeddings, downloads and hash-checks LongMemEval
 make test                       # offline tests (stub model and a fake OpenAI server)
 make demo                       # cross-session demo with restarts (gpt-4o-mini)
@@ -87,7 +87,7 @@ Before spending anything, these run locally (Ollama) and again with the key:
 
 ```bash
 uv run python scripts/preflight.py --profile ollama     # key, schemas, live calls, context window
-uv run python scripts/scenario_check.py --profile ollama --variants all   # 9 behaviour tests
+uv run python scripts/scenario_check.py --profile ollama --variants all   # 13 behaviour scenarios
 uv run python -m memeval.run configs/experiments/local_dev.yaml           # 7 real questions, every system
 uv run python scripts/estimate_cost.py                  # projected $ and hours for the paid plan
 ```
@@ -101,10 +101,9 @@ make demo PROFILE=stub            # cross-session demo with restarts, determinis
 LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the raw outputs in runs/
 ```
 
-The last command reproduces the committed tables exactly (checked from a clean checkout).
-On Windows, `git status` may then list rebuilt files as modified; that is line endings only,
-and `git diff` shows no change. The plots can differ by a few pixels with different fonts.
-The stub model only exercises the mechanics; for real answers use `make demo`.
+The last command reproduces the committed tables exactly: from a clean checkout, `git
+status` shows nothing changed afterwards. The stub model only exercises the mechanics; for
+real answers use `make demo`.
 
 ## Using the memory
 
@@ -127,15 +126,20 @@ A session file is `{"date": "2026-10-03T19:10", "turns": [{"role": "user", "cont
 (or a list of them). Memory lives in `~/.ledger/ledger.db` (override with `LEDGER_HOME` or
 `--db`). The trace also lists any names the answer mentions that none of its claims back.
 
-From Python:
+From Python, reading the same memory with the same settings as the CLI:
 
 ```python
+from pathlib import Path
+
+from ledger.cli import cli_config          # the evaluated settings (keep.yaml)
 from ledger.config import load_profile
 from ledger.llm import LLMClient
 from ledger.memory import Ledger
 from ledger.store import Store
 
-led = Ledger(Store("ledger.db"), LLMClient(load_profile("openai"), "llm_cache.db"))
+home = Path.home() / ".ledger"
+llm = LLMClient(load_profile("openai"), home / "llm_cache.db")
+led = Ledger(Store(home / "ledger.db"), llm, cli_config())
 ans = led.answer("asha", "Which shoes did you recommend?", "2026-11-07T10:00", budget=8000)
 print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 ```
@@ -158,10 +162,11 @@ LongMemEval-format hypothesis files in `results/<name>/hyp/` for the official sc
 resume where they stopped. Every model call is cached in `cache/llm_cache.db`, so a rerun
 with the same cache costs nothing and works offline.
 
-Model choices live in `configs/models.yaml` (profiles `openai`, `ollama`, `sarvam_reader`,
-`stub`) and experiments in `configs/experiments/`. A spending guard stops paid calls at
-`spend_cap_usd` ($47 in `configs/models.yaml`). `make check-judge` diffs the judge prompts
-in `src/memeval/judge.py` against the official LongMemEval script.
+Model choices live in `configs/models.yaml` (profiles `openai`, `openai_4o_reader`, `ollama`,
+`ollama_small`, `sarvam_reader`, `stub`) and experiments in `configs/experiments/`. A
+spending guard stops paid calls at `spend_cap_usd` ($47 in `configs/models.yaml`). `make
+check-judge` checks the judge prompts in `src/memeval/judge.py` against the official
+LongMemEval script.
 
 ## Runtime and cost
 

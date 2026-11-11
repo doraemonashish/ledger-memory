@@ -9,7 +9,6 @@ from typing import Any
 
 import yaml
 
-
 DOTENV_LOADED: set[str] = set()     # keys taken from .env
 DOTENV_SHADOWED: set[str] = set()   # keys in .env ignored because the environment already had them
 
