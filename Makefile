@@ -5,6 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
+.PHONY: hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -119,6 +120,40 @@ changes:          ## the later changes on dev and dev2, the gpt-4o re-judge, the
 test2:            ## the one test2 run (needs the local tag test2-frozen), then the same change on the main test
 	uv run python -m memeval.run configs/experiments/test2.yaml
 	uv run python -m memeval.run configs/experiments/changes_test.yaml
+
+hard-setup:       ## benchmarks beyond LongMemEval-S: download (7 MB), convert, check pins
+	uv sync --extra dev --extra local --extra hard
+	uv run python scripts/download_hard.py
+	uv run python scripts/prepare_hard.py
+	uv run python scripts/make_stress.py --check
+
+hard-check:       ## the committed subsets and stress files are reproduced exactly
+	uv run python scripts/prepare_hard.py --check
+	uv run python scripts/make_stress.py --check
+
+hard-cost:        ## projected $ for the runs below, from exact token counts ($0)
+	uv run python scripts/hard_cost.py
+
+hard-build:       ## build sets: inspect items and reports freely (about $1.20)
+	uv run python -m memeval.run configs/experiments/stress_build.yaml
+	uv run python -m memeval.run configs/experiments/beam_build.yaml
+	uv run python -m memeval.run configs/experiments/fc_build.yaml
+
+hard-freeze:      ## freeze before any of the test runs below
+	git tag hard-frozen && echo "tagged hard-frozen at $$(git rev-parse --short HEAD)"
+
+hard-test:        ## each test set once, the systems that fit the current credits (about $5)
+	uv run python -m memeval.run configs/experiments/stress_test.yaml --systems B2,B4,B6,L,O
+	uv run python -m memeval.run configs/experiments/beam_test.yaml --systems B4,L
+	uv run python -m memeval.run configs/experiments/fc_test.yaml --systems B4,L,L-supersession
+
+hard-more:        ## with a new key (set LEDGER_SPEND_CAP in .env): every remaining system and set
+	uv run python -m memeval.run configs/experiments/stress_test.yaml
+	uv run python -m memeval.run configs/experiments/beam_test.yaml
+	uv run python -m memeval.run configs/experiments/fc_test.yaml
+	uv run python -m memeval.run configs/experiments/beam_pool.yaml
+	uv run python -m memeval.run configs/experiments/fc_long.yaml
+	uv run python -m memeval.run configs/experiments/stress_large.yaml
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done
