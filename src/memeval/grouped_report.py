@@ -112,10 +112,12 @@ def check_predictions(preds: list[dict], rows: dict[str, dict[str, dict]]) -> li
             n = len(ra)
         held = None
         if x is not None:
+            x = round(x, 6)                    # 0.0 - 1e-15 must not fail ">= 0"
             v, op = float(p["value"]), p["op"]
             held = {">=": x >= v, "<=": x <= v, ">": x > v, "<": x < v,
                     "within": abs(x) <= v}[op]
-        out.append({**p, "observed": x, "n": n, "held": held})
+        out.append({**p, "observed": x, "n": n, "held": held,
+                    "is_difference": bool(p.get("b") or p.get("minus_where"))})
     return out
 
 
@@ -204,14 +206,14 @@ def build_grouped_report(run_dir: str | Path) -> Path:
             md.append(f"| {s} | " + " | ".join(cells) + " |")
     if len(groups) >= 2 and ref in rows:
         g1, g2 = groups[0], groups[1]
-        v1 = sorted({str(r["meta"].get(g1)) for r in rows[ref].values()}, key=_key)
+        rows_vals = sorted({str(r["meta"].get(g1)) for r in rows[ref].values()}, key=_key)
         md += ["", f"## {unit} by {g1.replace('_', ' ')} and {g2.replace('_', ' ')} (%)", "",
                f"| {g1} | {g2} | n | " + " | ".join(order) + " |",
                "|---|---|---|" + "---|" * len(order)]
         cross = by_group.setdefault(f"{g1} x {g2}", {})
-        for a in v1:
-            v2 = sorted({str(r["meta"].get(g2)) for r in _where(rows[ref], {g1: a})}, key=_key)
-            for b in v2:
+        for a in rows_vals:
+            col_vals = sorted({str(r["meta"].get(g2)) for r in _where(rows[ref], {g1: a})}, key=_key)
+            for b in col_vals:
                 n = len(_where(rows[ref], {g1: a, g2: b}))
                 shown = "–" if b == "None" else b
                 cells = []
@@ -297,9 +299,12 @@ def build_grouped_report(run_dir: str | Path) -> Path:
     if cfg.get("predictions"):
         checked = check_predictions(cfg["predictions"], rows)
         md += ["", "## Predictions written before the run", "",
-               "| Prediction | Observed, points | n | Held |", "|---|---|---|---|"]
+               "| Prediction | Observed (score or difference, points) | n | Held |", "|---|---|---|---|"]
         for c in checked:
-            obs = "–" if c["observed"] is None else f"{c['observed']:+.1f}"
+            x = c["observed"]
+            nd = 2 if x is not None and 0 < abs(x) < 0.05 else 1
+            obs = ("–" if x is None else
+                   f"{x:+.{nd}f}" if c["is_difference"] else f"{x:.{nd}f}")
             held = "–" if c["held"] is None else ("yes" if c["held"] else "no")
             md.append(f"| {c['text']} | {obs} | {c['n']} | {held} |")
         metrics["predictions"] = [{k: c[k] for k in ("text", "observed", "n", "held")}

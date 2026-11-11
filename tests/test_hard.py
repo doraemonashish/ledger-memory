@@ -181,7 +181,7 @@ def test_beam_rejects_unknown_source_ids():
 
 # ----------------------------------------------------------------------- loaders
 def test_load_dataset_dispatches_on_format(tmp_path):
-    d = {"format": "shared-v1", "histories": {"h": {
+    d = {"format": "shared-histories", "histories": {"h": {
         "session_ids": ["a"], "dates": ["2024-01-01T09:00"],
         "sessions": [[{"role": "user", "content": "I live in Pune."}]]}},
         "questions": [{"question_id": f"q{i}", "question_type": "t", "question": "?",
@@ -245,6 +245,9 @@ def test_check_predictions_forms():
          "op": ">=", "value": 100},
         {"text": "missing", "a": "Z", "op": ">=", "value": 0}], rows)
     assert [o["held"] for o in out] == [True, True, True, None]
+    tiny = {"L": {"1": row("1", 0.3)}, "B": {"1": row("1", 0.1 + 0.2)}}
+    assert check_predictions([{"text": "t", "a": "L", "b": "B", "op": ">=", "value": 0}],
+                             tiny)[0]["held"]
     assert out[1]["observed"] == 50.0
 
 
