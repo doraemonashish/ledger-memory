@@ -23,7 +23,7 @@ import os
 import sqlite3
 import sys
 
-from ledger.config import load_profile, repo_root
+from ledger.config import load_dotenv, load_profile, repo_root
 from ledger.tokens import count_tokens
 from memeval.data import load_dataset, select
 from memeval.run import load_config
@@ -31,11 +31,11 @@ from memeval.run import load_config
 EXP = repo_root() / "configs" / "experiments"
 # (config, systems to run now; None = every system in the config)
 NOW = [("stress_build.yaml", None), ("beam_build.yaml", None), ("fc_build.yaml", None),
-       ("stress_test.yaml", ["B2", "B4", "B6", "L", "O"]), ("beam_test.yaml", ["B4", "L"]),
-       ("fc_test.yaml", ["B4", "L", "L-supersession"])]
-LATER = [("stress_test.yaml", ["L-supersession", "L-provenance", "L-time"]),
+       ("stress_test.yaml", ["B4", "B6", "L", "O"]), ("beam_test.yaml", ["B4", "L"]),
+       ("fc_test.yaml", ["B4", "L"])]
+LATER = [("stress_test.yaml", ["B2", "L-supersession", "L-provenance", "L-time"]),
          ("beam_test.yaml", ["B2", "B6", "L-facts"]), ("beam_pool.yaml", None),
-         ("fc_test.yaml", ["B1"]), ("fc_long.yaml", None), ("stress_large.yaml", None)]
+         ("fc_test.yaml", ["L-supersession", "B1"]), ("fc_long.yaml", None), ("stress_large.yaml", None)]
 
 ANSWER = {"recency": 0.0013, "hybrid_rag": 0.0014, "dense_rag": 0.0014, "overwrite": 0.0006,
           "ledger": 0.0015, "summaries": 0.0006, "no_memory": 0.0001}
@@ -144,6 +144,7 @@ def table(title: str, plan: list, cache: dict, built: set) -> float:
 
 def main() -> None:
     os.environ.setdefault("LEDGER_OFFLINE", "1")
+    load_dotenv()                     # LEDGER_SPEND_CAP may be set in .env
     cache: dict = {}
     built: set = set()
     now = table("Now (build sets, then each test once)", NOW, cache, built)

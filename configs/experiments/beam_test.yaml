@@ -1,5 +1,6 @@
 # BEAM 100K, eight conversations, one per subject category (160 questions, 16 per ability).
-# Run once, after the tag hard-frozen.
+# Run once, after the tag hard-frozen. With the current credits: --systems B4,L (make
+# hard-test); the other three are added later in the same run directory (make hard-more).
 extends: beam_build.yaml
 name: beam_test
 split: beam_100k_test
@@ -7,9 +8,9 @@ freeze_tag: hard-frozen
 systems:
   - {name: B4, type: hybrid_rag, k: 50}
   - {name: L,  type: ledger}
-  - {name: B2, type: recency}                                  # the three below: with more
-  - {name: B6, type: overwrite}                                # credits; leave out with
-  - {name: L-facts, type: ledger, overrides: {use_facts: false}}   # --systems B4,L
+  - {name: B2, type: recency}
+  - {name: B6, type: overwrite}
+  - {name: L-facts, type: ledger, overrides: {use_facts: false}}
 predictions:
   - {text: "Ledger is at least level with hybrid retrieval overall", a: L, b: B4, op: ">=", value: 0}
   - {text: "Knowledge update: Ledger is 5 points or more above hybrid retrieval", a: L, b: B4, where: {ability: knowledge_update}, op: ">=", value: 5}

@@ -19,4 +19,3 @@ systems:
   - {name: B1t, type: full_context}                       # the whole list fits in 8k here
   - {name: B4,  type: hybrid_rag, k: 50}
   - {name: L,   type: ledger}
-  - {name: L-supersession, type: ledger, overrides: {use_supersession: false}}

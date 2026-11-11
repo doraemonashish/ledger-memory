@@ -2,9 +2,9 @@
 
 Three file formats, told apart by their content:
 - LongMemEval's own (a JSON list, one history per question);
-- "shared-v1": histories stored once, many questions pointing at each (BEAM,
+- "shared-histories": histories stored once, many questions pointing at each (BEAM,
   FactConsolidation; written by scripts/prepare_hard.py);
-- "stress-v1": a LongMemEval history plus appended sessions per item: written ones and
+- "stress-tests": a LongMemEval history plus appended sessions per item: written ones and
   real ones copied from other histories (written by scripts/make_stress.py).
 """
 
@@ -96,9 +96,9 @@ def load_dataset(path: str | Path, expect_sha256: str | None = None) -> list[Que
     _check_sha(path, expect_sha256)
     raw = json.loads(path.read_text(encoding="utf-8"))
     fmt = raw.get("format")
-    if fmt == "shared-v1":
+    if fmt == "shared-histories":
         return _load_shared(raw)
-    if fmt == "stress-v1":
+    if fmt == "stress-tests":
         return _load_stress(raw)
     raise ValueError(f"{path.name}: unknown dataset format {fmt!r}")
 
@@ -135,7 +135,8 @@ def _load_stress(raw: dict) -> list[Question]:
     appended sessions are ingested."""
     from ledger.config import repo_root
 
-    copies = [s["copy_of"] for it in raw["items"] for s in it["appended"] if "copy_of" in s]
+    copies = [s[k] for it in raw["items"] for s in it["appended"]
+              for k in ("copy_of", "continues") if k in s]
     need = {it["base_qid"] for it in raw["items"]} | {c["question"] for c in copies}
     base = {q.qid: q for q in load_longmemeval(repo_root() / raw["base"]) if q.qid in need}
     missing = sorted(need - set(base))
@@ -152,7 +153,12 @@ def _load_stress(raw: dict) -> list[Question]:
                 extra.append(Session(str(s["session_id"]), parse_date(s["date"]),
                                      [Turn(t.role, t.content) for t in src.turns]))
             else:
-                extra += _sessions([s["session_id"]], [s["date"]], [s["turns"]])
+                (w,) = _sessions([s["session_id"]], [s["date"]], [s["turns"]])
+                if "continues" in s:  # the written exchange, then a real conversation
+                    src = real[(s["continues"]["question"], s["continues"]["session"])]
+                    w = Session(w.source_id, w.date,
+                                w.turns + [Turn(t.role, t.content) for t in src.turns])
+                extra.append(w)
         gold = [s.source_id for s in extra if any(t.has_answer for t in s.turns)]
         # Evidence labels of the base question do not apply to the new question.
         plain = [Session(s.source_id, s.date, [Turn(t.role, t.content) for t in s.turns])

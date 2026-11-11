@@ -1,5 +1,6 @@
 # Stress tests, test set: 168 questions on 48 histories from the two test splits. Run once,
-# after the tag hard-frozen.
+# after the tag hard-frozen. With the current credits: --systems B4,B6,L,O (make hard-test);
+# the other systems are added later in the same run directory (make hard-more).
 extends: stress_build.yaml
 name: stress_test
 dataset: data/stress/test.json

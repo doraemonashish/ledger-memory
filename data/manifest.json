@@ -13,13 +13,13 @@
     },
     "hard_fc": {
       "file": "data/hard/fc.json",
-      "sha256": "8b9e0939c549ef6b1072648c3ee7ddb91c165314e5ad0a5b170134070bde7f4c",
-      "bytes": 2363248
+      "sha256": "d1112fad29a6368d936cd95d452eec34039feb1c51f5fa7a1864b1c1ce866e4a",
+      "bytes": 2363255
     },
     "hard_beam_100k": {
       "file": "data/hard/beam_100k.json",
-      "sha256": "ede13581b67d75dfc2029592fbd002488eeac3c682403f06097f46a267417824",
-      "bytes": 13299178
+      "sha256": "a0a9177dbcda96885e76061771bc24a8efd0cd1d3624ea0e0869a3d6dcb96db6",
+      "bytes": 13299185
     }
   }
 }

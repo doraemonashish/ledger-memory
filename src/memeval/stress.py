@@ -391,9 +391,14 @@ def collides(text: str, sc: dict) -> bool:
 
 
 class Fillers:
-    """Real sessions from other histories, used to separate the written sessions and to
-    follow the last one. Without them the written sessions would be the newest part of the
-    history, and keeping only the latest turns would be enough to answer."""
+    """Real sessions from other histories, used three ways:
+    - each written exchange continues into a real session ("continues"), so a written
+      session is as long as a real one and its fact sits inside a longer conversation.
+      Without this, written sessions were ~100 tokens and a packer that fills leftover
+      budget with small older sessions picked them up by size alone;
+    - some sit between the written sessions;
+    - at least TAIL_TOKENS of them follow the last one, so the written sessions are never
+      the newest part of the history."""
 
     def __init__(self, questions: list[Question]) -> None:
         self.pool: list[tuple[str, str, int, str]] = []    # source id, from qid, tokens, text
@@ -425,6 +430,13 @@ class Fillers:
             return {"session_id": f"{store}-f{n}", "date": _iso(when),
                     "copy_of": {"question": qid, "session": src}}, tokens
 
+        for s in sessions:
+            if "continues" not in s:        # chain items share their written sessions
+                src, qid, _, _ = next(picks)
+                s["continues"] = {"question": qid, "session": src}
+            else:
+                taken = s["continues"]["session"]
+                picks = (x for x in picks if x[0] != taken)
         out: list[dict] = []
         for i, s in enumerate(sessions):
             if i and rng.random() < 0.5:
@@ -502,20 +514,21 @@ def correction(base: Question, sc: dict, pair: str, seed: int, fill: Fillers) ->
     out = []
     for kind in ("corrected", "back to the first", "withdrawn"):
         rng = _rng(seed, pair, "correction", kind)
-        (v1, k1), (v2, k2) = (sc["values"][i] for i in rng.permutation(len(sc["values"]))[:2])
+        (first, k1), (second, k2) = (sc["values"][i]
+                                     for i in rng.permutation(len(sc["values"]))[:2])
         clock = _Clock(base, rng)
         slug = kind.split()[0]
         qid = f"{pair}-correction-{slug}"
-        s = [_session(f"{qid}-0", clock.next(), *_say(rng, sc, sc["first"].format(v=v1)))]
+        s = [_session(f"{qid}-0", clock.next(), *_say(rng, sc, sc["first"].format(v=first)))]
         if kind == "corrected":
             s.append(_session(f"{qid}-1", clock.next(1, 3),
-                              *_say(rng, sc, sc["fix"].format(v=v2, old=v1))))
-            ans, accept, reject = v2, [k2], [{"value": k1, "kind": "uncorrected"}]
+                              *_say(rng, sc, sc["fix"].format(v=second, old=first))))
+            ans, accept, reject = second, [k2], [{"value": k1, "kind": "uncorrected"}]
         elif kind == "back to the first":
             s.append(_session(f"{qid}-1", clock.next(),
-                              *_say(rng, sc, sc["change"][0].format(v=v2))))
-            s.append(_session(f"{qid}-2", clock.next(), *_say(rng, sc, sc["back"].format(v=v1))))
-            ans, accept, reject = v1, [k1], [{"value": k2, "kind": "stale"}]
+                              *_say(rng, sc, sc["change"][0].format(v=second))))
+            s.append(_session(f"{qid}-2", clock.next(), *_say(rng, sc, sc["back"].format(v=first))))
+            ans, accept, reject = first, [k1], [{"value": k2, "kind": "stale"}]
         else:
             s.append(_session(f"{qid}-1", clock.next(),
                               *_say(rng, sc, sc["gone"], own_ask=False)))
@@ -658,5 +671,5 @@ def build(bases: list[Question], fillers_from: list[Question], pairs: int, seed:
                 raise ValueError(f"no unused history left for {family} #{p}")
             used.add(base.qid)
             items += fn(base, sc, f"{label}-{_CODE[family]}{p:02d}", seed, fill)
-    return {"format": "stress-v1", "base": "data/raw/longmemeval_s_cleaned.json",
+    return {"format": "stress-tests", "base": "data/raw/longmemeval_s_cleaned.json",
             "seed": seed, "pairs_per_family": pairs, "items": items}

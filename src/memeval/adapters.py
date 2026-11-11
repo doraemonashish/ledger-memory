@@ -7,7 +7,7 @@
   memory abilities, scored against a rubric.
 
 Both functions take rows as plain dicts (what `pyarrow.Table.to_pylist()` returns for the
-published parquet files) and return a "shared-v1" dict: histories stored once, questions
+published parquet files) and return a "shared-histories" dict: histories stored once, questions
 pointing at them. Nothing here calls a model.
 """
 
@@ -164,7 +164,7 @@ def fc_convert(rows: list[dict], chunk_tokens: int = 512, start: str = "2024-01-
                 "meta": meta})
     for h in histories.values():
         del h["fact_session"]
-    return {"format": "shared-v1", "source": "MemoryAgentBench Conflict_Resolution",
+    return {"format": "shared-histories", "source": "MemoryAgentBench Conflict_Resolution",
             "histories": histories, "questions": questions}
 
 
@@ -284,7 +284,7 @@ def beam_convert(rows: list[dict], size: str) -> dict:
                              "ordered": ability == "event_ordering",
                              "abstention": ability == "abstention",
                              "reader_note": BEAM_NOTE, "stratum": ability}})
-    return {"format": "shared-v1", "source": f"BEAM {size}", "histories": histories,
+    return {"format": "shared-histories", "source": f"BEAM {size}", "histories": histories,
             "questions": questions}
 
 

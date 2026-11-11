@@ -5,7 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
-.PHONY: hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
+.PHONY: valset subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -121,6 +121,12 @@ test2:            ## the one test2 run (needs the local tag test2-frozen), then 
 	uv run python -m memeval.run configs/experiments/test2.yaml
 	uv run python -m memeval.run configs/experiments/changes_test.yaml
 
+valset:           ## what the existing runs say about validation sets ($0, no model calls)
+	uv run python scripts/valset_study.py
+
+subset-check:     ## are the BEAM test conversations typical? (after beam_test and beam_pool)
+	uv run python scripts/subset_check.py
+
 hard-setup:       ## benchmarks beyond LongMemEval-S: download (7 MB), convert, check pins
 	uv sync --extra dev --extra local --extra hard
 	uv run python scripts/download_hard.py
@@ -142,10 +148,10 @@ hard-build:       ## build sets: inspect items and reports freely (about $1.20)
 hard-freeze:      ## freeze before any of the test runs below
 	git tag hard-frozen && echo "tagged hard-frozen at $$(git rev-parse --short HEAD)"
 
-hard-test:        ## each test set once, the systems that fit the current credits (about $5)
-	uv run python -m memeval.run configs/experiments/stress_test.yaml --systems B2,B4,B6,L,O
+hard-test:        ## each test set once, the systems that fit the current credits (about $4.80)
+	uv run python -m memeval.run configs/experiments/stress_test.yaml --systems B4,B6,L,O
 	uv run python -m memeval.run configs/experiments/beam_test.yaml --systems B4,L
-	uv run python -m memeval.run configs/experiments/fc_test.yaml --systems B4,L,L-supersession
+	uv run python -m memeval.run configs/experiments/fc_test.yaml --systems B4,L
 
 hard-more:        ## with a new key (set LEDGER_SPEND_CAP in .env): every remaining system and set
 	uv run python -m memeval.run configs/experiments/stress_test.yaml

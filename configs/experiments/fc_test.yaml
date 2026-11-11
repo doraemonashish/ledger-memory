@@ -1,4 +1,5 @@
 # FactConsolidation, 32K history, all 200 questions. Run once, after the tag hard-frozen.
+# With the current credits: --systems B4,L (make hard-test); the rest later (make hard-more).
 extends: fc_build.yaml
 name: fc_test
 split: fc_test
@@ -7,8 +8,7 @@ systems:
   - {name: B4,  type: hybrid_rag, k: 50}
   - {name: L,   type: ledger}
   - {name: L-supersession, type: ledger, overrides: {use_supersession: false}}
-  - {name: B1,  type: full_context, unbudgeted: true, window: 120000}   # needs more credits:
-                                                                        # leave out with --systems
+  - {name: B1,  type: full_context, unbudgeted: true, window: 120000}   # whole list in context
 predictions:
   - {text: "Multi-hop stays below 30% for Ledger", a: L, where: {hop: multi}, op: "<", value: 30}
   - {text: "Multi-hop stays below 30% for hybrid retrieval", a: B4, where: {hop: multi}, op: "<", value: 30}
