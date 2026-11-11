@@ -44,6 +44,13 @@ def respond(tag: str, messages: list[dict], schema: dict | None, inp: Any) -> An
                 "abstain": not claims}
     if tag == "judge":
         return _judge(inp)
+    if tag == "judge_nugget":       # BEAM rubric item: share of its words in the response
+        gold, resp = _terms(str(inp.get("rubric", ""))), _terms(inp.get("response", ""))
+        share = len(gold & resp) / len(gold) if gold else 0.0
+        return {"score": 1.0 if share >= 0.6 else 0.5 if share >= 0.3 else 0.0, "reason": "stub"}
+    if tag == "judge_equiv":        # do two snippets describe the same event?
+        a, b = _terms(str(inp.get("first", ""))), _terms(str(inp.get("second", "")))
+        return "YES" if a and len(a & b) / len(a) >= 0.6 else "NO"
     return {} if schema else ""
 
 

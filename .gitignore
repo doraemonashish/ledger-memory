@@ -11,6 +11,7 @@ __pycache__/
 
 # Large or regenerable artifacts
 data/raw/
+data/hard/
 stores/
 *.db
 *.db-wal

@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -32,8 +33,8 @@ from ledger.llm import BudgetExceeded, LLMClient
 from ledger.memory import Ledger, LedgerConfig
 from ledger.store import Store
 
-from .data import cap_haystack, load_longmemeval, select
-from .judge import judge_one
+from .data import cap_haystack, load_dataset, select
+from .scoring import score_one
 from .systems import Ctx, make_system, strip_question_sessions
 
 
@@ -51,6 +52,23 @@ def frozen(tag: str = "v-frozen") -> bool:
         return out.strip() == tag
     except Exception:
         return False
+
+
+def copy_store(src: Path, dst: Path) -> None:
+    """Copy a store file safely (SQLite's backup API reads a consistent snapshot even
+    when the source has a write-ahead log), then move it into place."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".seeding")
+    if tmp.exists():
+        tmp.unlink()
+    a = sqlite3.connect(src.resolve().as_uri() + "?mode=ro", uri=True)
+    b = sqlite3.connect(tmp)
+    try:
+        a.backup(b)
+    finally:
+        b.close()
+        a.close()
+    os.replace(tmp, dst)
 
 
 def config_hash(obj) -> str:
@@ -119,6 +137,8 @@ def main(argv: list[str] | None = None) -> Path:
         cfg["profile"] = args.profile
         cfg["name"] = f"{cfg['name']}_{args.profile}"
         cfg["store_dir"] = f"{cfg.get('store_dir', 'stores/default')}_{args.profile}"
+        if cfg.get("seed_store_dir"):
+            cfg["seed_store_dir"] = f"{cfg['seed_store_dir']}_{args.profile}"
     root = repo_root()
     name = cfg["name"]
     run_dir = Path(os.environ.get("LEDGER_RUNS_DIR", root / "runs")) / name
@@ -133,6 +153,11 @@ def main(argv: list[str] | None = None) -> Path:
             and os.environ.get("LEDGER_ALLOW_TEST2") != "1"):
         sys.exit("refusing to run test2 before the git tag test2-frozen exists "
                  "(decide on dev2, freeze the configs, then `git tag test2-frozen`)")
+    tag = cfg.get("freeze_tag")
+    if (tag and not args.ingest_only and not frozen(tag)
+            and os.environ.get("LEDGER_ALLOW_HARD") != "1"):
+        sys.exit(f"refusing to run {name} before the git tag {tag} exists (check the "
+                 f"adapters on the build sets, commit, then `git tag {tag}`)")
 
     profile = load_profile(cfg.get("profile"))
     llm = LLMClient(profile, root / cfg.get("cache", "cache/llm_cache.db"),
@@ -144,7 +169,7 @@ def main(argv: list[str] | None = None) -> Path:
     mpath = root / "data" / "manifest.json"
     if mpath.exists() and cfg.get("manifest_key"):
         manifest = json.loads(mpath.read_text(encoding="utf-8"))["files"].get(cfg["manifest_key"], {})
-    questions = load_longmemeval(root / cfg["dataset"], manifest.get("sha256"))
+    questions = load_dataset(root / cfg["dataset"], manifest.get("sha256"))
     subset = json.loads((root / cfg["subset"]).read_text(encoding="utf-8")) if cfg.get("subset") else None
     qs = select(questions, subset, split, cfg.get("limit"))
     if cfg.get("haystack_fillers") is not None:
@@ -167,7 +192,7 @@ def main(argv: list[str] | None = None) -> Path:
     sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params]})
                 for s in systems}
     (run_dir / "run.json").write_text(json.dumps({
-        "name": name, "config": cfg, "git_sha": git_sha(), "frozen": frozen(),
+        "name": name, "config": cfg, "git_sha": git_sha(), "frozen": frozen(tag or "v-frozen"),
         "profile": profile.name, "system_hashes": sys_hash, "n_questions": len(qs),
         "started_at": time.time()}, indent=2, default=str), encoding="utf-8", newline="\n")
 
@@ -177,7 +202,13 @@ def main(argv: list[str] | None = None) -> Path:
     done = {(r["qid"], r["system"], r["budget"], r["config_hash"])
             for r in read_jsonl(run_dir / "answers.jsonl")}
     store_dir = root / cfg.get("store_dir", "stores/default")
+    seed_dir = root / cfg["seed_store_dir"] if cfg.get("seed_store_dir") else None
     stop = threading.Event()
+    # Questions that share a history share a store: the first one to arrive builds it and
+    # the others wait, then find every session already there.
+    store_locks: dict[str, threading.Lock] = {}
+    locks_guard = threading.Lock()
+    verbose = len({q.store for q in qs}) <= 20
 
     def run_question(q):
         if stop.is_set():
@@ -186,17 +217,28 @@ def main(argv: list[str] | None = None) -> Path:
         store = ledger = None
         try:
             if need_store:
-                store = Store(store_dir / f"{q.qid}.db")
-                ledger = Ledger(store, llm, lcfg, embedder)
-                if len(qs) <= 20:
-                    print(f"[{name}] {q.qid}: memory for {len(sessions)} sessions ...", flush=True)
-                st = ledger.ingest(q.qid, sessions, extract=need_facts,
-                                   workers=cfg.get("extract_workers", 8))
+                path = store_dir / f"{q.store}.db"
+                with locks_guard:
+                    lock = store_locks.setdefault(q.store, threading.Lock())
+                with lock:
+                    seeded = False
+                    if q.seed_store and seed_dir and not path.exists():
+                        src = seed_dir / f"{q.seed_store}.db"
+                        if src.exists():
+                            copy_store(src, path)
+                            seeded = True
+                    store = Store(path)
+                    ledger = Ledger(store, llm, lcfg, embedder)
+                    st = ledger.ingest(q.namespace, sessions, extract=need_facts,
+                                       workers=cfg.get("extract_workers", 8))
                 if st.sessions:
-                    ingest_w.write({"qid": q.qid, **st.to_dict()})
-                if len(qs) <= 20:
-                    print(f"[{name}] {q.qid}: {st.sessions} sessions stored now, {st.skipped} "
-                          f"already on disk, {st.facts} facts, {st.seconds:.0f}s", flush=True)
+                    ingest_w.write({"qid": q.qid, "store": q.store, "seeded": seeded,
+                                    **st.to_dict()})
+                    if verbose:
+                        print(f"[{name}] {q.store}: {st.sessions} sessions stored now, "
+                              f"{st.skipped} already on disk"
+                              f"{' (copied from the base store)' if seeded else ''}, "
+                              f"{st.facts} facts, {st.seconds:.0f}s", flush=True)
             ctx = Ctx(q, sessions, llm, store, ledger)
             for s in systems:
                 sb = [None] if s.params.get("unbudgeted") else budgets
@@ -253,14 +295,25 @@ def main(argv: list[str] | None = None) -> Path:
         print(f"ingest-only: stores ready in {store_dir}", flush=True)
         return run_dir
     if not args.skip_judge:
-        run_judge(run_dir, qs, llm, cfg.get("judge_role", "dev_judge"))
+        run_judge(run_dir, qs, llm, cfg.get("judge_role", "dev_judge"),
+                  scorer=cfg.get("scorer", "longmemeval"))
     if not args.skip_report:
-        from .report import build_report
-        build_report(run_dir)
+        build_any_report(run_dir)
     return run_dir
 
 
-def run_judge(run_dir: Path, qs, llm: LLMClient, role: str, workers: int = 8) -> None:
+def build_any_report(run_dir: Path) -> Path:
+    """LongMemEval runs get the original report; runs with groups get the grouped one."""
+    meta = json.loads((Path(run_dir) / "run.json").read_text(encoding="utf-8"))
+    if meta["config"].get("report") == "grouped":
+        from .grouped_report import build_grouped_report
+        return build_grouped_report(run_dir)
+    from .report import build_report
+    return build_report(run_dir)
+
+
+def run_judge(run_dir: Path, qs, llm: LLMClient, role: str, workers: int = 8,
+              scorer: str = "longmemeval") -> None:
     by_id = {q.qid: q for q in qs}
     judge_model = llm.profile.role(role).model
     judged = {(r["qid"], r["system"], r["budget"], r["config_hash"], r["judge_model"])
@@ -271,16 +324,20 @@ def run_judge(run_dir: Path, qs, llm: LLMClient, role: str, workers: int = 8) ->
                                       judge_model) not in judged]
 
     def one(r):
-        q = by_id[r["qid"]]
-        ok, label = judge_one(llm, role, q.qtype, q.is_abstention, q.question, q.answer,
-                              r["answer"]["text"])
-        w.write({"qid": r["qid"], "system": r["system"], "budget": r["budget"],
-                 "config_hash": r["config_hash"], "judge_model": judge_model,
-                 "correct": ok, "label": label})
+        s = score_one(llm, role, scorer, by_id[r["qid"]], r["answer"])
+        row = {"qid": r["qid"], "system": r["system"], "budget": r["budget"],
+               "config_hash": r["config_hash"], "judge_model": judge_model,
+               "correct": bool(s["correct"]), "label": s["label"]}
+        if scorer != "longmemeval":       # LongMemEval rows keep their original shape
+            row.update(score=s["score"], how=s["how"], scorer=scorer)
+            if s.get("detail"):
+                row["detail"] = s["detail"]
+        w.write(row)
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
         list(ex.map(one, todo))
-    print(f"judged {len(todo)} answers with {judge_model}")
+    by_rule = " (rule first, judge when unclear)" if scorer == "exact" else ""
+    print(f"scored {len(todo)} answers with `{scorer}`{by_rule}; judge model {judge_model}")
 
 
 if __name__ == "__main__":

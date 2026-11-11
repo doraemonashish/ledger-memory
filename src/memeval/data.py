@@ -1,4 +1,12 @@
-"""Loading LongMemEval and building the reproducible dev/test subset."""
+"""Loading benchmark data and building the reproducible dev/test subsets.
+
+Three file formats, told apart by their content:
+- LongMemEval's own (a JSON list, one history per question);
+- "shared-v1": histories stored once, many questions pointing at each (BEAM,
+  FactConsolidation; written by scripts/prepare_hard.py);
+- "stress-v1": a LongMemEval history plus appended sessions per item: written ones and
+  real ones copied from other histories (written by scripts/make_stress.py).
+"""
 
 from __future__ import annotations
 
@@ -25,22 +33,39 @@ class Question:
     question_date: str                      # ISO
     sessions: list[Session]                 # with has_answer labels (never shown to systems)
     answer_session_ids: list[str] = field(default_factory=list)
+    # Used by the shared-history and stress formats; empty for plain LongMemEval.
+    ns: str = ""                # namespace inside the store ("" = the question id)
+    store_key: str = ""         # store file name ("" = the question id)
+    seed_store: str = ""        # an existing store to copy before the first ingest
+    evidence: list[tuple[str, int]] = field(default_factory=list)  # (source session id, turn)
+    meta: dict = field(default_factory=dict)   # scoring inputs and report groups
+
+    @property
+    def namespace(self) -> str:
+        return self.ns or self.qid
+
+    @property
+    def store(self) -> str:
+        return self.store_key or self.qid
 
     @property
     def is_abstention(self) -> bool:
-        return self.qid.endswith("_abs")
+        return self.qid.endswith("_abs") or bool(self.meta.get("abstention"))
 
     @property
     def stratum(self) -> str:
+        if self.meta.get("stratum"):
+            return str(self.meta["stratum"])
         return "abstention" if self.is_abstention else self.qtype
 
     def id_maps(self) -> tuple[dict[str, str], set[str]]:
         """short sid -> source session id, and the set of gold evidence turn ids."""
         sid2src, gold_turns = {}, set()
+        want = set(self.evidence)
         for sid, s in session_ids(self.sessions):
             sid2src[sid] = s.source_id
             for i, t in enumerate(s.turns):
-                if t.has_answer:
+                if t.has_answer or (s.source_id, i) in want:
                     gold_turns.add(turn_id(sid, i))
         return sid2src, gold_turns
 
@@ -53,13 +78,97 @@ def file_sha256(path: str | Path) -> str:
     return h.hexdigest()
 
 
-def load_longmemeval(path: str | Path, expect_sha256: str | None = None) -> list[Question]:
-    path = Path(path)
+def _check_sha(path: Path, expect_sha256: str | None) -> None:
     if expect_sha256:
         got = file_sha256(path)
         if got != expect_sha256:
             raise ValueError(f"{path.name}: sha256 {got[:12]}... does not match manifest "
                              f"{expect_sha256[:12]}...; re-download or update data/manifest.json")
+
+
+def load_dataset(path: str | Path, expect_sha256: str | None = None) -> list[Question]:
+    """Load any of the three formats (see the module docstring)."""
+    path = Path(path)
+    with path.open("r", encoding="utf-8") as f:
+        head = f.read(64).lstrip()
+    if head.startswith("["):
+        return load_longmemeval(path, expect_sha256)
+    _check_sha(path, expect_sha256)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    fmt = raw.get("format")
+    if fmt == "shared-v1":
+        return _load_shared(raw)
+    if fmt == "stress-v1":
+        return _load_stress(raw)
+    raise ValueError(f"{path.name}: unknown dataset format {fmt!r}")
+
+
+def _sessions(ids, dates, sessions) -> list[Session]:
+    return [Session(source_id=str(sid), date=parse_date(date),
+                    turns=[Turn(t["role"], t["content"], bool(t.get("has_answer", False)))
+                           for t in turns])
+            for sid, date, turns in zip(ids, dates, sessions)]
+
+
+def _load_shared(raw: dict) -> list[Question]:
+    """Histories are stored once; every question on a history shares its sessions, its
+    store and its namespace, so the history is ingested once."""
+    hist = {hid: _sessions(h["session_ids"], h["dates"], h["sessions"])
+            for hid, h in raw["histories"].items()}
+    out = []
+    for item in raw["questions"]:
+        hid = item["history_id"]
+        out.append(Question(
+            qid=str(item["question_id"]), qtype=item["question_type"],
+            question=item["question"], answer=str(item["answer"]),
+            question_date=parse_date(item["question_date"]), sessions=hist[hid],
+            answer_session_ids=[str(x) for x in item.get("answer_session_ids", [])],
+            ns=hid, store_key=hid,
+            evidence=[(str(s), int(i)) for s, i in item.get("evidence", [])],
+            meta=dict(item.get("meta") or {})))
+    return out
+
+
+def _load_stress(raw: dict) -> list[Question]:
+    """Each item is a LongMemEval history with a few sessions appended. The item gets its
+    own store, started as a copy of the base history's store when that exists, so only the
+    appended sessions are ingested."""
+    from ledger.config import repo_root
+
+    copies = [s["copy_of"] for it in raw["items"] for s in it["appended"] if "copy_of" in s]
+    need = {it["base_qid"] for it in raw["items"]} | {c["question"] for c in copies}
+    base = {q.qid: q for q in load_longmemeval(repo_root() / raw["base"]) if q.qid in need}
+    missing = sorted(need - set(base))
+    if missing:
+        raise ValueError(f"stress file refers to unknown base questions: {missing[:5]}")
+    real = {(q.qid, s.source_id): s for q in base.values() for s in q.sessions}
+    out = []
+    for it in raw["items"]:
+        b = base[it["base_qid"]]
+        extra = []
+        for s in it["appended"]:
+            if "copy_of" in s:       # a real session from another history, re-dated
+                src = real[(s["copy_of"]["question"], s["copy_of"]["session"])]
+                extra.append(Session(str(s["session_id"]), parse_date(s["date"]),
+                                     [Turn(t.role, t.content) for t in src.turns]))
+            else:
+                extra += _sessions([s["session_id"]], [s["date"]], [s["turns"]])
+        gold = [s.source_id for s in extra if any(t.has_answer for t in s.turns)]
+        # Evidence labels of the base question do not apply to the new question.
+        plain = [Session(s.source_id, s.date, [Turn(t.role, t.content) for t in s.turns])
+                 for s in b.sessions]
+        out.append(Question(
+            qid=str(it["question_id"]), qtype=it["family"], question=it["question"],
+            answer=str(it["answer"]), question_date=parse_date(it["question_date"]),
+            sessions=plain + extra, answer_session_ids=gold,
+            ns=b.qid, store_key=str(it.get("store") or it["question_id"]), seed_store=b.qid,
+            meta=dict(it.get("meta") or {})))
+    return out
+
+
+def load_longmemeval(path: str | Path, expect_sha256: str | None = None) -> list[Question]:
+    path = Path(path)
+    _check_sha(path, expect_sha256)
     raw = json.loads(path.read_text(encoding="utf-8"))
     out = []
     for item in raw:

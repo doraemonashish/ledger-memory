@@ -296,4 +296,5 @@ def _plot_sweep(sweep: dict, groups: dict, path: Path, order: list[str]) -> None
 
 
 if __name__ == "__main__":
-    build_report(sys.argv[1])
+    from .run import build_any_report  # grouped runs (BEAM, FactConsolidation, stress) too
+    build_any_report(Path(sys.argv[1]))

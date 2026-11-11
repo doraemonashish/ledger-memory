@@ -33,6 +33,16 @@ class Ctx:
     store: Store | None
     ledger: Ledger | None
 
+    @property
+    def ns(self) -> str:
+        """Namespace of this question's history inside the store."""
+        return self.q.namespace
+
+    @property
+    def note(self) -> str:
+        """Task instructions a benchmark gives with its questions (empty for LongMemEval)."""
+        return str(self.q.meta.get("reader_note") or "")
+
 
 def _all_turns(sessions: list[tuple[str, Session]]) -> list[TurnRec]:
     out = []
@@ -48,6 +58,7 @@ def _answer_from_context(system, ctx: Ctx, context: str, context_ids: set[str], 
     usage = usage or Usage()
     rr = read(ctx.llm, ctx.q.question, ctx.q.question_date, context, context_ids,
               programs=bool(system.params.get("programs", False)),
+              extra_instructions=ctx.note,
               stub_input={"excerpts": excerpts or []})
     usage.add(rr.usage)
     if rr.calc:
@@ -59,7 +70,7 @@ def _answer_from_context(system, ctx: Ctx, context: str, context_ids: set[str], 
 
 
 def _rounds_units(ctx: Ctx, rids: list[str]) -> list[list[TurnRec]]:
-    st, ns = ctx.store, ctx.q.qid
+    st, ns = ctx.store, ctx.ns
     rounds = st.rounds_by_id(ns, rids)
     smap = st.session_map(ns)
     units = []
@@ -142,7 +153,7 @@ class DenseRAG(System):
         k = self.params.get("k", 50)
         emb = ctx.ledger.embedder
         qv = emb.embed([ctx.q.question], kind="query")
-        rids = dense_lists(ctx.store, ctx.q.qid, "round_raw", emb.name, qv, k)[0]
+        rids = dense_lists(ctx.store, ctx.ns, "round_raw", emb.name, qv, k)[0]
         p, caps = pack_units(_rounds_units(ctx, rids), budget or 10**9)
         return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for ts in p.turns.values()
@@ -158,8 +169,8 @@ class HybridRAG(System):
         k = self.params.get("k", 50)
         emb = ctx.ledger.embedder
         qv = emb.embed([ctx.q.question], kind="query")
-        scores = rrf(bm25_lists(ctx.store, ctx.q.qid, "rounds_raw", [ctx.q.question], k)
-                     + dense_lists(ctx.store, ctx.q.qid, "round_raw", emb.name, qv, k))
+        scores = rrf(bm25_lists(ctx.store, ctx.ns, "rounds_raw", [ctx.q.question], k)
+                     + dense_lists(ctx.store, ctx.ns, "round_raw", emb.name, qv, k))
         rids = sorted(scores, key=lambda r: -scores[r])
         p, caps = pack_units(_rounds_units(ctx, rids), budget or 10**9)
         return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
@@ -175,7 +186,7 @@ class Summaries(System):
 
     def answer(self, ctx, budget):
         t0 = time.time()
-        rows = ctx.store.digests(ctx.q.qid)
+        rows = ctx.store.digests(ctx.ns)
         lines, tokens = [], 0
         for r in reversed(rows):
             line = f"- Session {r['sid']} · {fmt_day(r['ts'])}: {r['text']}"
@@ -196,7 +207,7 @@ class Overwrite(System):
 
     def answer(self, ctx, budget):
         t0 = time.time()
-        st, ns = ctx.store, ctx.q.qid
+        st, ns = ctx.store, ctx.ns
         current = {r["fid"]: r for r in st.facts(ns, current_only=True)}
         dup_old = {r["old_fid"] for r in st.db.execute(
             "SELECT old_fid FROM fact_links WHERE ns=? AND label='SAME'", (ns,))}
@@ -221,10 +232,12 @@ class Overwrite(System):
 
 
 class Oracle(System):
-    """Upper reference: only the gold evidence sessions, in full."""
+    """Upper reference: only the gold evidence sessions, in full. A stress-test item lists
+    its own reference sessions instead: every session written for it, the answer and the
+    distractors, so this system shows what the reader does when retrieval is perfect."""
     def answer(self, ctx, budget):
         t0 = time.time()
-        gold = set(ctx.q.answer_session_ids)
+        gold = set(ctx.q.meta.get("oracle_sessions") or ctx.q.answer_session_ids)
         turns = [t for t in _all_turns(ctx.sessions)
                  if dict((sid, s.source_id) for sid, s in ctx.sessions)[t.sid] in gold]
         from ledger.assemble import Packed
@@ -242,8 +255,9 @@ class LedgerSystem(System):
 
     def answer(self, ctx, budget):
         cfg = replace(ctx.ledger.cfg, **self.params.get("overrides", {}))
-        return ctx.ledger.answer(ctx.q.qid, ctx.q.question, ctx.q.question_date,
-                                 budget=budget or cfg.budget, config=cfg)
+        return ctx.ledger.answer(ctx.ns, ctx.q.question, ctx.q.question_date,
+                                 budget=budget or cfg.budget, config=cfg,
+                                 reader_note=ctx.note)
 
 
 REGISTRY = {

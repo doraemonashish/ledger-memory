@@ -20,6 +20,8 @@ dependencies = [
 # Local e5 embeddings on CPU (recommended for real runs; pulls in torch).
 local = ["sentence-transformers>=3.0"]
 dev = ["pytest>=8", "ruff>=0.5"]
+# Reading the parquet files of the benchmarks beyond LongMemEval (scripts/prepare_hard.py).
+hard = ["pyarrow>=15"]
 
 [project.scripts]
 mem = "ledger.cli:app"

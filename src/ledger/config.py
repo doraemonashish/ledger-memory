@@ -103,5 +103,6 @@ def load_profile(name: str | None = None, path: Path | None = None) -> Profile:
         name=name,
         embedder=os.environ.get("LEDGER_EMBEDDER", prof.get("embedder", "hash")),
         roles=roles,
-        spend_cap_usd=float(cfg.get("spend_cap_usd", 90.0)),
+        # LEDGER_SPEND_CAP (environment or .env) replaces the file's cap, e.g. for a new key.
+        spend_cap_usd=float(os.environ.get("LEDGER_SPEND_CAP") or cfg.get("spend_cap_usd", 90.0)),
     )

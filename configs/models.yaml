@@ -1,10 +1,11 @@
 # Model configuration. Every model call in the repo goes through ledger.llm.LLMClient.
 #
 # A *profile* assigns a provider + model to each role (reader, extractor, judge,
-# dev_judge) and picks an embedder. Prices are USD per million tokens and are used
+# dev_judge, beam_judge) and picks an embedder. Prices are USD per million tokens and are used
 # only for cost accounting and the spending guard.
 
-spend_cap_usd: 47     # $50 of credits; this log runs about 5% above the billed amount
+spend_cap_usd: 49     # $50 of credits; this log runs about 5% above the billed amount.
+                      # With another key, set LEDGER_SPEND_CAP in .env instead of editing this.
 
 providers:
   openai:
@@ -28,6 +29,7 @@ providers:
     api_key_env: null
     json_mode: object
 
+# beam_judge: BEAM's released evaluation code judges with gpt-4.1-mini, so BEAM runs do too.
 profiles:
   openai:
     embedder: e5                 # e5 (local) | openai | hash
@@ -36,6 +38,7 @@ profiles:
       extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
       judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
       dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      beam_judge: {provider: openai, model: gpt-4.1-mini-2025-04-14, price_in: 0.40, price_out: 1.60}
 
   ollama:
     embedder: e5
@@ -44,6 +47,7 @@ profiles:
       extractor: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
       judge:     {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      beam_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
 
   # Secondary experiment (declared after the freeze, before any test result was seen): the
   # frozen system and its stores, with gpt-4o writing the answers instead of gpt-4o-mini.
@@ -55,6 +59,7 @@ profiles:
       extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
       judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
       dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      beam_judge: {provider: openai, model: gpt-4.1-mini-2025-04-14, price_in: 0.40, price_out: 1.60}
 
   # Faster local fallback for plumbing tests on machines without a usable GPU.
   # `ollama pull qwen2.5:3b-instruct`. Weaker at JSON and reasoning: tests the pipes,
@@ -66,6 +71,7 @@ profiles:
       extractor: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
       judge:     {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
+      beam_judge: {provider: ollama, model: "qwen2.5:3b-instruct", price_in: 0.0, price_out: 0.0}
 
   # Sarvam-105B as the reader, everything else unchanged. Prepared but not run for EVAL.md.
   sarvam_reader:
@@ -75,6 +81,7 @@ profiles:
       extractor: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
       judge:     {provider: openai, model: gpt-4o-2024-08-06,      price_in: 2.50, price_out: 10.00}
       dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
+      beam_judge: {provider: openai, model: gpt-4.1-mini-2025-04-14, price_in: 0.40, price_out: 1.60}
 
   stub:
     embedder: hash
@@ -83,3 +90,4 @@ profiles:
       extractor: {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
       judge:     {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
       dev_judge: {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}
+      beam_judge: {provider: stub, model: stub, price_in: 0.0, price_out: 0.0}

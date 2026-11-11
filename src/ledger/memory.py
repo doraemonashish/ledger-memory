@@ -356,9 +356,11 @@ class Ledger:
     def answer(self, ns: str, question: str, question_date: str, *, budget: int | None = None,
                config: LedgerConfig | None = None, history: list[dict] | None = None,
                mode: str | None = None, save_trace: bool = False,
-               as_of: str | None = None) -> Answer:
+               as_of: str | None = None, reader_note: str = "") -> Answer:
         """as_of: answer as memory stood at that date (later sessions, facts and updates are
-        invisible, and the question is read as if asked then)."""
+        invisible, and the question is read as if asked then).
+        reader_note: task instructions that come with the question (a benchmark's answer
+        rules); added to the reading instructions, never used for retrieval."""
         cfg = config or self.cfg
         budget = budget or cfg.budget
         if as_of:
@@ -464,8 +466,10 @@ class Ledger:
         def _read(ctx_text, ctx_ids, pk):
             return read(self.llm, question, question_date, ctx_text, ctx_ids,
                         mode=mode or cfg.reader_mode, history=history, programs=cfg.use_programs,
-                        extra_instructions=(P.PROVENANCE_READER_NOTE
-                                            if cfg.use_provenance and mode != "chat" else ""),
+                        extra_instructions="\n".join(x for x in (
+                            P.PROVENANCE_READER_NOTE
+                            if cfg.use_provenance and mode != "chat" else "",
+                            reader_note) if x),
                         stub_input={"excerpts": [(t.tid, t.content) for ts in pk.turns.values()
                                                  for t in ts]})
 
