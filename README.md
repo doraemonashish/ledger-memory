@@ -4,8 +4,9 @@ Ledger gives a chat agent a memory of past conversations. The memory survives re
 fits in a fixed context budget, and every claim the agent makes about the past points to
 the exact turns it came from, so you can check it.
 
-Under the hood it is one SQLite file per user: an append-only log of every turn, facts
-extracted from it with dates attached, and links from newer facts to the ones they replace.
+Under the hood it is one SQLite database, with each user kept separate: an append-only log
+of every turn, facts extracted from it with dates attached, and links from newer facts to the
+ones they replace.
 Answers are built from a small, budgeted slice of that, and each claim's citations are
 checked before the answer goes out. The `memeval` harness in this repo compares it with nine
 baselines and an oracle on LongMemEval.

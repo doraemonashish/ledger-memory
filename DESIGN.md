@@ -9,7 +9,7 @@ Measured results are in EVAL.md.
 
 | Requirement | Design consequence |
 |---|---|
-| Memory persists across restarts | One SQLite file per user namespace (WAL mode); every session commits in a single transaction; ingestion is idempotent and resumable |
+| Memory persists across restarts | One SQLite database, each user in its own namespace (WAL mode); every session commits in a single transaction; ingestion is idempotent and resumable |
 | Claim-level provenance | The raw turn log is the source of truth and every derived item points back to turn ids (`s3:t2`). Answers are lists of claims, each citing turns; citations are verified, not trusted |
 | Open benchmark, measured gains over baselines | LongMemEval-S (cleaned), nine baselines plus an oracle, all sharing one reader, so differences come from memory |
 | One-command reproducible evaluation | Pinned data hashes, seeded split, an LLM response cache keyed by the full request, configs frozen by git tag before test runs |
