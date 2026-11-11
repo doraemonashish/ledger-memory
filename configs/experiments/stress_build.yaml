@@ -1,0 +1,27 @@
+# Stress tests, build set: 42 questions on 12 histories from the first dev split. For
+# reading the items and checking that the levels are neither trivial nor hopeless.
+extends: hard_base.yaml
+name: stress_build
+dataset: data/stress/build.json
+manifest_key: null
+subset: null
+split: all
+store_dir: stores/stress
+seed_store_dir: stores/longmemeval_s   # each store starts as a copy of the history's store
+scorer: exact                        # rule first; LongMemEval's judge when the rule cannot tell
+judge_role: judge
+groups: [family, cell]
+score_name: Correct
+about: >
+  Each question sits on a real LongMemEval history (about 115K tokens) with a few written
+  sessions added, separated and followed by real sessions from other histories. The right
+  answer and the typical wrong answers are known from the template, so most answers are
+  scored by rule. Within a family the same history is used at every level, so a change
+  along a row is the effect of the level. O is the reader given exactly the written
+  sessions: what reading alone achieves when retrieval is perfect.
+systems:
+  - {name: B2, type: recency}
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: B6, type: overwrite}
+  - {name: L,  type: ledger}
+  - {name: O,  type: oracle, unbudgeted: true}

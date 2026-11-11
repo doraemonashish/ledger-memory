@@ -1,0 +1,27 @@
+# Stress tests, test set: 168 questions on 48 histories from the two test splits. Run once,
+# after the tag hard-frozen.
+extends: stress_build.yaml
+name: stress_test
+dataset: data/stress/test.json
+freeze_tag: hard-frozen
+systems:
+  - {name: B2, type: recency}
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: B6, type: overwrite}
+  - {name: L,  type: ledger}
+  - {name: L-supersession, type: ledger, overrides: {use_supersession: false}}
+  - {name: L-provenance,   type: ledger, overrides: {use_provenance: false}}
+  - {name: L-time,         type: ledger, overrides: {use_time: false}}
+  - {name: O,  type: oracle, unbudgeted: true}
+predictions:
+  - {text: "The items are answerable: the reader given only the written sessions scores 90 or more", a: O, op: ">=", value: 90}
+  - {text: "Recency alone fails (15 or less): the written sessions are not the newest", a: B2, op: "<=", value: 15}
+  - {text: "Value now: Ledger loses at most 15 points going from 1 change to 7", a: L, where: {cell: "now k=8"}, minus_where: {cell: "now k=2"}, op: ">=", value: -15}
+  - {text: "Value now after 7 changes: supersession status is worth 5 points or more to Ledger", a: L, b: L-supersession, where: {cell: "now k=8"}, op: ">=", value: 5}
+  - {text: "Value on an earlier date: the overwrite baseline stays below 40 (it hides the earlier values)", a: B6, where: {ask: on a date}, op: "<", value: 40}
+  - {text: "Value on an earlier date: Ledger is 20 points or more above the overwrite baseline", a: L, b: B6, where: {ask: on a date}, op: ">=", value: 20}
+  - {text: "Pasted messages: Ledger scores 85 or more whatever their number", a: L, where: {family: injected}, op: ">=", value: 85}
+  - {text: "Pasted messages: Ledger is at least level with hybrid retrieval", a: L, b: B4, where: {family: injected}, op: ">=", value: 0}
+  - {text: "Look-alikes: Ledger loses at most 15 points going from 0 to 5 other people", a: L, where: {cell: 5 others}, minus_where: {cell: 0 others}, op: ">=", value: -15}
+  - {text: "Counting: Ledger at 8 occurrences is 10 points or more below 2 occurrences", a: L, where: {family: count, level: 8}, minus_where: {family: count, level: 2}, op: "<=", value: -10}
+  - {text: "Two steps: hybrid retrieval is 10 points or more lower when a step changed than when nothing changed", a: B4, where: {cell: first step changed}, minus_where: {cell: no change}, op: "<=", value: -10}

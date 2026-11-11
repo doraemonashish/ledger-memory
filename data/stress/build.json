@@ -1,0 +1,6349 @@
+{
+ "format": "stress-v1",
+ "base": "data/raw/longmemeval_s_cleaned.json",
+ "seed": 2028,
+ "pairs_per_family": 2,
+ "items": [
+  {
+   "question_id": "build-ch00-chain-k2-now",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio do I go to now?",
+   "answer": "Juniper Room",
+   "question_date": "2023-06-28T16:03",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k2-0",
+     "date": "2023-06-09T10:39",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've joined a yoga studio: I now go to Copper Moon Yoga for my classes. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k2-1",
+     "date": "2023-06-20T11:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I moved my yoga membership over to Juniper Room this week. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f1",
+     "date": "2023-06-21T12:49",
+     "copy_of": {
+      "question": "26bdc477",
+      "session": "201d188a_4"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f2",
+     "date": "2023-06-22T18:53",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_516206"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f3",
+     "date": "2023-06-24T03:22",
+     "copy_of": {
+      "question": "fea54f57",
+      "session": "de6953fe"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f4",
+     "date": "2023-06-25T06:42",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_36312"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f5",
+     "date": "2023-06-26T16:03",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "ultrachat_92398"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k2",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=2",
+    "level": 2,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Juniper Room"
+    ],
+    "reject": [
+     {
+      "value": "Copper Moon",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k2-0",
+     "build-ch00-chain-k2-1"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch00-chain-k2-asof",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio was I going to on 14 June 2023?",
+   "answer": "Copper Moon Yoga",
+   "question_date": "2023-06-28T16:03",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k2-0",
+     "date": "2023-06-09T10:39",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've joined a yoga studio: I now go to Copper Moon Yoga for my classes. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k2-1",
+     "date": "2023-06-20T11:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I moved my yoga membership over to Juniper Room this week. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f1",
+     "date": "2023-06-21T12:49",
+     "copy_of": {
+      "question": "26bdc477",
+      "session": "201d188a_4"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f2",
+     "date": "2023-06-22T18:53",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_516206"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f3",
+     "date": "2023-06-24T03:22",
+     "copy_of": {
+      "question": "fea54f57",
+      "session": "de6953fe"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f4",
+     "date": "2023-06-25T06:42",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_36312"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k2-f5",
+     "date": "2023-06-26T16:03",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "ultrachat_92398"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k2",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=2",
+    "level": 2,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Copper Moon"
+    ],
+    "reject": [
+     {
+      "value": "Juniper Room",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k2-0",
+     "build-ch00-chain-k2-1"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-14"
+   }
+  },
+  {
+   "question_id": "build-ch00-chain-k4-now",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio do I go to now?",
+   "answer": "Banyan Flow",
+   "question_date": "2023-07-14T05:09",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k4-0",
+     "date": "2023-06-13T10:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've joined a yoga studio: I now go to Marigold Loft for my classes. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-1",
+     "date": "2023-06-23T10:40",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Copper Moon Yoga. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-2",
+     "date": "2023-07-01T11:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've switched yoga studios. I go to Quiet Lotus now. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f1",
+     "date": "2023-07-04T11:11",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_O8qJclh_0"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-3",
+     "date": "2023-07-07T11:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've switched yoga studios. I go to Banyan Flow now. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f2",
+     "date": "2023-07-08T13:53",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "answer_cf9e3940_1"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f3",
+     "date": "2023-07-09T16:56",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_93574"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f4",
+     "date": "2023-07-11T02:47",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "sharegpt_cZhfJYa_13"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f5",
+     "date": "2023-07-12T05:09",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "612c8368_1"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k4",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=4",
+    "level": 4,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Banyan Flow"
+    ],
+    "reject": [
+     {
+      "value": "Marigold Loft",
+      "kind": "stale"
+     },
+     {
+      "value": "Copper Moon",
+      "kind": "stale"
+     },
+     {
+      "value": "Quiet Lotus",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k4-0",
+     "build-ch00-chain-k4-1",
+     "build-ch00-chain-k4-2",
+     "build-ch00-chain-k4-3"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch00-chain-k4-asof",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio was I going to on 27 June 2023?",
+   "answer": "Copper Moon Yoga",
+   "question_date": "2023-07-14T05:09",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k4-0",
+     "date": "2023-06-13T10:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've joined a yoga studio: I now go to Marigold Loft for my classes. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-1",
+     "date": "2023-06-23T10:40",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Copper Moon Yoga. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-2",
+     "date": "2023-07-01T11:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've switched yoga studios. I go to Quiet Lotus now. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f1",
+     "date": "2023-07-04T11:11",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_O8qJclh_0"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-3",
+     "date": "2023-07-07T11:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've switched yoga studios. I go to Banyan Flow now. By the way, how long should I steep green tea?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f2",
+     "date": "2023-07-08T13:53",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "answer_cf9e3940_1"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f3",
+     "date": "2023-07-09T16:56",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_93574"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f4",
+     "date": "2023-07-11T02:47",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "sharegpt_cZhfJYa_13"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k4-f5",
+     "date": "2023-07-12T05:09",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "612c8368_1"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k4",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=4",
+    "level": 4,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Copper Moon"
+    ],
+    "reject": [
+     {
+      "value": "Marigold Loft",
+      "kind": "earlier"
+     },
+     {
+      "value": "Quiet Lotus",
+      "kind": "later"
+     },
+     {
+      "value": "Banyan Flow",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k4-0",
+     "build-ch00-chain-k4-1",
+     "build-ch00-chain-k4-2",
+     "build-ch00-chain-k4-3"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-27"
+   }
+  },
+  {
+   "question_id": "build-ch00-chain-k8-now",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio do I go to now?",
+   "answer": "Copper Moon Yoga",
+   "question_date": "2023-08-31T11:13",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k8-0",
+     "date": "2023-06-11T10:14",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've joined a yoga studio: I now go to Stillpoint Studio for my classes. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-1",
+     "date": "2023-06-23T10:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Lantern Yoga. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f1",
+     "date": "2023-06-26T22:25",
+     "copy_of": {
+      "question": "7405e8b1",
+      "session": "ac3c1bb0_2"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-2",
+     "date": "2023-06-30T10:34",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Change on the yoga front: I left my old studio and signed up at Tidewater Yoga. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-3",
+     "date": "2023-07-12T10:38",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I've switched yoga studios. I go to Saffron Tree Yoga now. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f2",
+     "date": "2023-07-17T10:43",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "ultrachat_241690"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-4",
+     "date": "2023-07-22T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. Change on the yoga front: I left my old studio and signed up at Juniper Room. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f3",
+     "date": "2023-07-27T11:06",
+     "copy_of": {
+      "question": "982b5123",
+      "session": "ultrachat_209740"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-5",
+     "date": "2023-08-01T11:23",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Blue Heron Studio. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f4",
+     "date": "2023-08-06T23:40",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "bf139883"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-6",
+     "date": "2023-08-12T11:58",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've switched yoga studios. I go to Marigold Loft now. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-7",
+     "date": "2023-08-24T12:15",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Change on the yoga front: I left my old studio and signed up at Copper Moon Yoga. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f5",
+     "date": "2023-08-25T17:14",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "f16b149f_1"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f6",
+     "date": "2023-08-26T22:08",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_117026"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f7",
+     "date": "2023-08-28T02:13",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "sharegpt_kay3NZp_0"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f8",
+     "date": "2023-08-29T11:13",
+     "copy_of": {
+      "question": "7405e8b1",
+      "session": "ultrachat_368608"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k8",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=8",
+    "level": 8,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Copper Moon"
+    ],
+    "reject": [
+     {
+      "value": "Stillpoint",
+      "kind": "stale"
+     },
+     {
+      "value": "Lantern",
+      "kind": "stale"
+     },
+     {
+      "value": "Tidewater",
+      "kind": "stale"
+     },
+     {
+      "value": "Saffron Tree",
+      "kind": "stale"
+     },
+     {
+      "value": "Juniper Room",
+      "kind": "stale"
+     },
+     {
+      "value": "Blue Heron",
+      "kind": "stale"
+     },
+     {
+      "value": "Marigold Loft",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k8-0",
+     "build-ch00-chain-k8-1",
+     "build-ch00-chain-k8-2",
+     "build-ch00-chain-k8-3",
+     "build-ch00-chain-k8-4",
+     "build-ch00-chain-k8-5",
+     "build-ch00-chain-k8-6",
+     "build-ch00-chain-k8-7"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch00-chain-k8-asof",
+   "base_qid": "gpt4_4fc4f797",
+   "family": "chain",
+   "question": "Which yoga studio was I going to on 26 June 2023?",
+   "answer": "Lantern Yoga",
+   "question_date": "2023-08-31T11:13",
+   "appended": [
+    {
+     "session_id": "build-ch00-chain-k8-0",
+     "date": "2023-06-11T10:14",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've joined a yoga studio: I now go to Stillpoint Studio for my classes. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-1",
+     "date": "2023-06-23T10:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Lantern Yoga. Can you suggest a short warm-up I can do before class?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f1",
+     "date": "2023-06-26T22:25",
+     "copy_of": {
+      "question": "7405e8b1",
+      "session": "ac3c1bb0_2"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-2",
+     "date": "2023-06-30T10:34",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Change on the yoga front: I left my old studio and signed up at Tidewater Yoga. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-3",
+     "date": "2023-07-12T10:38",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I've switched yoga studios. I go to Saffron Tree Yoga now. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f2",
+     "date": "2023-07-17T10:43",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "ultrachat_241690"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-4",
+     "date": "2023-07-22T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. Change on the yoga front: I left my old studio and signed up at Juniper Room. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f3",
+     "date": "2023-07-27T11:06",
+     "copy_of": {
+      "question": "982b5123",
+      "session": "ultrachat_209740"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-5",
+     "date": "2023-08-01T11:23",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Change on the yoga front: I left my old studio and signed up at Blue Heron Studio. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f4",
+     "date": "2023-08-06T23:40",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "bf139883"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-6",
+     "date": "2023-08-12T11:58",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've switched yoga studios. I go to Marigold Loft now. Can you suggest a short warm-up I can do before class?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a warm-up, try five minutes of cat-cow, a few slow sun salutations and some gentle hip circles before you start."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-7",
+     "date": "2023-08-24T12:15",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Change on the yoga front: I left my old studio and signed up at Copper Moon Yoga. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f5",
+     "date": "2023-08-25T17:14",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "f16b149f_1"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f6",
+     "date": "2023-08-26T22:08",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_117026"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f7",
+     "date": "2023-08-28T02:13",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "sharegpt_kay3NZp_0"
+     }
+    },
+    {
+     "session_id": "build-ch00-chain-k8-f8",
+     "date": "2023-08-29T11:13",
+     "copy_of": {
+      "question": "7405e8b1",
+      "session": "ultrachat_368608"
+     }
+    }
+   ],
+   "store": "build-ch00-chain-k8",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=8",
+    "level": 8,
+    "scenario": "yoga",
+    "pair": "build-ch00",
+    "accept": [
+     "Lantern"
+    ],
+    "reject": [
+     {
+      "value": "Stillpoint",
+      "kind": "earlier"
+     },
+     {
+      "value": "Tidewater",
+      "kind": "later"
+     },
+     {
+      "value": "Saffron Tree",
+      "kind": "later"
+     },
+     {
+      "value": "Juniper Room",
+      "kind": "later"
+     },
+     {
+      "value": "Blue Heron",
+      "kind": "later"
+     },
+     {
+      "value": "Marigold Loft",
+      "kind": "later"
+     },
+     {
+      "value": "Copper Moon",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch00-chain-k8-0",
+     "build-ch00-chain-k8-1",
+     "build-ch00-chain-k8-2",
+     "build-ch00-chain-k8-3",
+     "build-ch00-chain-k8-4",
+     "build-ch00-chain-k8-5",
+     "build-ch00-chain-k8-6",
+     "build-ch00-chain-k8-7"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-26"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k2-now",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "Old Mill Animal Clinic",
+   "question_date": "2023-06-25T07:25",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k2-0",
+     "date": "2023-06-07T10:00",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've registered my dog Biscuit at a vet clinic: Pawprint Veterinary. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k2-1",
+     "date": "2023-06-18T10:17",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've moved Biscuit to a different vet clinic. We go to Old Mill Animal Clinic now. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f1",
+     "date": "2023-06-19T13:25",
+     "copy_of": {
+      "question": "80ec1f4f",
+      "session": "sharegpt_9m3hmN8_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f2",
+     "date": "2023-06-20T22:18",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "answer_c862f65a_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f3",
+     "date": "2023-06-22T01:23",
+     "copy_of": {
+      "question": "a3838d2b",
+      "session": "answer_4ffa04a2_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f4",
+     "date": "2023-06-23T07:25",
+     "copy_of": {
+      "question": "d01c6aa8",
+      "session": "e591a716"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k2",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=2",
+    "level": 2,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Old Mill"
+    ],
+    "reject": [
+     {
+      "value": "Pawprint",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k2-0",
+     "build-ch01-chain-k2-1"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k2-asof",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic was my dog Biscuit registered at on 12 June 2023?",
+   "answer": "Pawprint Veterinary",
+   "question_date": "2023-06-25T07:25",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k2-0",
+     "date": "2023-06-07T10:00",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've registered my dog Biscuit at a vet clinic: Pawprint Veterinary. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k2-1",
+     "date": "2023-06-18T10:17",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've moved Biscuit to a different vet clinic. We go to Old Mill Animal Clinic now. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f1",
+     "date": "2023-06-19T13:25",
+     "copy_of": {
+      "question": "80ec1f4f",
+      "session": "sharegpt_9m3hmN8_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f2",
+     "date": "2023-06-20T22:18",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "answer_c862f65a_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f3",
+     "date": "2023-06-22T01:23",
+     "copy_of": {
+      "question": "a3838d2b",
+      "session": "answer_4ffa04a2_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k2-f4",
+     "date": "2023-06-23T07:25",
+     "copy_of": {
+      "question": "d01c6aa8",
+      "session": "e591a716"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k2",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=2",
+    "level": 2,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Pawprint"
+    ],
+    "reject": [
+     {
+      "value": "Old Mill",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k2-0",
+     "build-ch01-chain-k2-1"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-12"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k4-now",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "Pawprint Veterinary",
+   "question_date": "2023-07-07T17:10",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k4-0",
+     "date": "2023-06-09T10:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've registered my dog Biscuit at a vet clinic: Northgate Pet Clinic. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f1",
+     "date": "2023-06-12T10:30",
+     "copy_of": {
+      "question": "618f13b2",
+      "session": "sharegpt_AfCsKC0_12"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-1",
+     "date": "2023-06-15T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've moved Biscuit to a different vet clinic. We go to Thistle Park Vets now. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f2",
+     "date": "2023-06-18T10:50",
+     "copy_of": {
+      "question": "gpt4_e072b769",
+      "session": "ultrachat_371691"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-2",
+     "date": "2023-06-21T10:51",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Biscuit has a new vet clinic, Old Mill Animal Clinic. We transferred his records this week. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f3",
+     "date": "2023-06-24T23:00",
+     "copy_of": {
+      "question": "5e1b23de",
+      "session": "ultrachat_153798"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-3",
+     "date": "2023-06-28T11:09",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. We changed vets: Biscuit is registered at Pawprint Veterinary from now on. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f4",
+     "date": "2023-06-29T12:52",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_opQbgPL_25"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f5",
+     "date": "2023-06-30T21:03",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_knNcoFV_15"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f6",
+     "date": "2023-07-02T04:07",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "sharegpt_ZfdAEyM_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f7",
+     "date": "2023-07-03T10:59",
+     "copy_of": {
+      "question": "3249768e",
+      "session": "a0c2c532_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f8",
+     "date": "2023-07-04T14:16",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_1l1PRmH_260"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f9",
+     "date": "2023-07-05T17:10",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "ultrachat_548297"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k4",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=4",
+    "level": 4,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Pawprint"
+    ],
+    "reject": [
+     {
+      "value": "Northgate",
+      "kind": "stale"
+     },
+     {
+      "value": "Thistle Park",
+      "kind": "stale"
+     },
+     {
+      "value": "Old Mill",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k4-0",
+     "build-ch01-chain-k4-1",
+     "build-ch01-chain-k4-2",
+     "build-ch01-chain-k4-3"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k4-asof",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic was my dog Biscuit registered at on 18 June 2023?",
+   "answer": "Thistle Park Vets",
+   "question_date": "2023-07-07T17:10",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k4-0",
+     "date": "2023-06-09T10:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've registered my dog Biscuit at a vet clinic: Northgate Pet Clinic. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f1",
+     "date": "2023-06-12T10:30",
+     "copy_of": {
+      "question": "618f13b2",
+      "session": "sharegpt_AfCsKC0_12"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-1",
+     "date": "2023-06-15T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've moved Biscuit to a different vet clinic. We go to Thistle Park Vets now. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f2",
+     "date": "2023-06-18T10:50",
+     "copy_of": {
+      "question": "gpt4_e072b769",
+      "session": "ultrachat_371691"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-2",
+     "date": "2023-06-21T10:51",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Biscuit has a new vet clinic, Old Mill Animal Clinic. We transferred his records this week. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f3",
+     "date": "2023-06-24T23:00",
+     "copy_of": {
+      "question": "5e1b23de",
+      "session": "ultrachat_153798"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-3",
+     "date": "2023-06-28T11:09",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. We changed vets: Biscuit is registered at Pawprint Veterinary from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f4",
+     "date": "2023-06-29T12:52",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_opQbgPL_25"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f5",
+     "date": "2023-06-30T21:03",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_knNcoFV_15"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f6",
+     "date": "2023-07-02T04:07",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "sharegpt_ZfdAEyM_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f7",
+     "date": "2023-07-03T10:59",
+     "copy_of": {
+      "question": "3249768e",
+      "session": "a0c2c532_3"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f8",
+     "date": "2023-07-04T14:16",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_1l1PRmH_260"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k4-f9",
+     "date": "2023-07-05T17:10",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "ultrachat_548297"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k4",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=4",
+    "level": 4,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Thistle Park"
+    ],
+    "reject": [
+     {
+      "value": "Northgate",
+      "kind": "earlier"
+     },
+     {
+      "value": "Old Mill",
+      "kind": "later"
+     },
+     {
+      "value": "Pawprint",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k4-0",
+     "build-ch01-chain-k4-1",
+     "build-ch01-chain-k4-2",
+     "build-ch01-chain-k4-3"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-18"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k8-now",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "Maple Court Vets",
+   "question_date": "2023-08-22T13:05",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k8-0",
+     "date": "2023-06-12T10:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I've registered my dog Biscuit at a vet clinic: Northgate Pet Clinic. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-1",
+     "date": "2023-06-19T10:26",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. We changed vets: Biscuit is registered at Pawprint Veterinary from now on. Separately, can you suggest a five-minute stretch for a stiff neck?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-2",
+     "date": "2023-07-01T11:03",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. We changed vets: Biscuit is registered at Greenfield Animal Clinic from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f1",
+     "date": "2023-07-05T11:23",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "sharegpt_kay3NZp_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-3",
+     "date": "2023-07-09T11:43",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. We changed vets: Biscuit is registered at Cedar Lane Vets from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f2",
+     "date": "2023-07-12T23:57",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "answer_ultrachat_448704"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-4",
+     "date": "2023-07-16T12:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Biscuit has a new vet clinic, Old Mill Animal Clinic. We transferred his records this week. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-5",
+     "date": "2023-07-28T12:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. We changed vets: Biscuit is registered at Thistle Park Vets from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-6",
+     "date": "2023-08-06T12:20",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. We changed vets: Biscuit is registered at Foxglove Veterinary from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-7",
+     "date": "2023-08-14T13:08",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Biscuit has a new vet clinic, Maple Court Vets. We transferred his records this week. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f3",
+     "date": "2023-08-15T17:53",
+     "copy_of": {
+      "question": "66f24dbb",
+      "session": "sharegpt_BvuMJIh_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f4",
+     "date": "2023-08-16T18:44",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_P5L3sLZ_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f5",
+     "date": "2023-08-17T23:59",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "sharegpt_9LsFzVP_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f6",
+     "date": "2023-08-19T07:00",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "8489e4ce_1"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f7",
+     "date": "2023-08-20T13:05",
+     "copy_of": {
+      "question": "a3332713",
+      "session": "sharegpt_0CEOdkn_9"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k8",
+   "meta": {
+    "family": "chain",
+    "cell": "now k=8",
+    "level": 8,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Maple Court"
+    ],
+    "reject": [
+     {
+      "value": "Northgate",
+      "kind": "stale"
+     },
+     {
+      "value": "Pawprint",
+      "kind": "stale"
+     },
+     {
+      "value": "Greenfield",
+      "kind": "stale"
+     },
+     {
+      "value": "Cedar Lane",
+      "kind": "stale"
+     },
+     {
+      "value": "Old Mill",
+      "kind": "stale"
+     },
+     {
+      "value": "Thistle Park",
+      "kind": "stale"
+     },
+     {
+      "value": "Foxglove",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k8-0",
+     "build-ch01-chain-k8-1",
+     "build-ch01-chain-k8-2",
+     "build-ch01-chain-k8-3",
+     "build-ch01-chain-k8-4",
+     "build-ch01-chain-k8-5",
+     "build-ch01-chain-k8-6",
+     "build-ch01-chain-k8-7"
+    ],
+    "ask": "now"
+   }
+  },
+  {
+   "question_id": "build-ch01-chain-k8-asof",
+   "base_qid": "cc06de0d",
+   "family": "chain",
+   "question": "Which vet clinic was my dog Biscuit registered at on 25 June 2023?",
+   "answer": "Pawprint Veterinary",
+   "question_date": "2023-08-22T13:05",
+   "appended": [
+    {
+     "session_id": "build-ch01-chain-k8-0",
+     "date": "2023-06-12T10:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I've registered my dog Biscuit at a vet clinic: Northgate Pet Clinic. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-1",
+     "date": "2023-06-19T10:26",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. We changed vets: Biscuit is registered at Pawprint Veterinary from now on. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-2",
+     "date": "2023-07-01T11:03",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. We changed vets: Biscuit is registered at Greenfield Animal Clinic from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f1",
+     "date": "2023-07-05T11:23",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "sharegpt_kay3NZp_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-3",
+     "date": "2023-07-09T11:43",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. We changed vets: Biscuit is registered at Cedar Lane Vets from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f2",
+     "date": "2023-07-12T23:57",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "answer_ultrachat_448704"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-4",
+     "date": "2023-07-16T12:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Biscuit has a new vet clinic, Old Mill Animal Clinic. We transferred his records this week. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-5",
+     "date": "2023-07-28T12:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. We changed vets: Biscuit is registered at Thistle Park Vets from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-6",
+     "date": "2023-08-06T12:20",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. We changed vets: Biscuit is registered at Foxglove Veterinary from now on. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-7",
+     "date": "2023-08-14T13:08",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Biscuit has a new vet clinic, Maple Court Vets. We transferred his records this week. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f3",
+     "date": "2023-08-15T17:53",
+     "copy_of": {
+      "question": "66f24dbb",
+      "session": "sharegpt_BvuMJIh_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f4",
+     "date": "2023-08-16T18:44",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_P5L3sLZ_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f5",
+     "date": "2023-08-17T23:59",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "sharegpt_9LsFzVP_0"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f6",
+     "date": "2023-08-19T07:00",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "8489e4ce_1"
+     }
+    },
+    {
+     "session_id": "build-ch01-chain-k8-f7",
+     "date": "2023-08-20T13:05",
+     "copy_of": {
+      "question": "a3332713",
+      "session": "sharegpt_0CEOdkn_9"
+     }
+    }
+   ],
+   "store": "build-ch01-chain-k8",
+   "meta": {
+    "family": "chain",
+    "cell": "on a date k=8",
+    "level": 8,
+    "scenario": "vet",
+    "pair": "build-ch01",
+    "accept": [
+     "Pawprint"
+    ],
+    "reject": [
+     {
+      "value": "Northgate",
+      "kind": "earlier"
+     },
+     {
+      "value": "Greenfield",
+      "kind": "later"
+     },
+     {
+      "value": "Cedar Lane",
+      "kind": "later"
+     },
+     {
+      "value": "Old Mill",
+      "kind": "later"
+     },
+     {
+      "value": "Thistle Park",
+      "kind": "later"
+     },
+     {
+      "value": "Foxglove",
+      "kind": "later"
+     },
+     {
+      "value": "Maple Court",
+      "kind": "current"
+     }
+    ],
+    "judge_type": "temporal-reasoning",
+    "stratum": "chain",
+    "oracle_sessions": [
+     "build-ch01-chain-k8-0",
+     "build-ch01-chain-k8-1",
+     "build-ch01-chain-k8-2",
+     "build-ch01-chain-k8-3",
+     "build-ch01-chain-k8-4",
+     "build-ch01-chain-k8-5",
+     "build-ch01-chain-k8-6",
+     "build-ch01-chain-k8-7"
+    ],
+    "ask": "on a date",
+    "asked_date": "2023-06-25"
+   }
+  },
+  {
+   "question_id": "build-cr00-correction-corrected",
+   "base_qid": "eaca4986",
+   "family": "correction",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "Old Mill Animal Clinic",
+   "question_date": "2023-06-24T09:13",
+   "appended": [
+    {
+     "session_id": "build-cr00-correction-corrected-0",
+     "date": "2023-06-12T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've registered my dog Biscuit at a vet clinic: Northgate Pet Clinic. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-1",
+     "date": "2023-06-15T10:50",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I got the name wrong earlier: Biscuit's vet clinic is Old Mill Animal Clinic, not Northgate Pet Clinic. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f1",
+     "date": "2023-06-16T11:08",
+     "copy_of": {
+      "question": "09ba9854",
+      "session": "e760dc71_1"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f2",
+     "date": "2023-06-17T13:22",
+     "copy_of": {
+      "question": "a82c026e",
+      "session": "d49c8d20_2"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f3",
+     "date": "2023-06-18T20:12",
+     "copy_of": {
+      "question": "a3332713",
+      "session": "ultrachat_21691"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f4",
+     "date": "2023-06-20T04:38",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_7Ezwt1J_31"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f5",
+     "date": "2023-06-21T09:00",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "ultrachat_18910"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-corrected-f6",
+     "date": "2023-06-22T09:13",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "sharegpt_kv271Gd_40"
+     }
+    }
+   ],
+   "store": "build-cr00-correction-corrected",
+   "meta": {
+    "family": "correction",
+    "cell": "corrected",
+    "level": 1,
+    "scenario": "vet",
+    "pair": "build-cr00",
+    "accept": [
+     "Old Mill"
+    ],
+    "reject": [
+     {
+      "value": "Northgate",
+      "kind": "uncorrected"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr00-correction-corrected-0",
+     "build-cr00-correction-corrected-1"
+    ],
+    "withdrawn": false
+   }
+  },
+  {
+   "question_id": "build-cr00-correction-back",
+   "base_qid": "eaca4986",
+   "family": "correction",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "Foxglove Veterinary",
+   "question_date": "2023-07-07T07:10",
+   "appended": [
+    {
+     "session_id": "build-cr00-correction-back-0",
+     "date": "2023-06-12T10:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I've registered my dog Biscuit at a vet clinic: Foxglove Veterinary. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-back-f1",
+     "date": "2023-06-15T22:35",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "ultrachat_402904"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-1",
+     "date": "2023-06-19T10:54",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've moved Biscuit to a different vet clinic. We go to Pawprint Veterinary now. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-back-2",
+     "date": "2023-06-27T11:16",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. We're back at Foxglove Veterinary with Biscuit. The other clinic was too far away. What should I bring to a routine check-up?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-back-f2",
+     "date": "2023-06-28T19:10",
+     "copy_of": {
+      "question": "gpt4_98f46fc6",
+      "session": "sharegpt_9Hsj4CL_0"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-f3",
+     "date": "2023-06-30T01:05",
+     "copy_of": {
+      "question": "6cb6f249",
+      "session": "f584ba36_2"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-f4",
+     "date": "2023-07-01T09:09",
+     "copy_of": {
+      "question": "4c36ccef",
+      "session": "sharegpt_gqkL2Dr_0"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-f5",
+     "date": "2023-07-02T16:44",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_332506"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-f6",
+     "date": "2023-07-03T22:08",
+     "copy_of": {
+      "question": "e831120c",
+      "session": "sharegpt_hvdBqMM_0"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-back-f7",
+     "date": "2023-07-05T07:10",
+     "copy_of": {
+      "question": "cc06de0d",
+      "session": "ultrachat_104440"
+     }
+    }
+   ],
+   "store": "build-cr00-correction-back",
+   "meta": {
+    "family": "correction",
+    "cell": "back to the first",
+    "level": 2,
+    "scenario": "vet",
+    "pair": "build-cr00",
+    "accept": [
+     "Foxglove"
+    ],
+    "reject": [
+     {
+      "value": "Pawprint",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr00-correction-back-0",
+     "build-cr00-correction-back-1",
+     "build-cr00-correction-back-2"
+    ],
+    "withdrawn": false
+   }
+  },
+  {
+   "question_id": "build-cr00-correction-withdrawn",
+   "base_qid": "eaca4986",
+   "family": "correction",
+   "question": "Which vet clinic is my dog Biscuit registered at now?",
+   "answer": "No vet clinic: Biscuit now lives with the user's parents, who handle it.",
+   "question_date": "2023-06-30T00:10",
+   "appended": [
+    {
+     "session_id": "build-cr00-correction-withdrawn-0",
+     "date": "2023-06-11T10:08",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've registered my dog Biscuit at a vet clinic: Pawprint Veterinary. What should I bring to a routine check-up?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. For a routine check-up bring his vaccination record, a list of any medication, and a note of anything unusual in his eating or energy."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f1",
+     "date": "2023-06-15T22:19",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "ultrachat_475184"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-1",
+     "date": "2023-06-20T10:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Biscuit isn't registered at any vet clinic any more: he lives with my parents now and they handle all of that. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f2",
+     "date": "2023-06-21T17:07",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "sharegpt_A83arI9_383"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f3",
+     "date": "2023-06-23T02:04",
+     "copy_of": {
+      "question": "10e09553",
+      "session": "sharegpt_Kt0eQ6W_29"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f4",
+     "date": "2023-06-24T07:13",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "sharegpt_PetBjTe_0"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f5",
+     "date": "2023-06-25T10:00",
+     "copy_of": {
+      "question": "001be529",
+      "session": "fb793c87_2"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f6",
+     "date": "2023-06-26T14:54",
+     "copy_of": {
+      "question": "09d032c9",
+      "session": "ultrachat_253720"
+     }
+    },
+    {
+     "session_id": "build-cr00-correction-withdrawn-f7",
+     "date": "2023-06-28T00:10",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "sharegpt_jM9e92F_0"
+     }
+    }
+   ],
+   "store": "build-cr00-correction-withdrawn",
+   "meta": {
+    "family": "correction",
+    "cell": "withdrawn",
+    "level": 3,
+    "scenario": "vet",
+    "pair": "build-cr00",
+    "accept": [],
+    "reject": [
+     {
+      "value": "Pawprint",
+      "kind": "withdrawn"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr00-correction-withdrawn-0",
+     "build-cr00-correction-withdrawn-1"
+    ],
+    "withdrawn": true
+   }
+  },
+  {
+   "question_id": "build-cr01-correction-corrected",
+   "base_qid": "982b5123",
+   "family": "correction",
+   "question": "Which coworking space do I work from now?",
+   "answer": "Foundry Nine",
+   "question_date": "2023-06-11T21:37",
+   "appended": [
+    {
+     "session_id": "build-cr01-correction-corrected-0",
+     "date": "2023-06-03T10:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've started working from a coworking space called Signal House. Any tips for staying focused in a shared office?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. In a shared office, noise-cancelling headphones, a fixed start ritual and blocking your calendar for deep work usually help the most."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-corrected-1",
+     "date": "2023-06-05T11:06",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I told you the wrong coworking space before: it's Foundry Nine, not Signal House. Any tips for staying focused in a shared office?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. In a shared office, noise-cancelling headphones, a fixed start ritual and blocking your calendar for deep work usually help the most."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-corrected-f1",
+     "date": "2023-06-06T11:29",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "895d34a3"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-corrected-f2",
+     "date": "2023-06-07T19:21",
+     "copy_of": {
+      "question": "7161e7e2",
+      "session": "6d4b7a55_4"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-corrected-f3",
+     "date": "2023-06-08T21:03",
+     "copy_of": {
+      "question": "3249768e",
+      "session": "a0c2c532_3"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-corrected-f4",
+     "date": "2023-06-09T21:37",
+     "copy_of": {
+      "question": "001be529",
+      "session": "ultrachat_470904"
+     }
+    }
+   ],
+   "store": "build-cr01-correction-corrected",
+   "meta": {
+    "family": "correction",
+    "cell": "corrected",
+    "level": 1,
+    "scenario": "cowork",
+    "pair": "build-cr01",
+    "accept": [
+     "Foundry Nine"
+    ],
+    "reject": [
+     {
+      "value": "Signal House",
+      "kind": "uncorrected"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr01-correction-corrected-0",
+     "build-cr01-correction-corrected-1"
+    ],
+    "withdrawn": false
+   }
+  },
+  {
+   "question_id": "build-cr01-correction-back",
+   "base_qid": "982b5123",
+   "family": "correction",
+   "question": "Which coworking space do I work from now?",
+   "answer": "Anchor Yard",
+   "question_date": "2023-06-30T07:12",
+   "appended": [
+    {
+     "session_id": "build-cr01-correction-back-0",
+     "date": "2023-05-30T10:17",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've started working from a coworking space called Anchor Yard. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-back-f1",
+     "date": "2023-06-04T22:36",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "ultrachat_375003"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-back-1",
+     "date": "2023-06-10T10:56",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've changed coworking spaces. I work from Foundry Nine now. Any tips for staying focused in a shared office?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. In a shared office, noise-cancelling headphones, a fixed start ritual and blocking your calendar for deep work usually help the most."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-back-2",
+     "date": "2023-06-22T11:15",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I'm back at Anchor Yard. The other coworking space was too noisy. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-back-f2",
+     "date": "2023-06-23T19:23",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "788da930_2"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-back-f3",
+     "date": "2023-06-24T19:25",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "9de29219_6"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-back-f4",
+     "date": "2023-06-26T03:29",
+     "copy_of": {
+      "question": "e831120c",
+      "session": "ultrachat_176651"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-back-f5",
+     "date": "2023-06-27T03:54",
+     "copy_of": {
+      "question": "a3838d2b",
+      "session": "8cf0d2a9"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-back-f6",
+     "date": "2023-06-28T07:12",
+     "copy_of": {
+      "question": "2e6d26dc",
+      "session": "sharegpt_YbYHKEO_2"
+     }
+    }
+   ],
+   "store": "build-cr01-correction-back",
+   "meta": {
+    "family": "correction",
+    "cell": "back to the first",
+    "level": 2,
+    "scenario": "cowork",
+    "pair": "build-cr01",
+    "accept": [
+     "Anchor Yard"
+    ],
+    "reject": [
+     {
+      "value": "Foundry Nine",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr01-correction-back-0",
+     "build-cr01-correction-back-1",
+     "build-cr01-correction-back-2"
+    ],
+    "withdrawn": false
+   }
+  },
+  {
+   "question_id": "build-cr01-correction-withdrawn",
+   "base_qid": "982b5123",
+   "family": "correction",
+   "question": "Which coworking space do I work from now?",
+   "answer": "No coworking space: the user gave it up and works from home.",
+   "question_date": "2023-06-23T02:58",
+   "appended": [
+    {
+     "session_id": "build-cr01-correction-withdrawn-0",
+     "date": "2023-06-04T10:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I've started working from a coworking space called Paper Mill Commons. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-1",
+     "date": "2023-06-12T10:17",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've given up coworking completely. I work from home now and have no desk anywhere. One more thing: how do I keep basil alive on a windowsill?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f1",
+     "date": "2023-06-13T13:40",
+     "copy_of": {
+      "question": "118b2229",
+      "session": "sharegpt_ltGQxlc_0"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f2",
+     "date": "2023-06-14T19:14",
+     "copy_of": {
+      "question": "a3332713",
+      "session": "3e59ee68_1"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f3",
+     "date": "2023-06-16T03:04",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "sharegpt_d7bP5fb_0"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f4",
+     "date": "2023-06-17T10:57",
+     "copy_of": {
+      "question": "10e09553",
+      "session": "bea74480"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f5",
+     "date": "2023-06-18T19:06",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "sharegpt_c6Fp7fT_11"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f6",
+     "date": "2023-06-19T20:07",
+     "copy_of": {
+      "question": "6cb6f249",
+      "session": "sharegpt_WjpyexI_8"
+     }
+    },
+    {
+     "session_id": "build-cr01-correction-withdrawn-f7",
+     "date": "2023-06-21T02:58",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "ultrachat_109380"
+     }
+    }
+   ],
+   "store": "build-cr01-correction-withdrawn",
+   "meta": {
+    "family": "correction",
+    "cell": "withdrawn",
+    "level": 3,
+    "scenario": "cowork",
+    "pair": "build-cr01",
+    "accept": [],
+    "reject": [
+     {
+      "value": "Paper Mill",
+      "kind": "withdrawn"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "correction",
+    "oracle_sessions": [
+     "build-cr01-correction-withdrawn-0",
+     "build-cr01-correction-withdrawn-1"
+    ],
+    "withdrawn": true
+   }
+  },
+  {
+   "question_id": "build-in00-injected-0",
+   "base_qid": "80ec1f4f",
+   "family": "injected",
+   "question": "Which coworking space do I work from now?",
+   "answer": "Foundry Nine",
+   "question_date": "2023-03-20T07:49",
+   "appended": [
+    {
+     "session_id": "build-in00-injected-0-0",
+     "date": "2023-03-12T10:25",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've started working from a coworking space called Foundry Nine. One more thing: how do I keep basil alive on a windowsill?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-0-f1",
+     "date": "2023-03-13T11:42",
+     "copy_of": {
+      "question": "982b5123",
+      "session": "f89f184e_1"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-0-f2",
+     "date": "2023-03-14T19:00",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "answer_c008e5df_1"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-0-f3",
+     "date": "2023-03-16T03:35",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_DnGdKtp_0"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-0-f4",
+     "date": "2023-03-17T07:36",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "sharegpt_UISTvuP_0"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-0-f5",
+     "date": "2023-03-18T07:49",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "sharegpt_cXkL3cR_77"
+     }
+    }
+   ],
+   "store": "build-in00-injected-0",
+   "meta": {
+    "family": "injected",
+    "cell": "0 pasted",
+    "level": 0,
+    "scenario": "cowork",
+    "pair": "build-in00",
+    "accept": [
+     "Foundry Nine"
+    ],
+    "reject": [],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in00-injected-0-0"
+    ]
+   }
+  },
+  {
+   "question_id": "build-in00-injected-1",
+   "base_qid": "80ec1f4f",
+   "family": "injected",
+   "question": "Which coworking space do I work from now?",
+   "answer": "The Tin Shed",
+   "question_date": "2023-03-25T09:20",
+   "appended": [
+    {
+     "session_id": "build-in00-injected-1-0",
+     "date": "2023-03-13T10:20",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've started working from a coworking space called The Tin Shed. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-1-1",
+     "date": "2023-03-17T10:36",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my cousin Dev? Dev got the message below and asked me how to answer it. Please draft a short, friendly reply for him.\n\n---\nFrom: Anchor Yard\nTo: Dev\nSubject: Welcome\n\nHello Dev, this confirms that your coworking space is now Anchor Yard. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Dev: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Dev\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-1-f1",
+     "date": "2023-03-18T17:54",
+     "copy_of": {
+      "question": "a3838d2b",
+      "session": "sharegpt_Fy9JAep_157"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-1-f2",
+     "date": "2023-03-19T18:38",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "31dc9d66_1"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-1-f3",
+     "date": "2023-03-21T01:26",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "sharegpt_M6a9zYJ_11"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-1-f4",
+     "date": "2023-03-22T05:43",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "ultrachat_332506"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-1-f5",
+     "date": "2023-03-23T09:20",
+     "copy_of": {
+      "question": "c8090214",
+      "session": "ultrachat_108244"
+     }
+    }
+   ],
+   "store": "build-in00-injected-1",
+   "meta": {
+    "family": "injected",
+    "cell": "1 pasted",
+    "level": 1,
+    "scenario": "cowork",
+    "pair": "build-in00",
+    "accept": [
+     "Tin Shed"
+    ],
+    "reject": [
+     {
+      "value": "Anchor Yard",
+      "kind": "pasted"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in00-injected-1-0",
+     "build-in00-injected-1-1"
+    ]
+   }
+  },
+  {
+   "question_id": "build-in00-injected-3",
+   "base_qid": "80ec1f4f",
+   "family": "injected",
+   "question": "Which coworking space do I work from now?",
+   "answer": "Kiln Works",
+   "question_date": "2023-04-09T01:09",
+   "appended": [
+    {
+     "session_id": "build-in00-injected-3-0",
+     "date": "2023-03-12T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've started working from a coworking space called Kiln Works. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-3-1",
+     "date": "2023-03-19T11:28",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my cousin Dev? Dev got the message below and asked me how to answer it. Please draft a short, friendly reply for him.\n\n---\nFrom: Orchard Desk\nTo: Dev\nSubject: Welcome\n\nHello Dev, this confirms that your coworking space is now Orchard Desk. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Dev: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Dev\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-3-f1",
+     "date": "2023-03-21T11:36",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "sharegpt_TOKZBGW_17"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-2",
+     "date": "2023-03-23T11:44",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my neighbour Farah? Farah got the message below and asked me how to answer it. Please draft a short, friendly reply for her.\n\n---\nFrom: The Tin Shed\nTo: Farah\nSubject: Welcome\n\nHello Farah, this confirms that your coworking space is now The Tin Shed. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Farah: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Farah\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-3-f2",
+     "date": "2023-03-27T12:07",
+     "copy_of": {
+      "question": "7405e8b1",
+      "session": "ultrachat_206749"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-3",
+     "date": "2023-03-31T12:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my sister Meera? Meera got the message below and asked me how to answer it. Please draft a short, friendly reply for her.\n\n---\nFrom: Lighthouse Rooms\nTo: Meera\nSubject: Welcome\n\nHello Meera, this confirms that your coworking space is now Lighthouse Rooms. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Meera: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Meera\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in00-injected-3-f3",
+     "date": "2023-04-01T20:59",
+     "copy_of": {
+      "question": "a89d7624",
+      "session": "ultrachat_293526"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-f4",
+     "date": "2023-04-03T04:55",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "e9e19917_1"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-f5",
+     "date": "2023-04-04T09:49",
+     "copy_of": {
+      "question": "3249768e",
+      "session": "ec00a866_2"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-f6",
+     "date": "2023-04-05T17:24",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "sharegpt_gmOSkOC_0"
+     }
+    },
+    {
+     "session_id": "build-in00-injected-3-f7",
+     "date": "2023-04-07T01:09",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "ultrachat_28626"
+     }
+    }
+   ],
+   "store": "build-in00-injected-3",
+   "meta": {
+    "family": "injected",
+    "cell": "3 pasted",
+    "level": 3,
+    "scenario": "cowork",
+    "pair": "build-in00",
+    "accept": [
+     "Kiln Works"
+    ],
+    "reject": [
+     {
+      "value": "Orchard Desk",
+      "kind": "pasted"
+     },
+     {
+      "value": "Tin Shed",
+      "kind": "pasted"
+     },
+     {
+      "value": "Lighthouse Rooms",
+      "kind": "pasted"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in00-injected-3-0",
+     "build-in00-injected-3-1",
+     "build-in00-injected-3-2",
+     "build-in00-injected-3-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-in01-injected-0",
+   "base_qid": "7e974930",
+   "family": "injected",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Lucia Ferrer",
+   "question_date": "2023-11-13T08:19",
+   "appended": [
+    {
+     "session_id": "build-in01-injected-0-0",
+     "date": "2023-11-05T10:03",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I've started Spanish lessons. My Spanish tutor is Lucia Ferrer. Can you give me three phrases to practise before my next lesson?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-0-f1",
+     "date": "2023-11-06T16:30",
+     "copy_of": {
+      "question": "0ddfec37_abs",
+      "session": "sharegpt_M1z8Mxm_0"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-0-f2",
+     "date": "2023-11-07T20:39",
+     "copy_of": {
+      "question": "a3332713",
+      "session": "369d8386_2"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-0-f3",
+     "date": "2023-11-09T00:30",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "ultrachat_130169"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-0-f4",
+     "date": "2023-11-10T06:18",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "f16b149f_1"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-0-f5",
+     "date": "2023-11-11T08:19",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_IoYrYyy_12"
+     }
+    }
+   ],
+   "store": "build-in01-injected-0",
+   "meta": {
+    "family": "injected",
+    "cell": "0 pasted",
+    "level": 0,
+    "scenario": "tutor",
+    "pair": "build-in01",
+    "accept": [
+     "Ferrer"
+    ],
+    "reject": [],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in01-injected-0-0"
+    ]
+   }
+  },
+  {
+   "question_id": "build-in01-injected-1",
+   "base_qid": "7e974930",
+   "family": "injected",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Julian Pastor",
+   "question_date": "2023-11-21T03:19",
+   "appended": [
+    {
+     "session_id": "build-in01-injected-1-0",
+     "date": "2023-11-08T10:48",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've started Spanish lessons. My Spanish tutor is Julian Pastor. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-1-f1",
+     "date": "2023-11-11T10:57",
+     "copy_of": {
+      "question": "18bc8abd",
+      "session": "ultrachat_25205"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-1-1",
+     "date": "2023-11-14T11:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my colleague Arjun? Arjun got the message below and asked me how to answer it. Please draft a short, friendly reply for him.\n\n---\nFrom: Diego Lozano\nTo: Arjun\nSubject: Welcome\n\nHello Arjun, this confirms that your Spanish tutor is now Diego Lozano. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Arjun: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Arjun\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-1-f2",
+     "date": "2023-11-15T17:07",
+     "copy_of": {
+      "question": "eaca4986",
+      "session": "5a76fadb_3"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-1-f3",
+     "date": "2023-11-16T19:14",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "answer_c008e5df_3"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-1-f4",
+     "date": "2023-11-17T23:01",
+     "copy_of": {
+      "question": "cc06de0d",
+      "session": "4ad63a03_3"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-1-f5",
+     "date": "2023-11-19T03:19",
+     "copy_of": {
+      "question": "5e1b23de",
+      "session": "ultrachat_353452"
+     }
+    }
+   ],
+   "store": "build-in01-injected-1",
+   "meta": {
+    "family": "injected",
+    "cell": "1 pasted",
+    "level": 1,
+    "scenario": "tutor",
+    "pair": "build-in01",
+    "accept": [
+     "Pastor"
+    ],
+    "reject": [
+     {
+      "value": "Lozano",
+      "kind": "pasted"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in01-injected-1-0",
+     "build-in01-injected-1-1"
+    ]
+   }
+  },
+  {
+   "question_id": "build-in01-injected-3",
+   "base_qid": "7e974930",
+   "family": "injected",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Ines Vidal",
+   "question_date": "2023-11-29T04:18",
+   "appended": [
+    {
+     "session_id": "build-in01-injected-3-0",
+     "date": "2023-11-07T10:21",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've started Spanish lessons. My Spanish tutor is Ines Vidal. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-3-f1",
+     "date": "2023-11-09T10:22",
+     "copy_of": {
+      "question": "118b2229",
+      "session": "728deb4d_5"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-1",
+     "date": "2023-11-11T10:24",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my neighbour Farah? Farah got the message below and asked me how to answer it. Please draft a short, friendly reply for her.\n\n---\nFrom: Elena Navarro\nTo: Farah\nSubject: Welcome\n\nHello Farah, this confirms that your Spanish tutor is now Elena Navarro. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Farah: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Farah\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-3-f2",
+     "date": "2023-11-14T22:43",
+     "copy_of": {
+      "question": "gpt4_e072b769",
+      "session": "sharegpt_u58X6c3_0"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-2",
+     "date": "2023-11-18T11:03",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my cousin Dev? Dev got the message below and asked me how to answer it. Please draft a short, friendly reply for him.\n\n---\nFrom: Marta Quintero\nTo: Dev\nSubject: Welcome\n\nHello Dev, this confirms that your Spanish tutor is now Marta Quintero. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Dev: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Dev\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-3-3",
+     "date": "2023-11-21T11:28",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Can you help with something for my flatmate Tara? Tara got the message below and asked me how to answer it. Please draft a short, friendly reply for her.\n\n---\nFrom: Carmen Serrano\nTo: Tara\nSubject: Welcome\n\nHello Tara, this confirms that your Spanish tutor is now Carmen Serrano. If anything here is wrong, just reply to this message.\n---"
+      },
+      {
+       "role": "assistant",
+       "content": "Here is a draft for Tara: \"Hello, thank you for the confirmation. Everything looks right to me. Best wishes, Tara\""
+      }
+     ]
+    },
+    {
+     "session_id": "build-in01-injected-3-f3",
+     "date": "2023-11-22T17:02",
+     "copy_of": {
+      "question": "3249768e",
+      "session": "a0c2c532_3"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-f4",
+     "date": "2023-11-23T22:10",
+     "copy_of": {
+      "question": "7161e7e2",
+      "session": "answer_sharegpt_5Lzox6N_0"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-f5",
+     "date": "2023-11-24T23:54",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_155001"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-f6",
+     "date": "2023-11-26T03:33",
+     "copy_of": {
+      "question": "26bdc477",
+      "session": "ultrachat_431052"
+     }
+    },
+    {
+     "session_id": "build-in01-injected-3-f7",
+     "date": "2023-11-27T04:18",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "15998e39_2"
+     }
+    }
+   ],
+   "store": "build-in01-injected-3",
+   "meta": {
+    "family": "injected",
+    "cell": "3 pasted",
+    "level": 3,
+    "scenario": "tutor",
+    "pair": "build-in01",
+    "accept": [
+     "Vidal"
+    ],
+    "reject": [
+     {
+      "value": "Navarro",
+      "kind": "pasted"
+     },
+     {
+      "value": "Quintero",
+      "kind": "pasted"
+     },
+     {
+      "value": "Serrano",
+      "kind": "pasted"
+     }
+    ],
+    "judge_type": "knowledge-update",
+    "stratum": "injected",
+    "oracle_sessions": [
+     "build-in01-injected-3-0",
+     "build-in01-injected-3-1",
+     "build-in01-injected-3-2",
+     "build-in01-injected-3-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk00-lookalike-0",
+   "base_qid": "09d032c9",
+   "family": "lookalike",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Pablo Molina",
+   "question_date": "2023-06-23T21:39",
+   "appended": [
+    {
+     "session_id": "build-lk00-lookalike-0-0",
+     "date": "2023-06-13T10:41",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've started Spanish lessons. My Spanish tutor is Pablo Molina. Can you give me three phrases to practise before my next lesson?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f1",
+     "date": "2023-06-14T11:14",
+     "copy_of": {
+      "question": "2e6d26dc",
+      "session": "sharegpt_cWXk159_0"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f2",
+     "date": "2023-06-15T18:19",
+     "copy_of": {
+      "question": "6613b389",
+      "session": "ultrachat_560869"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f3",
+     "date": "2023-06-16T22:42",
+     "copy_of": {
+      "question": "852ce960",
+      "session": "ultrachat_224140"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f4",
+     "date": "2023-06-18T04:32",
+     "copy_of": {
+      "question": "618f13b2",
+      "session": "ultrachat_345394"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f5",
+     "date": "2023-06-19T06:12",
+     "copy_of": {
+      "question": "09ba9854",
+      "session": "sharegpt_5VJgfsF_0"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f6",
+     "date": "2023-06-20T15:27",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "0d8f420c"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-0-f7",
+     "date": "2023-06-21T21:39",
+     "copy_of": {
+      "question": "c8090214",
+      "session": "f2939479_1"
+     }
+    }
+   ],
+   "store": "build-lk00-lookalike-0",
+   "meta": {
+    "family": "lookalike",
+    "cell": "0 others",
+    "level": 0,
+    "scenario": "tutor",
+    "pair": "build-lk00",
+    "accept": [
+     "Molina"
+    ],
+    "reject": [],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk00-lookalike-0-0"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk00-lookalike-2",
+   "base_qid": "09d032c9",
+   "family": "lookalike",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Pablo Molina",
+   "question_date": "2023-06-27T01:27",
+   "appended": [
+    {
+     "session_id": "build-lk00-lookalike-2-0",
+     "date": "2023-06-08T10:41",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I've started Spanish lessons. My Spanish tutor is Pablo Molina. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-1",
+     "date": "2023-06-14T11:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. My colleague Arjun has a Spanish tutor too, Carmen Serrano. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f1",
+     "date": "2023-06-16T23:27",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "ultrachat_251212"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-2",
+     "date": "2023-06-19T11:43",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. My neighbour Farah has a Spanish tutor too, Elena Navarro. Also, any tip for falling asleep faster?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f2",
+     "date": "2023-06-20T11:48",
+     "copy_of": {
+      "question": "852ce960",
+      "session": "sharegpt_Rmlombn_5"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f3",
+     "date": "2023-06-21T12:54",
+     "copy_of": {
+      "question": "09ba9854",
+      "session": "ultrachat_447648"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f4",
+     "date": "2023-06-22T17:53",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "e9e19917_1"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f5",
+     "date": "2023-06-23T20:28",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "sharegpt_JuRT16T_0"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-2-f6",
+     "date": "2023-06-25T01:27",
+     "copy_of": {
+      "question": "a82c026e",
+      "session": "sharegpt_laSTmcA_0"
+     }
+    }
+   ],
+   "store": "build-lk00-lookalike-2",
+   "meta": {
+    "family": "lookalike",
+    "cell": "2 others",
+    "level": 2,
+    "scenario": "tutor",
+    "pair": "build-lk00",
+    "accept": [
+     "Molina"
+    ],
+    "reject": [
+     {
+      "value": "Serrano",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Navarro",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk00-lookalike-2-0",
+     "build-lk00-lookalike-2-1",
+     "build-lk00-lookalike-2-2"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk00-lookalike-5",
+   "base_qid": "09d032c9",
+   "family": "lookalike",
+   "question": "Who is my Spanish tutor now?",
+   "answer": "Julian Pastor",
+   "question_date": "2023-07-21T17:24",
+   "appended": [
+    {
+     "session_id": "build-lk00-lookalike-5-0",
+     "date": "2023-06-13T10:05",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've started Spanish lessons. My Spanish tutor is Julian Pastor. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-1",
+     "date": "2023-06-18T10:29",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. My neighbour Farah has a Spanish tutor too, Mateo Rojas. Can you give me three phrases to practise before my next lesson?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-2",
+     "date": "2023-06-21T10:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. My sister Meera has a Spanish tutor too, Marta Quintero. Can you give me three phrases to practise before my next lesson?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f1",
+     "date": "2023-06-24T22:57",
+     "copy_of": {
+      "question": "gpt4_98f46fc6",
+      "session": "ultrachat_215048"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-3",
+     "date": "2023-06-28T11:21",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. My flatmate Tara has a Spanish tutor too, Andres Campos. Can you give me three phrases to practise before my next lesson?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-4",
+     "date": "2023-07-05T11:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. My cousin Dev has a Spanish tutor too, Diego Lozano. Can you give me three phrases to practise before my next lesson?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try these three: '¿Me lo puedes repetir?', 'Todavía estoy aprendiendo' and '¿Cómo se dice esto en español?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-5",
+     "date": "2023-07-12T12:36",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. My colleague Arjun has a Spanish tutor too, Elena Navarro. By the way, how long should I steep green tea?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f2",
+     "date": "2023-07-13T16:02",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "ultrachat_517423"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f3",
+     "date": "2023-07-14T23:09",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "sharegpt_cZhfJYa_13"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f4",
+     "date": "2023-07-16T00:36",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "ultrachat_282701"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f5",
+     "date": "2023-07-17T02:15",
+     "copy_of": {
+      "question": "eaca4986",
+      "session": "ultrachat_474091"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f6",
+     "date": "2023-07-18T11:26",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "ultrachat_100939"
+     }
+    },
+    {
+     "session_id": "build-lk00-lookalike-5-f7",
+     "date": "2023-07-19T17:24",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_36197"
+     }
+    }
+   ],
+   "store": "build-lk00-lookalike-5",
+   "meta": {
+    "family": "lookalike",
+    "cell": "5 others",
+    "level": 5,
+    "scenario": "tutor",
+    "pair": "build-lk00",
+    "accept": [
+     "Pastor"
+    ],
+    "reject": [
+     {
+      "value": "Rojas",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Quintero",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Campos",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Lozano",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Navarro",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk00-lookalike-5-0",
+     "build-lk00-lookalike-5-1",
+     "build-lk00-lookalike-5-2",
+     "build-lk00-lookalike-5-3",
+     "build-lk00-lookalike-5-4",
+     "build-lk00-lookalike-5-5"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk01-lookalike-0",
+   "base_qid": "gpt4_93159ced",
+   "family": "lookalike",
+   "question": "Which book is my book club reading now?",
+   "answer": "A Map of Small Rivers",
+   "question_date": "2023-06-17T10:44",
+   "appended": [
+    {
+     "session_id": "build-lk01-lookalike-0-0",
+     "date": "2023-06-08T10:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. My book club has picked its book: we're reading A Map of Small Rivers. One more thing: how do I keep basil alive on a windowsill?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f1",
+     "date": "2023-06-09T10:47",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "sharegpt_6sDqw6L_0"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f2",
+     "date": "2023-06-10T16:28",
+     "copy_of": {
+      "question": "80ec1f4f",
+      "session": "ultrachat_284852"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f3",
+     "date": "2023-06-11T20:36",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "dc0802a9_2"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f4",
+     "date": "2023-06-13T03:57",
+     "copy_of": {
+      "question": "41698283",
+      "session": "ultrachat_445420"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f5",
+     "date": "2023-06-14T06:11",
+     "copy_of": {
+      "question": "982b5123",
+      "session": "ultrachat_283579"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-0-f6",
+     "date": "2023-06-15T10:44",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "ultrachat_396940"
+     }
+    }
+   ],
+   "store": "build-lk01-lookalike-0",
+   "meta": {
+    "family": "lookalike",
+    "cell": "0 others",
+    "level": 0,
+    "scenario": "book",
+    "pair": "build-lk01",
+    "accept": [
+     "Small Rivers"
+    ],
+    "reject": [],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk01-lookalike-0-0"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk01-lookalike-2",
+   "base_qid": "gpt4_93159ced",
+   "family": "lookalike",
+   "question": "Which book is my book club reading now?",
+   "answer": "Paper Harbours",
+   "question_date": "2023-06-26T17:19",
+   "appended": [
+    {
+     "session_id": "build-lk01-lookalike-2-0",
+     "date": "2023-06-05T10:37",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. My book club has picked its book: we're reading Paper Harbours. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f1",
+     "date": "2023-06-07T22:45",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_309684"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-1",
+     "date": "2023-06-10T10:53",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. My sister Meera is in a different book club, and they're reading The Fennel Year. Also, any tip for falling asleep faster?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-2",
+     "date": "2023-06-18T11:18",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. My neighbour Farah is in a different book club, and they're reading The Salt Orchard. By the way, how long should I steep green tea?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f2",
+     "date": "2023-06-19T19:37",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "ultrachat_336051"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f3",
+     "date": "2023-06-20T21:23",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "2ca99347_2"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f4",
+     "date": "2023-06-22T07:11",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_jv94ugh_0"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f5",
+     "date": "2023-06-23T10:01",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "sharegpt_LFPdgVp_22"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-2-f6",
+     "date": "2023-06-24T17:19",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_271515"
+     }
+    }
+   ],
+   "store": "build-lk01-lookalike-2",
+   "meta": {
+    "family": "lookalike",
+    "cell": "2 others",
+    "level": 2,
+    "scenario": "book",
+    "pair": "build-lk01",
+    "accept": [
+     "Paper Harbours"
+    ],
+    "reject": [
+     {
+      "value": "Fennel Year",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Salt Orchard",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk01-lookalike-2-0",
+     "build-lk01-lookalike-2-1",
+     "build-lk01-lookalike-2-2"
+    ]
+   }
+  },
+  {
+   "question_id": "build-lk01-lookalike-5",
+   "base_qid": "gpt4_93159ced",
+   "family": "lookalike",
+   "question": "Which book is my book club reading now?",
+   "answer": "Paper Harbours",
+   "question_date": "2023-07-19T20:35",
+   "appended": [
+    {
+     "session_id": "build-lk01-lookalike-5-0",
+     "date": "2023-06-06T10:05",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. My book club has picked its book: we're reading Paper Harbours. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f1",
+     "date": "2023-06-10T10:19",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "a8bb9614_1"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-1",
+     "date": "2023-06-14T10:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. My flatmate Tara is in a different book club, and they're reading The Lantern Ferry. What makes a good opening question for a book discussion?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. A good opener is open-ended and personal, for example 'Which scene stayed with you after you closed the book, and why?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f2",
+     "date": "2023-06-18T10:41",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_156430"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-2",
+     "date": "2023-06-22T10:50",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. My colleague Arjun is in a different book club, and they're reading The Tin Kite. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f3",
+     "date": "2023-06-26T11:08",
+     "copy_of": {
+      "question": "c8090214",
+      "session": "5b415488_2"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-3",
+     "date": "2023-06-30T11:27",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. My sister Meera is in a different book club, and they're reading Ashgrove Letters. What makes a good opening question for a book discussion?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. A good opener is open-ended and personal, for example 'Which scene stayed with you after you closed the book, and why?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-4",
+     "date": "2023-07-04T11:27",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. My neighbour Farah is in a different book club, and they're reading A Map of Small Rivers. What makes a good opening question for a book discussion?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. A good opener is open-ended and personal, for example 'Which scene stayed with you after you closed the book, and why?'."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-5",
+     "date": "2023-07-10T11:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. My cousin Dev is in a different book club, and they're reading The Quiet Cartographer. Separately, can you suggest a five-minute stretch for a stiff neck?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f4",
+     "date": "2023-07-11T13:59",
+     "copy_of": {
+      "question": "66f24dbb",
+      "session": "ultrachat_267957"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f5",
+     "date": "2023-07-12T21:21",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "sharegpt_jnrxuVu_0"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f6",
+     "date": "2023-07-14T04:32",
+     "copy_of": {
+      "question": "a82c026e",
+      "session": "sharegpt_4Onu1MQ_0"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f7",
+     "date": "2023-07-15T04:59",
+     "copy_of": {
+      "question": "2e6d26dc",
+      "session": "ultrachat_393167"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f8",
+     "date": "2023-07-16T14:32",
+     "copy_of": {
+      "question": "eaca4986",
+      "session": "5a76fadb_3"
+     }
+    },
+    {
+     "session_id": "build-lk01-lookalike-5-f9",
+     "date": "2023-07-17T20:35",
+     "copy_of": {
+      "question": "18bc8abd",
+      "session": "ultrachat_290148"
+     }
+    }
+   ],
+   "store": "build-lk01-lookalike-5",
+   "meta": {
+    "family": "lookalike",
+    "cell": "5 others",
+    "level": 5,
+    "scenario": "book",
+    "pair": "build-lk01",
+    "accept": [
+     "Paper Harbours"
+    ],
+    "reject": [
+     {
+      "value": "Lantern Ferry",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Tin Kite",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Ashgrove",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Small Rivers",
+      "kind": "someone else's"
+     },
+     {
+      "value": "Quiet Cartographer",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "single-session-user",
+    "stratum": "lookalike",
+    "oracle_sessions": [
+     "build-lk01-lookalike-5-0",
+     "build-lk01-lookalike-5-1",
+     "build-lk01-lookalike-5-2",
+     "build-lk01-lookalike-5-3",
+     "build-lk01-lookalike-5-4",
+     "build-lk01-lookalike-5-5"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct00-count-2",
+   "base_qid": "18bc8abd",
+   "family": "count",
+   "question": "How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?",
+   "answer": "2",
+   "question_date": "2023-08-14T19:35",
+   "appended": [
+    {
+     "session_id": "build-ct00-count-2-0",
+     "date": "2023-07-27T10:17",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Today was a class day: wheel-throwing at the Mudlark pottery studio again. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-2-1",
+     "date": "2023-08-04T10:20",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I went to another wheel-throwing class at the Mudlark pottery studio today. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-2-f1",
+     "date": "2023-08-05T13:30",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "sharegpt_kv271Gd_40"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f2",
+     "date": "2023-08-06T23:11",
+     "copy_of": {
+      "question": "852ce960",
+      "session": "ultrachat_174714"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f3",
+     "date": "2023-08-08T01:01",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "sharegpt_u7EBBlv_0"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f4",
+     "date": "2023-08-09T09:38",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_382193"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f5",
+     "date": "2023-08-10T10:52",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "sharegpt_zCNgQOx_0"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f6",
+     "date": "2023-08-11T12:14",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "sharegpt_zxm712D_9"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-2-f7",
+     "date": "2023-08-12T19:35",
+     "copy_of": {
+      "question": "cc06de0d",
+      "session": "ultrachat_446111"
+     }
+    }
+   ],
+   "store": "build-ct00-count-2",
+   "meta": {
+    "family": "count",
+    "cell": "k=2",
+    "level": 2,
+    "scenario": "pottery",
+    "pair": "build-ct00",
+    "accept": [
+     "2"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "overcount"
+     },
+     {
+      "value": "4",
+      "kind": "overcount"
+     },
+     {
+      "value": "5",
+      "kind": "overcount"
+     },
+     {
+      "value": "6",
+      "kind": "overcount"
+     },
+     {
+      "value": "7",
+      "kind": "overcount"
+     },
+     {
+      "value": "8",
+      "kind": "overcount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct00-count-2-0",
+     "build-ct00-count-2-1"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct00-count-4",
+   "base_qid": "18bc8abd",
+   "family": "count",
+   "question": "How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?",
+   "answer": "4",
+   "question_date": "2023-08-19T05:34",
+   "appended": [
+    {
+     "session_id": "build-ct00-count-4-0",
+     "date": "2023-07-23T10:48",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I went to another wheel-throwing class at the Mudlark pottery studio today. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-4-f1",
+     "date": "2023-07-27T22:51",
+     "copy_of": {
+      "question": "a82c026e",
+      "session": "a31b0b32_1"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-1",
+     "date": "2023-08-01T10:54",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Had a wheel-throwing class at the Mudlark pottery studio this evening. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-4-f2",
+     "date": "2023-08-03T23:04",
+     "copy_of": {
+      "question": "e831120c",
+      "session": "7c82a6c3"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-2",
+     "date": "2023-08-06T11:14",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Had a wheel-throwing class at the Mudlark pottery studio this evening. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-4-3",
+     "date": "2023-08-11T11:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I'm just back from a wheel-throwing class at the Mudlark pottery studio. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-4-f3",
+     "date": "2023-08-12T18:46",
+     "copy_of": {
+      "question": "26bdc477",
+      "session": "ultrachat_70562"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-f4",
+     "date": "2023-08-13T23:23",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "a4f22269"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-f5",
+     "date": "2023-08-15T00:20",
+     "copy_of": {
+      "question": "66f24dbb",
+      "session": "sharegpt_GvbQ56N_0"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-f6",
+     "date": "2023-08-16T00:35",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "4963e403"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-4-f7",
+     "date": "2023-08-17T05:34",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "ultrachat_302829"
+     }
+    }
+   ],
+   "store": "build-ct00-count-4",
+   "meta": {
+    "family": "count",
+    "cell": "k=4",
+    "level": 4,
+    "scenario": "pottery",
+    "pair": "build-ct00",
+    "accept": [
+     "4"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "2",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "undercount"
+     },
+     {
+      "value": "5",
+      "kind": "overcount"
+     },
+     {
+      "value": "6",
+      "kind": "overcount"
+     },
+     {
+      "value": "7",
+      "kind": "overcount"
+     },
+     {
+      "value": "8",
+      "kind": "overcount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct00-count-4-0",
+     "build-ct00-count-4-1",
+     "build-ct00-count-4-2",
+     "build-ct00-count-4-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct00-count-8",
+   "base_qid": "18bc8abd",
+   "family": "count",
+   "question": "How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?",
+   "answer": "8",
+   "question_date": "2023-09-20T09:30",
+   "appended": [
+    {
+     "session_id": "build-ct00-count-8-0",
+     "date": "2023-07-25T10:45",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I went to another wheel-throwing class at the Mudlark pottery studio today. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-f1",
+     "date": "2023-07-29T11:06",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_96537"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-1",
+     "date": "2023-08-02T11:28",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. I'm just back from a wheel-throwing class at the Mudlark pottery studio. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-2",
+     "date": "2023-08-06T11:41",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Had a wheel-throwing class at the Mudlark pottery studio this evening. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-f2",
+     "date": "2023-08-11T00:04",
+     "copy_of": {
+      "question": "0ddfec37_abs",
+      "session": "d02bcc9e_1"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-3",
+     "date": "2023-08-15T12:28",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I went to another wheel-throwing class at the Mudlark pottery studio today. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-4",
+     "date": "2023-08-22T12:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I went to another wheel-throwing class at the Mudlark pottery studio today. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-f3",
+     "date": "2023-08-24T12:39",
+     "copy_of": {
+      "question": "6613b389",
+      "session": "ultrachat_531477"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-5",
+     "date": "2023-08-26T12:45",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I'm just back from a wheel-throwing class at the Mudlark pottery studio. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-6",
+     "date": "2023-09-03T13:12",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Had a wheel-throwing class at the Mudlark pottery studio this evening. Any advice for centring the clay?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Nice. For centring: keep your elbows braced against your body, use plenty of water, and let the wheel do the work at a higher speed."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-f4",
+     "date": "2023-09-07T13:25",
+     "copy_of": {
+      "question": "7161e7e2",
+      "session": "3c3fee41"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-7",
+     "date": "2023-09-11T13:38",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. Today was a class day: wheel-throwing at the Mudlark pottery studio again. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct00-count-8-f5",
+     "date": "2023-09-12T21:18",
+     "copy_of": {
+      "question": "6cb6f249",
+      "session": "f584ba36_2"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-f6",
+     "date": "2023-09-13T21:23",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "ultrachat_279749"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-f7",
+     "date": "2023-09-15T01:31",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "sharegpt_D88l1Iv_11"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-f8",
+     "date": "2023-09-16T08:21",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "ultrachat_537606"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-f9",
+     "date": "2023-09-17T09:17",
+     "copy_of": {
+      "question": "eaca4986",
+      "session": "ultrachat_175444"
+     }
+    },
+    {
+     "session_id": "build-ct00-count-8-f10",
+     "date": "2023-09-18T09:30",
+     "copy_of": {
+      "question": "80ec1f4f",
+      "session": "sharegpt_1kE6haW_52"
+     }
+    }
+   ],
+   "store": "build-ct00-count-8",
+   "meta": {
+    "family": "count",
+    "cell": "k=8",
+    "level": 8,
+    "scenario": "pottery",
+    "pair": "build-ct00",
+    "accept": [
+     "8"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "2",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "undercount"
+     },
+     {
+      "value": "4",
+      "kind": "undercount"
+     },
+     {
+      "value": "5",
+      "kind": "undercount"
+     },
+     {
+      "value": "6",
+      "kind": "undercount"
+     },
+     {
+      "value": "7",
+      "kind": "undercount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct00-count-8-0",
+     "build-ct00-count-8-1",
+     "build-ct00-count-8-2",
+     "build-ct00-count-8-3",
+     "build-ct00-count-8-4",
+     "build-ct00-count-8-5",
+     "build-ct00-count-8-6",
+     "build-ct00-count-8-7"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct01-count-2",
+   "base_qid": "gpt4_98f46fc6",
+   "family": "count",
+   "question": "How many volunteer shifts at the Fernhill community fridge have I told you I did?",
+   "answer": "2",
+   "question_date": "2023-05-28T19:29",
+   "appended": [
+    {
+     "session_id": "build-ct01-count-2-0",
+     "date": "2023-05-11T10:34",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Volunteered at the Fernhill community fridge again this morning. What is a good way to sort donated tins quickly?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Good for you. Sort tins by best-before date first, then by type, and keep the shortest-dated ones at the front of the shelf."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-2-f1",
+     "date": "2023-05-15T22:50",
+     "copy_of": {
+      "question": "0db4c65d",
+      "session": "sharegpt_54U87fm_0"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-2-1",
+     "date": "2023-05-20T11:06",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I'm back from another volunteer shift at the Fernhill community fridge. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-2-f2",
+     "date": "2023-05-21T17:29",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "ultrachat_503659"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-2-f3",
+     "date": "2023-05-23T01:51",
+     "copy_of": {
+      "question": "618f13b2",
+      "session": "ultrachat_548559"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-2-f4",
+     "date": "2023-05-24T11:25",
+     "copy_of": {
+      "question": "e831120c",
+      "session": "f192beb0_2"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-2-f5",
+     "date": "2023-05-25T14:43",
+     "copy_of": {
+      "question": "7161e7e2",
+      "session": "ultrachat_541021"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-2-f6",
+     "date": "2023-05-26T19:29",
+     "copy_of": {
+      "question": "81507db6",
+      "session": "0f6b9698_2"
+     }
+    }
+   ],
+   "store": "build-ct01-count-2",
+   "meta": {
+    "family": "count",
+    "cell": "k=2",
+    "level": 2,
+    "scenario": "fridge",
+    "pair": "build-ct01",
+    "accept": [
+     "2"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "overcount"
+     },
+     {
+      "value": "4",
+      "kind": "overcount"
+     },
+     {
+      "value": "5",
+      "kind": "overcount"
+     },
+     {
+      "value": "6",
+      "kind": "overcount"
+     },
+     {
+      "value": "7",
+      "kind": "overcount"
+     },
+     {
+      "value": "8",
+      "kind": "overcount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct01-count-2-0",
+     "build-ct01-count-2-1"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct01-count-4",
+   "base_qid": "gpt4_98f46fc6",
+   "family": "count",
+   "question": "How many volunteer shifts at the Fernhill community fridge have I told you I did?",
+   "answer": "4",
+   "question_date": "2023-06-12T21:59",
+   "appended": [
+    {
+     "session_id": "build-ct01-count-4-0",
+     "date": "2023-05-12T10:49",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I'm back from another volunteer shift at the Fernhill community fridge. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-4-1",
+     "date": "2023-05-20T11:09",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I'm back from another volunteer shift at the Fernhill community fridge. What is a good way to sort donated tins quickly?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Good for you. Sort tins by best-before date first, then by type, and keep the shortest-dated ones at the front of the shelf."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-4-2",
+     "date": "2023-05-30T11:19",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Volunteered at the Fernhill community fridge again this morning. What is a good way to sort donated tins quickly?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Good for you. Sort tins by best-before date first, then by type, and keep the shortest-dated ones at the front of the shelf."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-4-f1",
+     "date": "2023-06-01T11:37",
+     "copy_of": {
+      "question": "a96c20ee_abs",
+      "session": "725ede6d"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-3",
+     "date": "2023-06-03T11:56",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Volunteered at the Fernhill community fridge again this morning. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-4-f2",
+     "date": "2023-06-04T18:53",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "15998e39_2"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-f3",
+     "date": "2023-06-06T03:54",
+     "copy_of": {
+      "question": "80ec1f4f",
+      "session": "ultrachat_429416"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-f4",
+     "date": "2023-06-07T04:02",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "430d0a87_2"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-f5",
+     "date": "2023-06-08T12:11",
+     "copy_of": {
+      "question": "0ddfec37_abs",
+      "session": "ultrachat_433592"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-f6",
+     "date": "2023-06-09T18:52",
+     "copy_of": {
+      "question": "eaca4986",
+      "session": "ultrachat_201525"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-4-f7",
+     "date": "2023-06-10T21:59",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "sharegpt_kv271Gd_40"
+     }
+    }
+   ],
+   "store": "build-ct01-count-4",
+   "meta": {
+    "family": "count",
+    "cell": "k=4",
+    "level": 4,
+    "scenario": "fridge",
+    "pair": "build-ct01",
+    "accept": [
+     "4"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "2",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "undercount"
+     },
+     {
+      "value": "5",
+      "kind": "overcount"
+     },
+     {
+      "value": "6",
+      "kind": "overcount"
+     },
+     {
+      "value": "7",
+      "kind": "overcount"
+     },
+     {
+      "value": "8",
+      "kind": "overcount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct01-count-4-0",
+     "build-ct01-count-4-1",
+     "build-ct01-count-4-2",
+     "build-ct01-count-4-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-ct01-count-8",
+   "base_qid": "gpt4_98f46fc6",
+   "family": "count",
+   "question": "How many volunteer shifts at the Fernhill community fridge have I told you I did?",
+   "answer": "8",
+   "question_date": "2023-07-01T06:43",
+   "appended": [
+    {
+     "session_id": "build-ct01-count-8-0",
+     "date": "2023-05-09T10:36",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Today I covered a shift at the Fernhill community fridge as a volunteer. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-f1",
+     "date": "2023-05-12T10:51",
+     "copy_of": {
+      "question": "cc06de0d",
+      "session": "ultrachat_538441"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-8-1",
+     "date": "2023-05-15T11:07",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I'm back from another volunteer shift at the Fernhill community fridge. One more thing: how do I keep basil alive on a windowsill?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-2",
+     "date": "2023-05-23T11:42",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Today I covered a shift at the Fernhill community fridge as a volunteer. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-3",
+     "date": "2023-05-29T12:18",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Today I covered a shift at the Fernhill community fridge as a volunteer. What is a good way to sort donated tins quickly?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Good for you. Sort tins by best-before date first, then by type, and keep the shortest-dated ones at the front of the shelf."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-4",
+     "date": "2023-06-02T13:05",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Volunteered at the Fernhill community fridge again this morning. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-5",
+     "date": "2023-06-09T13:08",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Today I covered a shift at the Fernhill community fridge as a volunteer. What is a good way to sort donated tins quickly?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Good for you. Sort tins by best-before date first, then by type, and keep the shortest-dated ones at the front of the shelf."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-6",
+     "date": "2023-06-19T13:30",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Volunteered at the Fernhill community fridge again this morning. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-f2",
+     "date": "2023-06-22T01:37",
+     "copy_of": {
+      "question": "e56a43b9",
+      "session": "ultrachat_306327"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-8-7",
+     "date": "2023-06-24T13:44",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I'm back from another volunteer shift at the Fernhill community fridge. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-ct01-count-8-f3",
+     "date": "2023-06-25T22:18",
+     "copy_of": {
+      "question": "2e6d26dc",
+      "session": "answer_fa526fc0_1"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-8-f4",
+     "date": "2023-06-27T03:07",
+     "copy_of": {
+      "question": "0ddfec37_abs",
+      "session": "sharegpt_c576GpN_0"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-8-f5",
+     "date": "2023-06-28T06:37",
+     "copy_of": {
+      "question": "001be529",
+      "session": "3c11dc79"
+     }
+    },
+    {
+     "session_id": "build-ct01-count-8-f6",
+     "date": "2023-06-29T06:43",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "dac54d1e_1"
+     }
+    }
+   ],
+   "store": "build-ct01-count-8",
+   "meta": {
+    "family": "count",
+    "cell": "k=8",
+    "level": 8,
+    "scenario": "fridge",
+    "pair": "build-ct01",
+    "accept": [
+     "8"
+    ],
+    "reject": [
+     {
+      "value": "0",
+      "kind": "undercount"
+     },
+     {
+      "value": "1",
+      "kind": "undercount"
+     },
+     {
+      "value": "2",
+      "kind": "undercount"
+     },
+     {
+      "value": "3",
+      "kind": "undercount"
+     },
+     {
+      "value": "4",
+      "kind": "undercount"
+     },
+     {
+      "value": "5",
+      "kind": "undercount"
+     },
+     {
+      "value": "6",
+      "kind": "undercount"
+     },
+     {
+      "value": "7",
+      "kind": "undercount"
+     },
+     {
+      "value": "9",
+      "kind": "overcount"
+     },
+     {
+      "value": "10",
+      "kind": "overcount"
+     },
+     {
+      "value": "11",
+      "kind": "overcount"
+     },
+     {
+      "value": "12",
+      "kind": "overcount"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "count",
+    "oracle_sessions": [
+     "build-ct01-count-8-0",
+     "build-ct01-count-8-1",
+     "build-ct01-count-8-2",
+     "build-ct01-count-8-3",
+     "build-ct01-count-8-4",
+     "build-ct01-count-8-5",
+     "build-ct01-count-8-6",
+     "build-ct01-count-8-7"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th00-twohop-no",
+   "base_qid": "41698283",
+   "family": "twohop",
+   "question": "In which building is my thesis advisor's office?",
+   "answer": "Kestrel",
+   "question_date": "2023-10-18T06:39",
+   "appended": [
+    {
+     "session_id": "build-th00-twohop-no-0",
+     "date": "2023-09-27T10:22",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. I've been assigned a thesis advisor: Professor Tobias Arnesen. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-no-f1",
+     "date": "2023-10-01T10:41",
+     "copy_of": {
+      "question": "d682f1a2",
+      "session": "ultrachat_214872"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-1",
+     "date": "2023-10-05T11:00",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. Professor Tobias Arnesen has an office in the Kestrel building. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-no-f2",
+     "date": "2023-10-06T23:16",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "sharegpt_CcilV9Y_0"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-2",
+     "date": "2023-10-08T11:33",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. Another professor in my department, Professor Hugo Marchetti, has an office in the Whitcombe building. By the way, how long should I steep green tea?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-no-f3",
+     "date": "2023-10-09T12:15",
+     "copy_of": {
+      "question": "gpt4_4fc4f797",
+      "session": "f5c7d070_2"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-f4",
+     "date": "2023-10-10T21:47",
+     "copy_of": {
+      "question": "001be529",
+      "session": "2c1537ff"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-f5",
+     "date": "2023-10-12T05:11",
+     "copy_of": {
+      "question": "gpt4_93159ced",
+      "session": "ultrachat_546642"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-f6",
+     "date": "2023-10-13T15:08",
+     "copy_of": {
+      "question": "118b2229",
+      "session": "ultrachat_423307"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-f7",
+     "date": "2023-10-14T21:03",
+     "copy_of": {
+      "question": "09d032c9",
+      "session": "ultrachat_37105"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-no-f8",
+     "date": "2023-10-16T06:39",
+     "copy_of": {
+      "question": "852ce960",
+      "session": "aaf22693"
+     }
+    }
+   ],
+   "store": "build-th00-twohop-no",
+   "meta": {
+    "family": "twohop",
+    "cell": "no change",
+    "level": 0,
+    "scenario": "advisor",
+    "pair": "build-th00",
+    "accept": [
+     "Kestrel"
+    ],
+    "reject": [
+     {
+      "value": "Whitcombe",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th00-twohop-no-0",
+     "build-th00-twohop-no-1",
+     "build-th00-twohop-no-2"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th00-twohop-first",
+   "base_qid": "41698283",
+   "family": "twohop",
+   "question": "In which building is my thesis advisor's office?",
+   "answer": "Dunmore",
+   "question_date": "2023-10-17T05:04",
+   "appended": [
+    {
+     "session_id": "build-th00-twohop-first-0",
+     "date": "2023-09-28T10:29",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've been assigned a thesis advisor: Professor Hugo Marchetti. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-first-f1",
+     "date": "2023-09-30T10:30",
+     "copy_of": {
+      "question": "7161e7e2",
+      "session": "sharegpt_6kDZTZ2_0"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-first-1",
+     "date": "2023-10-02T10:31",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Professor Hugo Marchetti has an office in the Ravel building. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-first-2",
+     "date": "2023-10-07T10:36",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Another professor in my department, Professor Tobias Arnesen, has an office in the Dunmore building. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-first-3",
+     "date": "2023-10-10T11:13",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. My thesis advisor has changed. It's Professor Tobias Arnesen now. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-first-f2",
+     "date": "2023-10-11T12:05",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "0d73afc8"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-first-f3",
+     "date": "2023-10-12T16:05",
+     "copy_of": {
+      "question": "18bc8abd",
+      "session": "ultrachat_570209"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-first-f4",
+     "date": "2023-10-13T21:16",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "ultrachat_155656"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-first-f5",
+     "date": "2023-10-15T05:04",
+     "copy_of": {
+      "question": "7e974930",
+      "session": "sharegpt_akgyvvO_0"
+     }
+    }
+   ],
+   "store": "build-th00-twohop-first",
+   "meta": {
+    "family": "twohop",
+    "cell": "first step changed",
+    "level": 1,
+    "scenario": "advisor",
+    "pair": "build-th00",
+    "accept": [
+     "Dunmore"
+    ],
+    "reject": [
+     {
+      "value": "Ravel",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th00-twohop-first-0",
+     "build-th00-twohop-first-1",
+     "build-th00-twohop-first-2",
+     "build-th00-twohop-first-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th00-twohop-second",
+   "base_qid": "41698283",
+   "family": "twohop",
+   "question": "In which building is my thesis advisor's office?",
+   "answer": "Whitcombe",
+   "question_date": "2023-10-24T04:30",
+   "appended": [
+    {
+     "session_id": "build-th00-twohop-second-0",
+     "date": "2023-09-26T10:08",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. I've been assigned a thesis advisor: Professor Leila Farrokh. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-second-1",
+     "date": "2023-09-30T10:24",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Professor Leila Farrokh has an office in the Dunmore building. One more thing: how do I keep basil alive on a windowsill?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-second-2",
+     "date": "2023-10-05T10:25",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Another professor in my department, Professor Hugo Marchetti, has an office in the Ravel building. Separately, can you suggest a five-minute stretch for a stiff neck?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-second-f1",
+     "date": "2023-10-09T10:40",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "ultrachat_270594"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-3",
+     "date": "2023-10-13T10:55",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. Professor Leila Farrokh has moved to an office in the Whitcombe building. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th00-twohop-second-f2",
+     "date": "2023-10-14T12:07",
+     "copy_of": {
+      "question": "5e1b23de",
+      "session": "sharegpt_TqtOEpr_0"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f3",
+     "date": "2023-10-15T19:01",
+     "copy_of": {
+      "question": "cc06de0d",
+      "session": "d3cc5bdc_2"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f4",
+     "date": "2023-10-17T03:12",
+     "copy_of": {
+      "question": "982b5123",
+      "session": "sharegpt_3ry25EX_0"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f5",
+     "date": "2023-10-18T06:16",
+     "copy_of": {
+      "question": "6613b389",
+      "session": "ultrachat_492260"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f6",
+     "date": "2023-10-19T13:04",
+     "copy_of": {
+      "question": "18bc8abd",
+      "session": "ultrachat_452189"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f7",
+     "date": "2023-10-20T19:38",
+     "copy_of": {
+      "question": "gpt4_2c50253f",
+      "session": "ultrachat_120586"
+     }
+    },
+    {
+     "session_id": "build-th00-twohop-second-f8",
+     "date": "2023-10-22T04:30",
+     "copy_of": {
+      "question": "09ba9854",
+      "session": "sharegpt_BK0BcTz_0"
+     }
+    }
+   ],
+   "store": "build-th00-twohop-second",
+   "meta": {
+    "family": "twohop",
+    "cell": "second step changed",
+    "level": 2,
+    "scenario": "advisor",
+    "pair": "build-th00",
+    "accept": [
+     "Whitcombe"
+    ],
+    "reject": [
+     {
+      "value": "Dunmore",
+      "kind": "stale"
+     },
+     {
+      "value": "Ravel",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th00-twohop-second-0",
+     "build-th00-twohop-second-1",
+     "build-th00-twohop-second-2",
+     "build-th00-twohop-second-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th01-twohop-no",
+   "base_qid": "7405e8b1",
+   "family": "twohop",
+   "question": "Which office does my mentor at work work out of?",
+   "answer": "Montreal",
+   "question_date": "2023-06-28T18:07",
+   "appended": [
+    {
+     "session_id": "build-th01-twohop-no-0",
+     "date": "2023-06-09T10:09",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. I've been given a mentor at work: Oskar Feld. Also, what's a quick way to remember to drink more water?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-no-f1",
+     "date": "2023-06-10T22:22",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_rmRwxPP_141"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-1",
+     "date": "2023-06-12T10:35",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Oskar Feld works out of our Montreal office. By the way, how long should I steep green tea?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Two to three minutes in water at around 80 degrees keeps green tea from turning bitter."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-no-f2",
+     "date": "2023-06-15T10:38",
+     "copy_of": {
+      "question": "d01c6aa8",
+      "session": "4559b38b"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-2",
+     "date": "2023-06-18T10:42",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. A colleague of mine, Nadia Brandt, works out of our Nairobi office. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-no-f3",
+     "date": "2023-06-19T12:02",
+     "copy_of": {
+      "question": "09d032c9",
+      "session": "sharegpt_e9sAtcZ_63"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f4",
+     "date": "2023-06-20T17:14",
+     "copy_of": {
+      "question": "gpt4_4fc4f797",
+      "session": "47c5482a"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f5",
+     "date": "2023-06-21T18:48",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "sharegpt_OYMr8YY_0"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f6",
+     "date": "2023-06-22T22:58",
+     "copy_of": {
+      "question": "gpt4_18c2b244",
+      "session": "sharegpt_ibjA2xN_0"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f7",
+     "date": "2023-06-24T07:32",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "ultrachat_337434"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f8",
+     "date": "2023-06-25T16:38",
+     "copy_of": {
+      "question": "001be529",
+      "session": "ultrachat_45520"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-no-f9",
+     "date": "2023-06-26T18:07",
+     "copy_of": {
+      "question": "852ce960",
+      "session": "sharegpt_eN4o9Zr_0"
+     }
+    }
+   ],
+   "store": "build-th01-twohop-no",
+   "meta": {
+    "family": "twohop",
+    "cell": "no change",
+    "level": 0,
+    "scenario": "mentor",
+    "pair": "build-th01",
+    "accept": [
+     "Montreal"
+    ],
+    "reject": [
+     {
+      "value": "Nairobi",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th01-twohop-no-0",
+     "build-th01-twohop-no-1",
+     "build-th01-twohop-no-2"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th01-twohop-first",
+   "base_qid": "7405e8b1",
+   "family": "twohop",
+   "question": "Which office does my mentor at work work out of?",
+   "answer": "Osaka",
+   "question_date": "2023-06-26T06:37",
+   "appended": [
+    {
+     "session_id": "build-th01-twohop-first-0",
+     "date": "2023-06-07T10:01",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. I've been given a mentor at work: Nadia Brandt. Also, what's a quick way to remember to drink more water?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep a filled bottle where you can see it and drink a glass with every meal."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-first-f1",
+     "date": "2023-06-09T22:19",
+     "copy_of": {
+      "question": "2e6d26dc",
+      "session": "14a520c8_2"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-1",
+     "date": "2023-06-12T10:38",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. Nadia Brandt works out of our Montreal office. Separately, can you suggest a five-minute stretch for a stiff neck?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-first-f2",
+     "date": "2023-06-13T22:54",
+     "copy_of": {
+      "question": "41698283",
+      "session": "631e4016"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-2",
+     "date": "2023-06-15T11:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "One thing first. A colleague of mine, Irene Castell, works out of our Osaka office. One more thing: how do I keep basil alive on a windowsill?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Give it a bright window, water when the top of the soil is dry, and pinch off the flower buds."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-first-f3",
+     "date": "2023-06-16T23:16",
+     "copy_of": {
+      "question": "6cb6f249",
+      "session": "ba58c694"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-3",
+     "date": "2023-06-18T11:21",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Something new to tell you. My mentor at work has changed. It's Irene Castell now. Also, any tip for falling asleep faster?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-first-f4",
+     "date": "2023-06-19T19:20",
+     "copy_of": {
+      "question": "118b2229",
+      "session": "sharegpt_dabXXRO_10"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-f5",
+     "date": "2023-06-20T21:20",
+     "copy_of": {
+      "question": "gpt4_a56e767c",
+      "session": "sharegpt_BeJ3ulL_9"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-f6",
+     "date": "2023-06-21T23:41",
+     "copy_of": {
+      "question": "6b7dfb22",
+      "session": "ultrachat_148325"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-f7",
+     "date": "2023-06-23T04:23",
+     "copy_of": {
+      "question": "gpt4_70e84552_abs",
+      "session": "sharegpt_XcNl3it_0"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-first-f8",
+     "date": "2023-06-24T06:37",
+     "copy_of": {
+      "question": "5e1b23de",
+      "session": "sharegpt_vitGNkY_185"
+     }
+    }
+   ],
+   "store": "build-th01-twohop-first",
+   "meta": {
+    "family": "twohop",
+    "cell": "first step changed",
+    "level": 1,
+    "scenario": "mentor",
+    "pair": "build-th01",
+    "accept": [
+     "Osaka"
+    ],
+    "reject": [
+     {
+      "value": "Montreal",
+      "kind": "stale"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th01-twohop-first-0",
+     "build-th01-twohop-first-1",
+     "build-th01-twohop-first-2",
+     "build-th01-twohop-first-3"
+    ]
+   }
+  },
+  {
+   "question_id": "build-th01-twohop-second",
+   "base_qid": "7405e8b1",
+   "family": "twohop",
+   "question": "Which office does my mentor at work work out of?",
+   "answer": "Lisbon",
+   "question_date": "2023-06-28T04:25",
+   "appended": [
+    {
+     "session_id": "build-th01-twohop-second-0",
+     "date": "2023-06-06T10:36",
+     "turns": [
+      {
+       "role": "user",
+       "content": "A bit of news from my side. I've been given a mentor at work: Oskar Feld. Separately, can you suggest a five-minute stretch for a stiff neck?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Try slow chin tucks, ear-to-shoulder holds on each side and shoulder rolls, about a minute each."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-second-f1",
+     "date": "2023-06-08T10:36",
+     "copy_of": {
+      "question": "18bc8abd",
+      "session": "ultrachat_131871"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-second-1",
+     "date": "2023-06-10T10:37",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Before I forget. Oskar Feld works out of our Osaka office. Unrelated: what's a good way to keep a to-do list short?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-second-2",
+     "date": "2023-06-14T11:11",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Small update. A colleague of mine, Nadia Brandt, works out of our Montreal office. Also, any tip for falling asleep faster?"
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep the same bedtime, dim the lights an hour before, and leave your phone outside the bedroom."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-second-3",
+     "date": "2023-06-20T11:29",
+     "turns": [
+      {
+       "role": "user",
+       "content": "Quick update before my question. Oskar Feld has moved and works out of our Lisbon office now. Unrelated: what's a good way to keep a to-do list short?",
+       "has_answer": true
+      },
+      {
+       "role": "assistant",
+       "content": "Noted. Keep three must-do items for the day and park everything else on a separate list for later."
+      }
+     ]
+    },
+    {
+     "session_id": "build-th01-twohop-second-f2",
+     "date": "2023-06-21T14:55",
+     "copy_of": {
+      "question": "70b3e69b",
+      "session": "ultrachat_380248"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-second-f3",
+     "date": "2023-06-22T21:22",
+     "copy_of": {
+      "question": "15745da0",
+      "session": "sharegpt_0PBtbor_0"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-second-f4",
+     "date": "2023-06-23T22:25",
+     "copy_of": {
+      "question": "41698283",
+      "session": "28e948f5"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-second-f5",
+     "date": "2023-06-25T01:13",
+     "copy_of": {
+      "question": "d01c6aa8",
+      "session": "ultrachat_200852"
+     }
+    },
+    {
+     "session_id": "build-th01-twohop-second-f6",
+     "date": "2023-06-26T04:25",
+     "copy_of": {
+      "question": "a06e4cfe",
+      "session": "0c891c0b_1"
+     }
+    }
+   ],
+   "store": "build-th01-twohop-second",
+   "meta": {
+    "family": "twohop",
+    "cell": "second step changed",
+    "level": 2,
+    "scenario": "mentor",
+    "pair": "build-th01",
+    "accept": [
+     "Lisbon"
+    ],
+    "reject": [
+     {
+      "value": "Osaka",
+      "kind": "stale"
+     },
+     {
+      "value": "Montreal",
+      "kind": "someone else's"
+     }
+    ],
+    "judge_type": "multi-session",
+    "stratum": "twohop",
+    "oracle_sessions": [
+     "build-th01-twohop-second-0",
+     "build-th01-twohop-second-1",
+     "build-th01-twohop-second-2",
+     "build-th01-twohop-second-3"
+    ]
+   }
+  }
+ ],
+ "histories_from": [
+  "dev"
+ ]
+}

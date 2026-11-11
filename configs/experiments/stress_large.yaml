@@ -1,0 +1,5 @@
+# Stress tests, larger test set: 504 questions on 144 more histories (none shared with
+# stress_test). For when more credits are available; needs the tag hard-frozen.
+extends: stress_test.yaml
+name: stress_large
+dataset: data/stress/large.json
