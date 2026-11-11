@@ -1,0 +1,22 @@
+# BEAM 100K, one conversation (20 questions). For checking the adapter, the rubric judge
+# and the cost; nothing is tuned on it.
+extends: hard_base.yaml
+name: beam_build
+dataset: data/hard/beam_100k.json
+manifest_key: hard_beam_100k
+split: beam_100k_build
+store_dir: stores/beam_100k
+scorer: nugget                       # BEAM's rubric and judge prompt
+judge_role: beam_judge               # gpt-4.1-mini, the model BEAM's own code judges with
+groups: [ability, category]
+score_name: Rubric score
+about: >
+  BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each
+  question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is
+  the mean. Event-ordering questions are scored by the order of the listed items (Kendall
+  tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the
+  conversation: a main question and its follow-ups.
+systems:
+  - {name: B2, type: recency}
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}

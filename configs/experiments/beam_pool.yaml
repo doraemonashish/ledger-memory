@@ -1,0 +1,8 @@
+# The 11 BEAM 100K conversations outside the build and test sets, hybrid retrieval only.
+# Not a test of Ledger: it shows whether the eight test conversations are unusually easy or
+# hard (scripts/subset_check.py compares the two). No extraction, so it costs little.
+extends: beam_build.yaml
+name: beam_pool
+split: beam_100k_pool
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}

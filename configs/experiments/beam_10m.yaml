@@ -1,0 +1,13 @@
+# BEAM 10M: one conversation, chosen by the fixed seed in
+# scripts/prepare_hard.py. For when more credits are available; needs the tag hard-frozen.
+extends: beam_test.yaml
+name: beam_10m
+dataset: data/hard/beam_10m.json
+manifest_key: hard_beam_10m
+split: beam_10m_test
+store_dir: stores/beam_10m
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+predictions:
+  - {text: "Ledger is at least level with hybrid retrieval overall", a: L, b: B4, op: ">=", value: 0}

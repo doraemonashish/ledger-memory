@@ -1,0 +1,6 @@
+# Shared settings for the experiments beyond LongMemEval-S: FactConsolidation, BEAM and the
+# stress tests. Same frozen Ledger (keep.yaml), same reader, same 8k budget. Each test
+# config names the git tag that must exist before it runs (freeze_tag).
+extends: base.yaml
+subset: data/hard_subsets.json       # written by scripts/prepare_hard.py
+report: grouped

@@ -10,6 +10,16 @@
       "file": "data/raw/longmemeval_oracle.json",
       "sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
       "bytes": 15388478
+    },
+    "hard_fc": {
+      "file": "data/hard/fc.json",
+      "sha256": "8b9e0939c549ef6b1072648c3ee7ddb91c165314e5ad0a5b170134070bde7f4c",
+      "bytes": 2363248
+    },
+    "hard_beam_100k": {
+      "file": "data/hard/beam_100k.json",
+      "sha256": "ede13581b67d75dfc2029592fbd002488eeac3c682403f06097f46a267417824",
+      "bytes": 13299178
     }
   }
 }

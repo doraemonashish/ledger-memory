@@ -1,0 +1,13 @@
+# BEAM 1M: one conversation per subject category, chosen by the fixed seed in
+# scripts/prepare_hard.py. For when more credits are available; needs the tag hard-frozen.
+extends: beam_test.yaml
+name: beam_1m
+dataset: data/hard/beam_1m.json
+manifest_key: hard_beam_1m
+split: beam_1m_test
+store_dir: stores/beam_1m
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+predictions:
+  - {text: "Ledger is at least level with hybrid retrieval overall", a: L, b: B4, op: ">=", value: 0}

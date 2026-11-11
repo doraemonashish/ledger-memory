@@ -1,0 +1,10 @@
+# FactConsolidation at 64K and 262K (400 questions). For when more credits are available.
+extends: fc_test.yaml
+name: fc_long
+split: fc_long
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L,   type: ledger}
+predictions:
+  - {text: "Multi-hop stays below 30% for Ledger", a: L, where: {hop: multi}, op: "<", value: 30}
+  - {text: "Ledger single-hop at 262K is at least 10 points below 64K", a: L, where: {hop: single, length: 262k}, minus_where: {hop: single, length: 64k}, op: "<=", value: -10}

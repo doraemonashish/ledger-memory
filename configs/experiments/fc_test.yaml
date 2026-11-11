@@ -1,0 +1,17 @@
+# FactConsolidation, 32K history, all 200 questions. Run once, after the tag hard-frozen.
+extends: fc_build.yaml
+name: fc_test
+split: fc_test
+freeze_tag: hard-frozen
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L,   type: ledger}
+  - {name: L-supersession, type: ledger, overrides: {use_supersession: false}}
+  - {name: B1,  type: full_context, unbudgeted: true, window: 120000}   # needs more credits:
+                                                                        # leave out with --systems
+predictions:
+  - {text: "Multi-hop stays below 30% for Ledger", a: L, where: {hop: multi}, op: "<", value: 30}
+  - {text: "Multi-hop stays below 30% for hybrid retrieval", a: B4, where: {hop: multi}, op: "<", value: 30}
+  - {text: "Ledger does not beat hybrid retrieval here (difference at most +2)", a: L, b: B4, op: "<=", value: 2}
+  - {text: "Switching supersession off changes Ledger by less than 3 points", a: L, b: L-supersession, op: within, value: 3}
+  - {text: "Hybrid retrieval, single-hop: facts stated once beat overwritten facts by 10 points or more", a: B4, where: {hop: single, versions: 1}, minus_where: {hop: single, versions: 2}, op: ">=", value: 10}

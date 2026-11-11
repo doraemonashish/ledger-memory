@@ -1,0 +1,20 @@
+# BEAM 100K, eight conversations, one per subject category (160 questions, 16 per ability).
+# Run once, after the tag hard-frozen.
+extends: beam_build.yaml
+name: beam_test
+split: beam_100k_test
+freeze_tag: hard-frozen
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+  - {name: B2, type: recency}                                  # the three below: with more
+  - {name: B6, type: overwrite}                                # credits; leave out with
+  - {name: L-facts, type: ledger, overrides: {use_facts: false}}   # --systems B4,L
+predictions:
+  - {text: "Ledger is at least level with hybrid retrieval overall", a: L, b: B4, op: ">=", value: 0}
+  - {text: "Knowledge update: Ledger is 5 points or more above hybrid retrieval", a: L, b: B4, where: {ability: knowledge_update}, op: ">=", value: 5}
+  - {text: "Abstention: Ledger scores 50 or more", a: L, where: {ability: abstention}, op: ">=", value: 50}
+  - {text: "Instruction following stays below 40 for Ledger (the question does not name the instruction)", a: L, where: {ability: instruction_following}, op: "<", value: 40}
+  - {text: "Preference following stays below 40 for Ledger", a: L, where: {ability: preference_following}, op: "<", value: 40}
+  - {text: "Event ordering stays below 40 for Ledger", a: L, where: {ability: event_ordering}, op: "<", value: 40}
+  - {text: "Summarization stays below 40 for Ledger (8k of context cannot cover a 100K conversation)", a: L, where: {ability: summarization}, op: "<", value: 40}

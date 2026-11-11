@@ -1,0 +1,47 @@
+{
+  "note": "Benchmark files beyond LongMemEval, pinned to a dataset revision. scripts/download_hard.py fetches them into data/raw/hard/ and checks size and sha256.",
+  "files": {
+    "mab_cr": {
+      "what": "MemoryAgentBench, split Conflict_Resolution (holds FactConsolidation)",
+      "url": "https://huggingface.co/datasets/ai-hyz/MemoryAgentBench/resolve/7ea066982b140a19337e17e60d45d4076e042faf/data/Conflict_Resolution-00000-of-00001.parquet",
+      "file": "data/raw/hard/mab_conflict_resolution.parquet",
+      "bytes": 1491588,
+      "sha256": "24d5c3f09ce0ce15625cb9f8a98f44f0d864ca6c94d7b4ad04eb697ca3a5ff45"
+    },
+    "beam_100k": {
+      "what": "BEAM, 100K split (20 conversations)",
+      "url": "https://huggingface.co/datasets/Mohammadta/BEAM/resolve/3205395e897e7318c7b094ef4e6047b9b82dbb03/data/100K-00000-of-00001.parquet",
+      "file": "data/raw/hard/beam_100k.parquet",
+      "bytes": 5429768,
+      "sha256": "c0519be25907005ba873c927c50877471d550873039d96c041554d0075a78ace"
+    },
+    "beam_500k": {
+      "what": "BEAM, 500K split",
+      "url": "https://huggingface.co/datasets/Mohammadta/BEAM/resolve/3205395e897e7318c7b094ef4e6047b9b82dbb03/data/500K-00000-of-00001.parquet",
+      "file": "data/raw/hard/beam_500k.parquet",
+      "bytes": 33956263,
+      "sha256": "af05921c979355038e1761b7cde3d2dd713200dd3071b278de0200f6c7f30122"
+    },
+    "beam_1m": {
+      "what": "BEAM, 1M split",
+      "url": "https://huggingface.co/datasets/Mohammadta/BEAM/resolve/3205395e897e7318c7b094ef4e6047b9b82dbb03/data/1M-00000-of-00001.parquet",
+      "file": "data/raw/hard/beam_1m.parquet",
+      "bytes": 66156374,
+      "sha256": "41b5acbbb55a586b1305514ef9d9fb03365d9b3331b598a1c2dd7603d93ef533"
+    },
+    "beam_10m_0": {
+      "what": "BEAM-10M, first of two files",
+      "url": "https://huggingface.co/datasets/Mohammadta/BEAM-10M/resolve/9b2096193fe74e2837e4713e483351e19817773c/data/10M-00000-of-00002.parquet",
+      "file": "data/raw/hard/beam_10m_0.parquet",
+      "bytes": 153844664,
+      "sha256": "31d96fd47ec56221d202e68792f26c00e49467dd4b36ee105c36ebd19ef78ad5"
+    },
+    "beam_10m_1": {
+      "what": "BEAM-10M, second of two files",
+      "url": "https://huggingface.co/datasets/Mohammadta/BEAM-10M/resolve/9b2096193fe74e2837e4713e483351e19817773c/data/10M-00001-of-00002.parquet",
+      "file": "data/raw/hard/beam_10m_1.parquet",
+      "bytes": 189980875,
+      "sha256": "a4f13fe25af51d57405ae41008689c31d1421377f3efde56a024b441deb2ee65"
+    }
+  }
+}

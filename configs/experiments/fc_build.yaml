@@ -1,0 +1,22 @@
+# FactConsolidation (MemoryAgentBench), shortest history: 30 single-hop and 30 multi-hop
+# questions. For checking the adapter and the reader note; nothing is tuned on it.
+extends: hard_base.yaml
+name: fc_build
+dataset: data/hard/fc.json
+manifest_key: hard_fc
+split: fc_build
+store_dir: stores/fc
+scorer: substring                    # the benchmark's own rule; no judge model
+groups: [hop, versions, length]
+score_name: Substring match
+about: >
+  FactConsolidation gives the system a numbered list of short facts in which later facts
+  contradict earlier ones, then asks about the final state, in one step (single-hop) or by
+  chaining two to four facts (multi-hop). The facts are deliberately false about the real
+  world. Scored by the benchmark's rule: the gold answer appears in the response.
+  `versions` is how many times the asked fact was stated (single-hop only).
+systems:
+  - {name: B1t, type: full_context}                       # the whole list fits in 8k here
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L,   type: ledger}
+  - {name: L-supersession, type: ledger, overrides: {use_supersession: false}}
