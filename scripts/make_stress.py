@@ -9,6 +9,8 @@
                hard-frozen.
   large.json   24 more histories per family from the same test splits (none shared with
                test.json), for when more credits are available.
+  fresh.json   the first 4 of those 24 per family: a fresh test for later changes
+               (EVAL.md section 13).
 
 The histories of test questions are used only as background: the questions asked here are
 new, and no answer or label of the original question is read.
@@ -44,6 +46,11 @@ def make() -> dict[str, dict]:
         d["histories_from"] = from_splits
         taken |= {it["base_qid"] for it in d["items"]}
         out[name] = d
+    # The first four pairs per family of `large`, kept for a fresh test of later changes.
+    fresh = {k: v for k, v in out["large"].items() if k != "items"}
+    fresh["items"] = [it for it in out["large"]["items"] if int(it["meta"]["pair"][-2:]) < 4]
+    fresh["subset_of"] = "large.json: pairs 00-03 of each family"
+    out["fresh"] = fresh
     return out
 
 

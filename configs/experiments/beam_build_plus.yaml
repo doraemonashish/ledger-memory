@@ -1,0 +1,6 @@
+# Development for the two later switches: the BEAM build conversation again.
+extends: beam_build.yaml
+name: beam_build_plus
+systems:
+  - {name: L,  type: ledger}
+  - {name: L+, type: ledger, overrides: {asof_markers: true, subject_guard: true}}

@@ -1,0 +1,8 @@
+# Development for the two later switches on LongMemEval-S dev2 (100 questions): they must
+# not cost accuracy on the benchmark Ledger was built on.
+extends: fresh_base.yaml
+name: lme_dev2_plus
+split: dev2
+systems:
+  - {name: L,  type: ledger}
+  - {name: L+, type: ledger, overrides: {asof_markers: true, subject_guard: true}}

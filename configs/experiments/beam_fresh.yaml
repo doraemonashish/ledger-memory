@@ -1,0 +1,11 @@
+# Fresh test of the two later switches: 2 BEAM conversations from the unused pool, chosen
+# by a fixed seed (scripts/prepare_hard.py). Run once, after the tag general-frozen.
+extends: beam_build.yaml
+name: beam_fresh
+split: beam_100k_fresh
+freeze_tag: general-frozen
+systems:
+  - {name: L,  type: ledger}
+  - {name: L+, type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+predictions:
+  - {text: "L+ is not more than 3 points behind L", a: L+, b: L, op: ">=", value: -3}

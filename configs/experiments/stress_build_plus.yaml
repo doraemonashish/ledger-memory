@@ -1,0 +1,7 @@
+# Development for the two later switches (EVAL.md section 13): the stress build set again,
+# Ledger as frozen (L, answers come from the cache) against Ledger with both switches (L+).
+extends: stress_build.yaml
+name: stress_build_plus
+systems:
+  - {name: L,  type: ledger}
+  - {name: L+, type: ledger, overrides: {asof_markers: true, subject_guard: true}}

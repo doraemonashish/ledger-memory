@@ -1,0 +1,18 @@
+# Fresh test of the two later switches: 84 stress questions on 24 histories that no run has
+# used (the first four pairs per family of data/stress/large.json). Run once, after the tag
+# general-frozen. Decision written before the run (EVAL.md section 13): L+ becomes the
+# default if it is at least level with L here, not more than 3 points behind on beam_fresh,
+# and not more than 2 points behind on LongMemEval dev2.
+extends: stress_test.yaml
+name: stress_fresh
+dataset: data/stress/fresh.json
+freeze_tag: general-frozen
+systems:
+  - {name: B4, type: hybrid_rag, k: 50}
+  - {name: L,  type: ledger}
+  - {name: L+, type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+predictions:
+  - {text: "L+ is at least level with L overall", a: L+, b: L, op: ">=", value: 0}
+  - {text: "Value on an earlier date: L+ is 15 points or more above L", a: L+, b: L, where: {ask: on a date}, op: ">=", value: 15}
+  - {text: "Look-alikes: L+ is at least level with L", a: L+, b: L, where: {family: lookalike}, op: ">=", value: 0}
+  - {text: "Questions without a date or a look-alike: L+ within 3 points of L", a: L+, b: L, where: {family: correction}, op: within, value: 3}

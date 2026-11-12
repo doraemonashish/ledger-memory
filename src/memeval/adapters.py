@@ -354,5 +354,12 @@ def beam_split(data: dict, size: str, seed: int = 2028, with_build: bool = True,
            f"beam_{size}_pool": sorted(i for h in pool for i in qids[h])}
     if with_build:
         out[f"beam_{size}_build"] = sorted(i for h in build for i in qids[h])
+        # Two pool conversations kept for a later fresh test (drawn with a second seed, so
+        # the draws above are unchanged).
+        r2 = np.random.default_rng(seed + 1)
+        spool = sorted(pool, key=lambda h: int(h.rsplit("-c", 1)[1]))
+        fresh = [spool[i] for i in sorted(r2.permutation(len(spool))[:2])]
+        out[f"beam_{size}_fresh"] = sorted(i for h in fresh for i in qids[h])
+        out[f"beam_{size}_fresh_conversations"] = fresh
     out[f"beam_{size}_conversations"] = {"test": test, "build": build, "pool": sorted(pool)}
     return out

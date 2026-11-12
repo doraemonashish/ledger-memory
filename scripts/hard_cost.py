@@ -33,6 +33,11 @@ EXP = repo_root() / "configs" / "experiments"
 NOW = [("stress_build.yaml", None), ("beam_build.yaml", None), ("fc_build.yaml", None),
        ("stress_test.yaml", ["B4", "B6", "L", "O"]), ("beam_test.yaml", ["B4", "L"]),
        ("fc_test.yaml", ["B4", "L"])]
+# The two later switches (EVAL.md section 13): development runs reuse existing stores and
+# cached L answers, so only L+ costs; the fresh tests build new stores.
+SWITCHES = [("stress_build_plus.yaml", ["L+"]), ("beam_build_plus.yaml", ["L+"]),
+            ("lme_dev2_plus.yaml", ["L+"]), ("stress_fresh.yaml", None),
+            ("beam_fresh.yaml", None)]
 LATER = [("stress_test.yaml", ["B2", "L-supersession", "L-provenance", "L-time"]),
          ("beam_test.yaml", ["B2", "B6", "L-facts"]), ("beam_pool.yaml", None),
          ("fc_test.yaml", ["L-supersession", "B1"]), ("fc_long.yaml", None), ("stress_large.yaml", None)]
@@ -70,6 +75,9 @@ def estimate(name: str, only: list[str] | None, cache: dict, built: set) -> dict
             if key in built:      # an earlier run in the plan already built this store
                 continue
             built.add(key)
+            if (root / cfg.get("store_dir", "stores/default") / f"{q.store}.db").exists():
+                continue          # already on disk
+
             base = 0
             if q.seed_store:      # the base history comes from an existing store
                 base = len(q.sessions) - len(q.meta.get("oracle_sessions") or []) - sum(
@@ -149,6 +157,7 @@ def main() -> None:
     built: set = set()
     now = table("Now (build sets, then each test once)", NOW, cache, built)
     table("With more credits (stores built above are not paid for again)", LATER, cache, built)
+    table("The later switches: development, then a fresh test", SWITCHES, cache, set())
     done, cap = spent()
     left = cap - done
     print(f"\nRecorded spend ${done:.2f}, cap ${cap:.2f} (LEDGER_SPEND_CAP overrides it): "
