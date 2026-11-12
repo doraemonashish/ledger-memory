@@ -23,9 +23,12 @@ things to know up front: the fact layer alone accounts for the whole gain over r
 verifier) add no accuracy on this benchmark; they are there for other reasons.
 
 Section 12 explains why LongMemEval-S is no longer enough to compare strong systems, what
-the runs so far say about validation sets, and three harder evaluations (stress tests on
-real histories, FactConsolidation and BEAM) whose test runs are set up and frozen but not
-yet made.
+the runs so far say about validation sets, and three harder evaluations. On stress tests
+built on real histories Ledger ties hybrid retrieval (85.7% each) and is 34.5 points ahead
+of an extract-and-overwrite memory; on BEAM it is 3.4 points behind retrieval, within noise;
+on FactConsolidation, which it was not built for, it is 2.5 behind. None of the three
+differences is outside noise: the LongMemEval lead does not carry over as a lead, but the
+advantage over overwrite memory and on counting does.
 
 ## 1. Benchmark and protocol
 
@@ -661,8 +664,9 @@ answered right by every one of the 17 system variants that reach 59% or more, an
 hybrid retrieval disagree on only 28. A three-point difference would need about 1,600
 paired questions; LongMemEval-S has 500 and the two splits here already use 450. So this
 section adds three harder evaluations, and a study of what the existing runs say about
-validation sets. **The test runs below have not been made yet**; the protocol, the subsets
-and the predictions are fixed in the repository first, as they were for section 4.
+validation sets. The protocol, the subsets and the predictions were fixed in the repository
+before any test run (tag `hard-frozen`, also published as branch `frozen-hard`), as in
+section 4.
 
 **What the existing runs say about validation sets** (`results/valset/`, $0, recomputed
 from `runs/` by `scripts/valset_study.py`):
@@ -744,10 +748,131 @@ is at least level with retrieval and at least 5 points ahead on updates, while i
 following, preference following, event order and summaries stay below 40, because nothing in
 Ledger keeps standing instructions in context.
 
+**What the build sets showed, before the freeze** (`results/stress_build`, `beam_build`,
+`fc_build`; $0.96 in all). Nothing in Ledger, the configs or the predictions changed after
+reading them; one fix to the data conversion did, described below.
+
+| Build set | n | Ledger | Hybrid retrieval (B4) | Others |
+|---|---|---|---|---|
+| Stress tests (12 dev histories) | 42 | 83.3 | 78.6 | oracle 83.3, overwrite (B6) 50.0, recency (B2) 9.5 |
+| BEAM, one Writing conversation | 20 | 47.3 | 55.5 | recency 29.8 |
+| FactConsolidation, 6k list | 60 | 23.3 | 38.3 | whole list in context (B1t) 35.0 |
+
+- The stress levels separate systems as designed: recency almost never finds the written
+  sessions, the overwrite baseline fails on counting and look-alikes, and "value on an
+  earlier date" is hard even for the reader handed exactly the right sessions (oracle 0-50%
+  per level). Six of Ledger's seven lost questions had all the evidence in context.
+- BEAM: one knowledge-update gold answer is stale. The user sets a weekly target of 1,350
+  words in March and states 1,800 in August; the gold says 1,350, and both systems answered
+  1,800. Scoring follows the benchmark's labels anyway. Another update (a deadline moved
+  from April 20 to April 25 within the same day) was missed by both systems for real.
+- FactConsolidation: facts stated once are answered 83-100% of the time, so the
+  conversion is sound; once a fact has been overwritten every system drops to about a
+  third, including the one given the whole list with its numbering.
+- The FactConsolidation file converted on a second machine did not match its pinned hash:
+  the chunking counted tokens with tiktoken where available and with a 4-characters
+  estimate elsewhere. Data generation now always uses the estimate (the committed files
+  did not change), and a test checks it.
+
+**Test results** (frozen at the tag `hard-frozen`, each test set run once).
+
+*Stress tests* (`results/stress_test`, 168 questions on 48 histories, $1.43). Correct %:
+
+| Family | n | Ledger | Hybrid retrieval (B4) | Overwrite (B6) | Oracle (O) |
+|---|---|---|---|---|---|
+| Update chains (now / on a date) | 48 | 72.9 | 75.0 | 47.9 | 75.0 |
+| Corrections | 24 | 100.0 | 100.0 | 95.8 | 100.0 |
+| Counting | 24 | **83.3** | 58.3 | 4.2 | 70.8 |
+| Pasted messages | 24 | 91.7 | 95.8 | 83.3 | 91.7 |
+| Look-alikes | 24 | 87.5 | **100.0** | 45.8 | 91.7 |
+| Two-step facts | 24 | 91.7 | 95.8 | 33.3 | 100.0 |
+| **All** | 168 | **85.7** | **85.7** | 51.2 | 86.3 |
+
+- Ledger and hybrid retrieval tie: each is right on 15 questions the other gets wrong, and
+  by history 11 against 10. Ledger is 34.5 points ahead of the extract-and-overwrite design
+  (p < 10^-17; higher on 31 of 48 histories, lower on none). The gap is widest where an
+  overwrite store throws information away: counting (83 vs 4), two-step facts (92 vs 33) and
+  the value on an earlier date (46 vs 4).
+- Counting is where Ledger's facts pay off: with 8 mentions spread over 8 sessions it is
+  right 62.5% of the time, retrieval 25% and even the oracle, reading all 8 sessions in
+  full, 12.5%. Short dated facts are easier to count than long conversations.
+- Ledger does worse than retrieval on look-alikes (twice it gave another person's value)
+  and with three pasted messages (twice it answered with the value from a message pasted for
+  someone else, even though provenance marks pasted text). Every one of its 24 wrong answers
+  had the evidence in its context: as on LongMemEval, what fails is reading, not retrieval.
+- "What was it on an earlier date" stays hard for everyone (Ledger 46%, retrieval 50%, the
+  oracle 50%): the reader has to place a date between two changes and pick the value in force.
+- Predictions: 7 of the 9 that could be checked held. Two missed: the oracle reached 86.3,
+  not 90 (the misses are the date questions and counting to 8, both reading problems, not
+  ambiguous items), and Ledger was 4.2 points behind retrieval on pasted messages instead of
+  level. The two that need recency and the supersession switch wait for those runs.
+
+*BEAM* (`results/beam_test`, 8 conversations, 160 questions, $1.92). Rubric score %:
+
+| Ability | Ledger | Hybrid retrieval (B4) |
+|---|---|---|
+| Information extraction | 59.9 | **78.9** |
+| Preference following | 64.1 | **79.7** |
+| Multi-session reasoning | 71.4 | 76.2 |
+| Knowledge update | **62.5** | 57.8 |
+| Temporal reasoning | **56.2** | 48.4 |
+| Abstention | 37.5 | 40.6 |
+| Instruction following | 35.9 | 39.1 |
+| Contradiction resolution | 32.8 | 31.2 |
+| Summarization | 26.4 | 27.8 |
+| Event ordering | 20.6 | 21.5 |
+| **All** | **46.7** [40.6-52.9] | **50.1** [43.8-56.5] |
+
+- Here Ledger's lead does not carry over. It is 3.4 points behind hybrid retrieval
+  ([-9.0, +2.2], p 0.24), each wins on 4 of the 8 conversations, and the difference is
+  within noise. Ledger is ahead where it was designed to be (updates, dates) and clearly
+  behind on extracting details and on preferences.
+- Unlike LongMemEval and the stress tests, retrieval is often the problem: in 60 of the 114
+  questions where Ledger lost credit, some or all of the evidence never reached its context.
+  BEAM conversations are full of code, drafts and plans, and the 30% of the budget Ledger
+  gives to facts leaves less room for the long excerpts that detail questions need.
+- Ledger reasons from the question date, and BEAM's gold answers sometimes take a duration
+  as stated: the user says "3 years as of March 2024", Ledger answers "4 years and 3 months"
+  for a question dated February 2025, and the rubric scores it 0. I counted this as wrong.
+- Predictions: 3 of 7 held (instruction following, event order and summaries stayed below
+  40). Missed: Ledger at least level overall (-3.4), at least 5 points ahead on updates
+  (+4.7), abstention at 50 or more (37.5), and preference following below 40 (64.1: retrieval
+  finds stated preferences more often than I expected).
+
+*FactConsolidation* (`results/fc_test`, 32k list, 200 questions, $0.77). Substring match %:
+
+| Questions | n | Ledger | Hybrid retrieval (B4) |
+|---|---|---|---|
+| Single-hop, fact stated once | 35 | 88.6 | 88.6 |
+| Single-hop, fact overwritten | 63 | 30.2 | 31.7 |
+| Single-hop, all | 100 | 52.0 | 53.0 |
+| Multi-hop | 100 | 0.0 | 4.0 |
+| **All** | 200 | **26.0** | **28.5** |
+
+- As expected for a benchmark Ledger was not built for, it is level with retrieval
+  (-2.5 [-8.5, +3.5], p 0.5). Facts stated once are found almost always; once a fact has
+  been overwritten in the list, both systems pick the right version only about a third of
+  the time, and chaining several facts fails for both.
+- Ledger's supersession links facts across sessions, but here the conflicting facts are
+  often in the same chunk with the same date, and the extractor keeps at most 25 of about
+  30 facts per chunk. The benchmark's rule (a larger number is newer) lives in the reader
+  note, and the reader manages it about a third of the time. All four predictions that could
+  be checked held.
+
+**All three together.** Ledger's 8-point lead on LongMemEval-S does not carry over as a
+lead: it ties hybrid retrieval on the stress tests, is 3.4 points behind on BEAM and 2.5
+behind on FactConsolidation, none of them outside noise. What does carry over is the
+advantage over extract-and-overwrite memory (34.5 points), counting across sessions, and
+the pattern of errors: where the evidence fits in the context, the misses are reading
+errors, not retrieval. 14 of the 20 predictions that could be checked held; the build sets
+and test runs together cost $5.08.
+
 **Cost.** `make hard-cost` computes it from exact token counts and the rates measured in
-section 4: about $6.00 (at most $7.00) for the build sets and one test run of each with the
-systems listed under `make hard-test`, and about $17 more for the remaining systems and the
-larger sets. Predictions that involve a system not run yet show as not checked.
+section 4: it estimated $6.00 (at most $7.00) for the build sets and one test run of each;
+the runs cost $5.08 (build sets $0.96, stress test $1.43, BEAM $1.92, FactConsolidation
+$0.77), partly because extraction of the borrowed sessions was already cached. The remaining
+systems and the larger sets would cost about $17 more. Predictions that involve a system not
+run yet show as not checked.
 
 **Limits.** The stress items are written from templates: they test specific behaviour
 precisely but read less naturally than real conversations, and every family shares the same

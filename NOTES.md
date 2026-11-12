@@ -313,3 +313,15 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   knowledge-update gold answer (1,350 words a week) is stale: the conversation states a
   newer target (1,800) four months later, and both systems answered that. Kept as is;
   scoring follows the benchmark's labels. Nothing was changed in Ledger or the predictions.
+- Froze at 8403600 (tag `hard-frozen`, branch `frozen-hard`) and ran each test once.
+  Stress tests: Ledger 85.7, hybrid retrieval 85.7, oracle 86.3, extract-and-overwrite 51.2.
+  A tie with retrieval, which I did not expect after LongMemEval; the clear wins are
+  counting and anything an overwrite store throws away. All 24 of Ledger's misses had the
+  evidence in context, the same reading failure as on LongMemEval.
+- BEAM: Ledger 46.7, retrieval 50.1, within noise. Here retrieval does fail: these
+  conversations are long code and drafts, and in about half the lost questions the evidence
+  never reached the 8k context. 3 of my 7 predictions held; the misses are written up as
+  they came out.
+- The BEAM run built its eight conversations one after another (the runner hands out
+  questions in order, so every worker waited on the same store); about 75 minutes instead
+  of 15. Worth interleaving questions by store next time; not changed after the freeze.

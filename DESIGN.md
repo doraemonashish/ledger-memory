@@ -156,6 +156,15 @@ blunt for a strong reader; its confidence should flag, not delete.
   injection attacks are not covered. Safeguards built for a 7B model (grounded dates,
   lexical acceptance) cost nothing with gpt-4o-mini; lexical acceptance never fired.
 
+- **Whose fact is it.** Of Ledger's 24 misses on the stress tests, 13 are questions about
+  an earlier date and 4 are counting; most of the rest are attribution: it answered with
+  another person's value (someone the user mentioned who goes to a different yoga studio)
+  or with a value from a message the user pasted for someone else. Provenance marks pasted
+  text, but the reader still used it. Next: keep the subject of every fact (the user, a
+  named person) as a field and filter on it before the reader sees the fact.
+- **A budget that follows the question.** On BEAM, detail questions about long code and
+  drafts lose most when the evidence does not fit in 8k, and the fixed 30% share for facts
+  may be taking room the excerpts need. The share could follow the question type.
 - **Standing instructions.** Retrieval brings back what is similar to the question, so an
   instruction like "always show code with syntax highlighting" is missed when a later
   question asks for code without mentioning it. BEAM tests exactly this (EVAL section 12),

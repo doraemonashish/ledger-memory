@@ -39,6 +39,21 @@ So I drew 150 more questions the system had never seen and ran it once more: 76.
 [+4.0, +14.0], p = 0.0007. Dense retrieval alone (69.3%) is about as close as hybrid; every
 other baseline is behind by a margin that survives the correction.
 
+**Beyond LongMemEval-S** (EVAL.md section 12). LongMemEval-S is close to saturated for
+strong systems, so I added three harder tests, each frozen before it was run once:
+
+| Test (questions) | Ledger | Hybrid retrieval | Other reference points |
+|---|---|---|---|
+| Stress tests on real 115k-token histories (168) | 85.7% | 85.7% | extract-and-overwrite 51.2%, oracle 86.3% |
+| BEAM, 8 conversations, 10 abilities (160) | 46.7 | 50.1 | rubric score, BEAM's own judge |
+| FactConsolidation, 32k (200) | 26.0% | 28.5% | not what Ledger was built for: 2,310 contradicting synthetic facts |
+
+Ledger's lead does not carry over as a lead: it ties retrieval on the stress tests and is
+3.4 points behind on BEAM and 2.5 on FactConsolidation, all within noise. It does beat extract-and-overwrite memory by 34.5
+points, and it wins clearly on counting across sessions (83% against 58%). Where it loses is
+attribution (a look-alike fact about someone else, a message pasted for someone else) and, on
+BEAM, details buried in long code and drafts that never reach the 8k context.
+
 ## What worked and what didn't
 
 | Tried | Result |
@@ -197,9 +212,10 @@ limit, not by money: `scripts/preflight.py --profile openai` reads your real lim
 `estimate_cost.py --limits out/preflight_openai.json` plans with them. At a new account's
 200k tokens a minute, plan on about 11 hours.
 
-The evaluations beyond LongMemEval-S (EVAL.md section 12) are not run yet. `make hard-cost`
-prints their cost from exact token counts: about $6.00 for the build sets and one run of
-each test set (at most $7.00), about $17 more for the remaining systems and larger runs.
+The evaluations beyond LongMemEval-S (EVAL.md section 12) cost $5.08 in all: build sets
+$0.96, stress test $1.43, BEAM $1.92, FactConsolidation $0.77. `make hard-cost` prints the
+estimate from exact token counts before anything is spent; the remaining systems and the
+larger sets would cost about $17 more.
 
 ## Repository map
 
