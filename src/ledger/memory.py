@@ -552,22 +552,28 @@ class Ledger:
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
-        # With the later switches on, versions of a fact are followed through the links
-        # that count for answering (effective_superseder), not the stored ones.
+        # With the later switches on, versions of a fact are followed through the stored
+        # links, as fact_chain does, minus links between two different people.
         eff_mode = cfg.use_supersession and (cfg.subject_guard or bool(asof_day))
         nxt: dict[str, str] = {}
         prv: dict[str, str] = {}
+        cut: set[str] = set()
         if eff_mode:
             for f, row in frows.items():
-                n = effective_superseder(row, frows, cfg, cutoff)
-                if n:
-                    nxt[f], prv[n] = n, f
+                sup = row["superseded_by"]
+                if not sup or sup not in frows:
+                    continue
+                if cfg.subject_guard and different_people(row["text"], frows[sup]["text"]):
+                    cut.add(f)
+                    continue
+                nxt[f], prv[sup] = sup, f
         for fid in ranked:
             chain = [fid]
             if eff_mode:
                 # Same rule as below (expand a fact that was replaced); the newest version
                 # is expanded too only when the question names a date.
-                if a["current_state"] or fid in nxt or (asof_day and fid in prv):
+                if (a["current_state"] or (frows[fid]["superseded_by"] and fid not in cut)
+                        or (asof_day and (fid in nxt or fid in prv))):
                     start, seen = fid, {fid}
                     while start in prv and prv[start] not in seen:
                         start = prv[start]

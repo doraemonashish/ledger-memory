@@ -90,17 +90,24 @@ def test_guard_alone_changes_nothing_without_cross_person_links():
     frows = {
         "s1:f0": _fact("s1:f0", "The user goes to Juniper Room for yoga.", "2023-06-09", "s2:f0"),
         "s2:f0": _fact("s2:f0", "The user goes to Copper Moon Yoga now.", "2023-06-20"),
-        "s3:f0": _fact("s3:f0", "The user lives in Pune.", "2023-05-01"),
+        "s3:f0": _fact("s3:f0", "The user lives in Pune.", "2023-05-01", "s4:f0"),
+        # an assistant statement does not replace the user's fact for the label, but the
+        # stored link still brings it into the chain, as before
+        "s4:f0": _fact("s4:f0", "The user lives in Mumbai, the assistant noted.", "2023-05-09",
+                       origin="assistant"),
     }
 
     class Chains:
         def fact_chain(self, ns, fid):
-            order = ["s1:f0", "s2:f0"]
-            return [frows[f] for f in order] if fid in order else [frows[fid]]
+            for order in (["s1:f0", "s2:f0"], ["s3:f0", "s4:f0"]):
+                if fid in order:
+                    return [frows[f] for f in order]
+            return [frows[fid]]
 
     me = type("M", (), {"store": Chains()})()
     a = {"current_state": False}
-    for scores in ({"s2:f0": 2.0, "s3:f0": 1.0}, {"s1:f0": 2.0, "s3:f0": 1.0}):
+    for scores in ({"s2:f0": 2.0, "s3:f0": 1.0}, {"s1:f0": 2.0, "s3:f0": 1.0},
+                   {"s4:f0": 1.0}, {"s3:f0": 1.0, "s2:f0": 0.5}):
         old, _, _ = Ledger._render_memories(me, "ns", scores, frows, 4000, LedgerConfig(), a)
         new, _, _ = Ledger._render_memories(me, "ns", scores, frows, 4000,
                                             LedgerConfig(subject_guard=True), a)
