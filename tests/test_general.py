@@ -80,3 +80,28 @@ class _StoreStub:
 
     def fact_chain(self, ns, fid):
         return [self.frows[fid]]
+
+
+def test_guard_alone_changes_nothing_without_cross_person_links():
+    """With no link between two different people, subject_guard renders exactly what the
+    frozen Ledger renders."""
+    from ledger.memory import Ledger, LedgerConfig
+
+    frows = {
+        "s1:f0": _fact("s1:f0", "The user goes to Juniper Room for yoga.", "2023-06-09", "s2:f0"),
+        "s2:f0": _fact("s2:f0", "The user goes to Copper Moon Yoga now.", "2023-06-20"),
+        "s3:f0": _fact("s3:f0", "The user lives in Pune.", "2023-05-01"),
+    }
+
+    class Chains:
+        def fact_chain(self, ns, fid):
+            order = ["s1:f0", "s2:f0"]
+            return [frows[f] for f in order] if fid in order else [frows[fid]]
+
+    me = type("M", (), {"store": Chains()})()
+    a = {"current_state": False}
+    for scores in ({"s2:f0": 2.0, "s3:f0": 1.0}, {"s1:f0": 2.0, "s3:f0": 1.0}):
+        old, _, _ = Ledger._render_memories(me, "ns", scores, frows, 4000, LedgerConfig(), a)
+        new, _, _ = Ledger._render_memories(me, "ns", scores, frows, 4000,
+                                            LedgerConfig(subject_guard=True), a)
+        assert old == new

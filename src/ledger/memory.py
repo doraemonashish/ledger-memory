@@ -565,7 +565,9 @@ class Ledger:
         for fid in ranked:
             chain = [fid]
             if eff_mode:
-                if a["current_state"] or fid in nxt or fid in prv:
+                # Same rule as below (expand a fact that was replaced); the newest version
+                # is expanded too only when the question names a date.
+                if a["current_state"] or fid in nxt or (asof_day and fid in prv):
                     start, seen = fid, {fid}
                     while start in prv and prv[start] not in seen:
                         start = prv[start]
