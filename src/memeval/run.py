@@ -279,7 +279,15 @@ def main(argv: list[str] | None = None) -> Path:
     t0 = time.time()
     failed: list[str] = []
     with ThreadPoolExecutor(max_workers=cfg.get("question_workers", 4)) as ex:
-        futs = {ex.submit(run_question, q): q.qid for q in qs}
+        # Hand out one question per store first, so the workers build different stores at
+        # the same time instead of queueing on one store's lock (BEAM: 20 questions a store).
+        rank: dict[str, int] = {}
+        order = []
+        for q in qs:
+            rank[q.store] = rank.get(q.store, -1) + 1
+            order.append((rank[q.store], q))
+        futs = {ex.submit(run_question, q): q.qid
+                for _, q in sorted(order, key=lambda x: x[0])}
         for i, f in enumerate(as_completed(futs), 1):
             try:
                 f.result()
