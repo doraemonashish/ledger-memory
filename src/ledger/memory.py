@@ -26,7 +26,8 @@ from .provenance import mark_quoted, omit_quoted, origin_of, pasted_only
 from .reader import read
 from .retrieve import bm25_lists, dense_lists, dense_scores, rrf
 from .store import Store
-from .temporal import days_before, fmt_day, in_window, parse_date, resolve_fact_date
+from .subjects import different_people
+from .temporal import dates_in, days_before, fmt_day, in_window, parse_date, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
 from .types import Answer, Session, Usage, turn_id
 from .verify import uncited_names, verify
@@ -67,6 +68,10 @@ class LedgerConfig:
                                           # assistant said (raw excerpts get the rest)
     time_offsets: bool = False        # dates in the context carry their distance from the
                                       # question date, computed in code
+    # Changes after the evaluations beyond LongMemEval-S (EVAL.md section 13); off by default:
+    asof_markers: bool = False        # a date named in the question: facts that changed are
+                                      # marked as in force / not yet stated / replaced on it
+    subject_guard: bool = False       # another person's fact never replaces the user's own
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -438,10 +443,15 @@ class Ledger:
                 ref = parse_date(question_date)
             except (TypeError, ValueError):
                 ref = None
+        asof_day = None
+        if cfg.asof_markers:
+            named = dates_in(question, question_date)
+            asof_day = named[0] if len(named) == 1 else None
         mem_text, mem_tokens, mem_src = "", 0, set()
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
-                ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref)
+                ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref,
+                asof_day=asof_day)
         sessions = self.store.session_map(ns)
         raw_units = []
         for rid in order[:k_r * 2]:
@@ -491,7 +501,8 @@ class Ledger:
                 if cfg.use_facts and fscore:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
-                        int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref)
+                        int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref,
+                        asof_day=asof_day)
                 packed, caps = pack_units(units2, max(0, budget - mtok2))
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
                                                                              ref_date=ref)
@@ -537,13 +548,33 @@ class Ledger:
 
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
                          cutoff: str | None = None, exclude: set | None = None,
-                         ref_date: str | None = None):
+                         ref_date: str | None = None, asof_day: str | None = None):
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
+        # With the later switches on, versions of a fact are followed through the links
+        # that count for answering (effective_superseder), not the stored ones.
+        eff_mode = cfg.use_supersession and (cfg.subject_guard or bool(asof_day))
+        nxt: dict[str, str] = {}
+        prv: dict[str, str] = {}
+        if eff_mode:
+            for f, row in frows.items():
+                n = effective_superseder(row, frows, cfg, cutoff)
+                if n:
+                    nxt[f], prv[n] = n, f
         for fid in ranked:
             chain = [fid]
-            if cfg.use_supersession and (a["current_state"] or frows[fid]["superseded_by"]):
+            if eff_mode:
+                if a["current_state"] or fid in nxt or fid in prv:
+                    start, seen = fid, {fid}
+                    while start in prv and prv[start] not in seen:
+                        start = prv[start]
+                        seen.add(start)
+                    chain, cur = [], start
+                    while cur and cur not in chain:
+                        chain.append(cur)
+                        cur = nxt.get(cur)
+            elif cfg.use_supersession and (a["current_state"] or frows[fid]["superseded_by"]):
                 chain = [r["fid"] for r in self.store.fact_chain(ns, fid)
                          if r["fid"] in frows] or [fid]
             for c in chain:
@@ -570,6 +601,16 @@ class Ledger:
                 newer = effective_superseder(r, frows, cfg, cutoff)
                 status = (f"[superseded on {frows[newer]['mentioned_at']}] " if newer
                           else "[current] ")
+                if asof_day and (fid in nxt or fid in prv):
+                    start = (r["valid_from"] or r["mentioned_at"])[:10]
+                    end = frows[newer]["mentioned_at"][:10] if newer else None
+                    on = fmt_day(asof_day)
+                    if start > asof_day:
+                        status += f"[first stated after {on}] "
+                    elif end and end <= asof_day:
+                        status += f"[already replaced by {on}] "
+                    else:
+                        status += f"[in force on {on}] "
             sids = json.loads(r["source_turn_ids"])
             line = f"- {status}({when}) {r['text']} (src: {', '.join(sids)})"
             cost = count_tokens(line)
@@ -620,6 +661,8 @@ def effective_superseder(row, frows, cfg: LedgerConfig, cutoff: str | None = Non
                                (_origin(row) == "user" and _origin(newer) != "user")):
         return None
     if cutoff and newer["mentioned_at"] > cutoff:
+        return None
+    if cfg.subject_guard and different_people(row["text"], newer["text"]):
         return None
     return sup
 

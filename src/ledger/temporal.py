@@ -190,3 +190,50 @@ def in_window(iso: str | None, start: str | None, end: str | None, slack_days: i
     except ValueError:
         return False
     return True
+
+
+# Month names only capitalised, as questions write them ("may" is also a verb).
+_MONTH_NAMES = "|".join([m.capitalize() for m in _MONTHS]
+                        + [m[:3].capitalize() for m in _MONTHS if m != "may"])
+_DAY_MONTH = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(" + _MONTH_NAMES + r")\.?(?:,?\s+(\d{4}))?\b")
+_MONTH_DAY = re.compile(
+    r"\b(" + _MONTH_NAMES + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b")
+_ISO_DAY = re.compile(r"\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b")
+
+
+def dates_in(text: str, ref_iso: str | None) -> list[str]:
+    """Calendar days written out in a question ("on 14 June 2023", "June 14", "2023-06-14"),
+    as ISO dates. A day without a year takes the latest such day not after the reference
+    date. Vague references ("last week", "in June") give nothing."""
+    if not text:
+        return []
+    try:
+        ref = day(ref_iso) if ref_iso else None
+    except (TypeError, ValueError):
+        ref = None
+    found: list[str] = []
+
+    def add(y: str | None, mo: int, d: int) -> None:
+        try:
+            if y:
+                found.append(date(int(y), mo, d).isoformat())
+            elif ref:
+                cand = date(ref.year, mo, d)
+                if cand > ref:
+                    cand = date(ref.year - 1, mo, d)
+                found.append(cand.isoformat())
+        except ValueError:
+            pass
+
+    def month_no(name: str) -> int:
+        name = name.lower()[:3]
+        return [m[:3] for m in _MONTHS].index(name) + 1
+
+    for m in _DAY_MONTH.finditer(text):
+        add(m.group(3), month_no(m.group(2)), int(m.group(1)))
+    for m in _MONTH_DAY.finditer(text):
+        add(m.group(3), month_no(m.group(1)), int(m.group(2)))
+    for m in _ISO_DAY.finditer(text):
+        add(m.group(1), int(m.group(2)), int(m.group(3)))
+    return list(dict.fromkeys(found))

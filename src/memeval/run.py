@@ -71,6 +71,16 @@ def copy_store(src: Path, dst: Path) -> None:
     os.replace(tmp, dst)
 
 
+# Ledger switches added after runs were recorded. Left out of the configuration hash while
+# they are at their defaults, so earlier runs keep their hashes (and their cached answers).
+LATER_SWITCHES = {"asof_markers": False, "subject_guard": False}
+
+
+def ledger_hash_view(lcfg) -> dict:
+    return {k: v for k, v in asdict(lcfg).items()
+            if not (k in LATER_SWITCHES and v == LATER_SWITCHES[k])}
+
+
 def config_hash(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
@@ -188,7 +198,7 @@ def main(argv: list[str] | None = None) -> Path:
 
     base_hash = {"prompt_version": P.PROMPT_VERSION, "embedder": embedder.name,
                  "reader": profile.role("reader").model,
-                 "extractor": profile.role("extractor").model, "ledger": asdict(lcfg)}
+                 "extractor": profile.role("extractor").model, "ledger": ledger_hash_view(lcfg)}
     sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params]})
                 for s in systems}
     (run_dir / "run.json").write_text(json.dumps({
