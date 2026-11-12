@@ -5,7 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
-.PHONY: valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
+.PHONY: general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -160,6 +160,15 @@ hard-more:        ## with a new key (set LEDGER_SPEND_CAP in .env): every remain
 	uv run python -m memeval.run configs/experiments/beam_pool.yaml
 	uv run python -m memeval.run configs/experiments/fc_long.yaml
 	uv run python -m memeval.run configs/experiments/stress_large.yaml
+
+general-dev:      ## the two fixes of EVAL section 13 on build and dev sets only (about $0.30)
+	uv run python -m memeval.run configs/experiments/stress_build_plus.yaml
+	uv run python -m memeval.run configs/experiments/beam_build_plus.yaml
+	uv run python -m memeval.run configs/experiments/lme_dev2_plus.yaml
+
+general-test:     ## once, after the tag general-frozen: fresh stress questions and BEAM (about $1.10)
+	uv run python -m memeval.run configs/experiments/stress_fresh.yaml
+	uv run python -m memeval.run configs/experiments/beam_fresh.yaml
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done

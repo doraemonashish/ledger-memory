@@ -29,7 +29,9 @@ of an extract-and-overwrite memory; on BEAM it is 3.4 points behind retrieval, w
 on FactConsolidation, which it was not built for, it is 2.5 behind. None of the three
 differences is outside noise: the LongMemEval lead does not carry over as a lead, but the
 advantage over overwrite memory and on counting does. Section 13 fixes two of the failures
-found there and tests the fixes on fresh questions.
+found there (questions that name a date, and facts about another person) and tests the fixes
+on fresh questions: 89.3% against 83.3% on 84 new stress questions (+50 points on the date
+questions), level on BEAM and LongMemEval-S. Both fixes are now on by default.
 
 ## 1. Benchmark and protocol
 
@@ -915,3 +917,44 @@ default only if, on the fresh test, Ledger with them (L+) is at least level with
 without them (L) on the stress questions and not more than 3 points behind on BEAM, and on
 LongMemEval-S dev2 not more than 2 points behind. Otherwise they stay off and this section
 reports why.
+
+**Development** (the final code; two earlier versions had bugs, described in NOTES for
+12 November):
+
+| Set (questions) | L | L+ | What changed |
+|---|---|---|---|
+| Stress build set (42) | 83.3% | 95.2% | every "on a date" question now right; the look-alike with 5 other people fixed |
+| BEAM build conversation (20) | 47.3 | 47.3 | only the 2 questions that name a date were answered differently |
+| LongMemEval-S dev2 (100) | 68.0% | 67.0% | one temporal question: three graduations listed out of date order |
+
+**Fresh test** (frozen at `general-frozen`, run once):
+
+| Set (questions) | B4 hybrid retrieval | L | L+ | L+ − L |
+|---|---|---|---|---|
+| Stress tests, 24 unused histories (84) | 76.2% | 83.3% | **89.3%** | +6.0 (7 gained, 2 lost, McNemar p = 0.18) |
+| of which value on an earlier date (12) | 25.0% | 33.3% | **83.3%** | +50.0 |
+| BEAM, 2 unused conversations (40) | n/a | 34.3 | 34.0 | −0.3 |
+
+By history, L+ is ahead on 3 of the 24, behind on 1 and level on the rest. All 7 gains are
+date questions. The 2 losses are both declines, and neither comes from the new code:
+
+- *Who was my Spanish tutor on 11 May 2022?* The markers were right (the context showed
+  Mateo Rojas as *in force on 11 May*, Carmen Serrano as *already replaced*), yet the reader
+  wrote Carmen Serrano; the verifier caught the mismatch and turned the answer into a
+  decline. L, without markers, happened to read it right.
+- *Who is my consulting client?* (5 look-alikes). The extractor had written the flatmate's
+  client as "The user is consulting for Osprey Textiles", so both readers first answered
+  Osprey. The verifier dropped that claim in both; for L it fell back to Halden Freight
+  (right), for L+ to a decline. The subject guard cannot help when the extracted sentence
+  itself names the user: that is an extraction error, and the next fix belongs there.
+
+Predictions written before the run: 4 of 5 held. The one that failed is "look-alikes: L+
+at least level with L" (−8.3 points, the single loss above on 12 questions).
+
+**Decision.** L+ is ahead on the stress questions (+6.0), 0.3 points behind on BEAM (limit
+3) and 1 point behind on LongMemEval-S dev2 (limit 2), so by the rule written beforehand both
+switches are adopted. `configs/ledger.yaml` is now the default configuration (the CLI and the
+Python example use it); it is `configs/experiments/keep.yaml` with the two switches on.
+Every experiment in sections 4 to 12 still runs `keep.yaml`, unchanged. The overall gain is
+not significant on 84 questions (p = 0.18); the gain on date questions is large and is what
+the fix was built for. Cost: $1.06 for the fresh test, about $1.3 with development.

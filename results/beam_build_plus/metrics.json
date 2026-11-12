@@ -1,0 +1,177 @@
+{
+  "L": {
+    "n": 20,
+    "score": 0.4734523809523809,
+    "ci": [
+      0.2887916666666666,
+      0.6601190476190476
+    ],
+    "full_credit": 0.35,
+    "abstained": 0.05,
+    "evidence_in_context": 0.7536556036556036,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.23367003367003367,
+    "cite_prec_session": 0.2654882154882155,
+    "context_tokens": 7952.05,
+    "usd": 0.0018570374999999997,
+    "by_rule": 0.0
+  },
+  "L+": {
+    "n": 20,
+    "score": 0.4734523809523809,
+    "ci": [
+      0.28773511904761906,
+      0.6588095238095237
+    ],
+    "full_credit": 0.35,
+    "abstained": 0.1,
+    "evidence_in_context": 0.7536556036556036,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.22811447811447813,
+    "cite_prec_session": 0.271043771043771,
+    "context_tokens": 7953.05,
+    "usd": 0.0019116375,
+    "by_rule": 0.0
+  },
+  "paired_vs_L": {
+    "L+": {
+      "n": 20,
+      "diff": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "p": 1.0,
+      "higher": 0,
+      "lower": 0
+    }
+  },
+  "by_group": {
+    "ability": {
+      "L": {
+        "abstention": {
+          "n": 2,
+          "score": 0.5
+        },
+        "contradiction_resolution": {
+          "n": 2,
+          "score": 0.875
+        },
+        "event_ordering": {
+          "n": 2,
+          "score": 0.14285714285714285
+        },
+        "information_extraction": {
+          "n": 2,
+          "score": 0.6666666666666666
+        },
+        "instruction_following": {
+          "n": 2,
+          "score": 1.0
+        },
+        "knowledge_update": {
+          "n": 2,
+          "score": 0.0
+        },
+        "multi_session_reasoning": {
+          "n": 2,
+          "score": 0.75
+        },
+        "preference_following": {
+          "n": 2,
+          "score": 0.75
+        },
+        "summarization": {
+          "n": 2,
+          "score": 0.05
+        },
+        "temporal_reasoning": {
+          "n": 2,
+          "score": 0.0
+        }
+      },
+      "L+": {
+        "abstention": {
+          "n": 2,
+          "score": 0.5
+        },
+        "contradiction_resolution": {
+          "n": 2,
+          "score": 0.875
+        },
+        "event_ordering": {
+          "n": 2,
+          "score": 0.14285714285714285
+        },
+        "information_extraction": {
+          "n": 2,
+          "score": 0.6666666666666666
+        },
+        "instruction_following": {
+          "n": 2,
+          "score": 1.0
+        },
+        "knowledge_update": {
+          "n": 2,
+          "score": 0.0
+        },
+        "multi_session_reasoning": {
+          "n": 2,
+          "score": 0.75
+        },
+        "preference_following": {
+          "n": 2,
+          "score": 0.75
+        },
+        "summarization": {
+          "n": 2,
+          "score": 0.05
+        },
+        "temporal_reasoning": {
+          "n": 2,
+          "score": 0.0
+        }
+      }
+    },
+    "category": {
+      "L": {
+        "Writing Assistant & Learning": {
+          "n": 20,
+          "score": 0.4734523809523809
+        }
+      },
+      "L+": {
+        "Writing Assistant & Learning": {
+          "n": 20,
+          "score": 0.4734523809523809
+        }
+      }
+    },
+    "ability x category": {
+      "L": {
+        "abstention | Writing Assistant & Learning": 0.5,
+        "contradiction_resolution | Writing Assistant & Learning": 0.875,
+        "event_ordering | Writing Assistant & Learning": 0.14285714285714285,
+        "information_extraction | Writing Assistant & Learning": 0.6666666666666666,
+        "instruction_following | Writing Assistant & Learning": 1.0,
+        "knowledge_update | Writing Assistant & Learning": 0.0,
+        "multi_session_reasoning | Writing Assistant & Learning": 0.75,
+        "preference_following | Writing Assistant & Learning": 0.75,
+        "summarization | Writing Assistant & Learning": 0.05,
+        "temporal_reasoning | Writing Assistant & Learning": 0.0
+      },
+      "L+": {
+        "abstention | Writing Assistant & Learning": 0.5,
+        "contradiction_resolution | Writing Assistant & Learning": 0.875,
+        "event_ordering | Writing Assistant & Learning": 0.14285714285714285,
+        "information_extraction | Writing Assistant & Learning": 0.6666666666666666,
+        "instruction_following | Writing Assistant & Learning": 1.0,
+        "knowledge_update | Writing Assistant & Learning": 0.0,
+        "multi_session_reasoning | Writing Assistant & Learning": 0.75,
+        "preference_following | Writing Assistant & Learning": 0.75,
+        "summarization | Writing Assistant & Learning": 0.05,
+        "temporal_reasoning | Writing Assistant & Learning": 0.0
+      }
+    }
+  }
+}

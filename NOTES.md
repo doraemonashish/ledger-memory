@@ -325,3 +325,25 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 - The BEAM run built its eight conversations one after another (the runner hands out
   questions in order, so every worker waited on the same store); about 75 minutes instead
   of 15. Worth interleaving questions by store next time; not changed after the freeze.
+- Section 12's misses had two causes I could fix without extracting again: questions that
+  name a date, and facts about another person replacing the user's own. Kept the submitted
+  version on the branch `longmemeval-final`, put both fixes behind switches that are off by
+  default (every recorded hash unchanged), and wrote the protocol and decision rule into
+  EVAL section 13 before running anything: develop on build sets and dev2 only, then test
+  once on 84 new stress questions and 2 new BEAM conversations.
+- First development run: BEAM changed on 13 of 20 questions, far more than two narrow fixes
+  should touch. The chain of versions was being shown for the newest version of every fact,
+  not only for facts that had been replaced. Fixed; second run changed only date questions,
+  but some chains looked different from before. Cause: I had followed the links as read
+  when answering, which apply the pasted-content rules, instead of the stored links that
+  `fact_chain` uses. Rewrote it on the stored links, minus links between two different
+  people, and checked on real stores that the memory section renders exactly as before
+  except where such a link is cut. Third run: stress build set 83.3 → 95.2, BEAM build
+  level, dev2 68 → 67.
+- Froze at ef35531 (tag `general-frozen`) and ran the fresh test once. Stress 83.3 → 89.3
+  (all 7 gains are date questions; 2 losses, p = 0.18), date questions 33 → 83, BEAM 34.3 →
+  34.0. The decision rule passes, so both switches are on in `configs/ledger.yaml`.
+- Neither loss comes from the new code. In one the markers were right and the reader still
+  named the tutor before; in the other the extractor had written a flatmate's client as the
+  user's, which no check on whose fact it is can catch once the sentence says "the user".
+  That extraction error is the next thing to fix.

@@ -65,7 +65,11 @@ is closed (`valid_to`, `superseded_by`), not deleted. Current-state questions se
 2026-09-01` replays memory as it stood on a date. One small LLM call per session labels
 candidate pairs (shared entity words or close embeddings) SAME or UPDATES. UPDATES requires
 that the old fact stops being true: a local test showed the linker treating "bought a
-monstera" as replacing "bought a fern".
+monstera" as replacing "bought a fern". Two rules added after the harder evaluations (EVAL section 13):
+when the question names a date, code marks every version of a changing fact as in force,
+already replaced or not yet stated on that day, so the reader does not have to work out the
+windows; and a link where a relative's or another named person's fact would replace the
+user's own is kept in the store but ignored when answering.
 
 **Hybrid retrieval, fused by rank.** BM25 catches names, numbers and rare words; dense
 retrieval (e5-small-v2, local) catches paraphrase; reciprocal rank fusion needs no score
@@ -156,12 +160,15 @@ blunt for a strong reader; its confidence should flag, not delete.
   injection attacks are not covered. Safeguards built for a 7B model (grounded dates,
   lexical acceptance) cost nothing with gpt-4o-mini; lexical acceptance never fired.
 
-- **Whose fact is it.** Of Ledger's 24 misses on the stress tests, 13 are questions about
-  an earlier date and 4 are counting; most of the rest are attribution: it answered with
-  another person's value (someone the user mentioned who goes to a different yoga studio)
-  or with a value from a message the user pasted for someone else. Provenance marks pasted
-  text, but the reader still used it. Next: keep the subject of every fact (the user, a
-  named person) as a field and filter on it before the reader sees the fact.
+- **Whose fact is it.** Of Ledger's 24 misses on the stress tests, 13 were questions about
+  an earlier date and 4 counting; most of the rest were attribution: another person's value
+  (someone the user mentioned who goes to a different yoga studio) or a value from a message
+  the user pasted for someone else. The date markers and the rule against cross-person
+  replacement (EVAL section 13) took date questions from 33% to 83% on fresh questions. What
+  remains is upstream: the extractor sometimes writes another person's fact as the user's
+  ("The user is consulting for Osprey Textiles" when the flatmate is), and then no check on
+  the sentence can tell. Next: extract the subject as its own field, checked against the
+  turn, and filter on it before the reader sees the fact.
 - **A budget that follows the question.** On BEAM, detail questions about long code and
   drafts lose most when the evidence does not fit in 8k, and the fixed 30% share for facts
   may be taking room the excerpts need. The share could follow the question type.

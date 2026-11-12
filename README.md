@@ -54,6 +54,24 @@ points, and it wins clearly on counting across sessions (83% against 58%). Where
 attribution (a look-alike fact about someone else, a message pasted for someone else) and, on
 BEAM, details buried in long code and drafts that never reach the 8k context.
 
+**Two fixes from those failures** (EVAL.md section 13). Over half of Ledger's stress-test
+misses were questions about an earlier date ("who was my tutor on 11 May?"), so a date named
+in the question now marks each changing fact as in force, already replaced or not yet stated
+on that day, computed in code from the stored history. And a fact about another person can no
+longer replace the user's own. Developed on build sets only, then tested once on questions
+nothing had touched:
+
+| Fresh test (questions) | Before | After |
+|---|---|---|
+| Stress tests, 24 new histories (84) | 83.3% | **89.3%** |
+| of which value on an earlier date (12) | 33.3% | **83.3%** |
+| BEAM, 2 new conversations (40) | 34.3 | 34.0 |
+| LongMemEval-S dev2 (100) | 68.0% | 67.0% |
+
+Both are on by default now (`configs/ledger.yaml`). The version evaluated in the sections
+before is `configs/experiments/keep.yaml`, and the branch `longmemeval-final` keeps the code
+as it was before the fixes.
+
 ## What worked and what didn't
 
 | Tried | Result |
@@ -123,8 +141,9 @@ real answers use `make demo`.
 ## Using the memory
 
 Each `mem` command is a new process, so whatever it remembers came from disk. The CLI runs
-the evaluated configuration (`configs/experiments/keep.yaml`); point `LEDGER_CONFIG` at
-another YAML file to try a different one.
+`configs/ledger.yaml`: the evaluated configuration plus the two fixes adopted in EVAL.md
+section 13. Point `LEDGER_CONFIG` at `configs/experiments/keep.yaml` to run exactly the
+version evaluated in sections 4 to 12, or at another YAML file to try something else.
 
 ```bash
 uv run mem ingest demo/asha_s1.json demo/asha_s2.json --user asha   # past sessions (JSON)
@@ -146,7 +165,7 @@ From Python, reading the same memory with the same settings as the CLI:
 ```python
 from pathlib import Path
 
-from ledger.cli import cli_config          # the evaluated settings (keep.yaml)
+from ledger.cli import cli_config          # the default settings (configs/ledger.yaml)
 from ledger.config import load_profile
 from ledger.llm import LLMClient
 from ledger.memory import Ledger
@@ -172,6 +191,7 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 7 | `make subset-fresh`, `make ingest-fresh`, `make changes`, `make test2` | The second split from the 300 unused questions (dev2 100, test2 150), the later changes and the one test2 run (EVAL.md section 11). test2 is refused before the local tag `test2-frozen` (published as branch `frozen-test2`) |
 | 8 | `make valset` | What the existing runs say about validation sets and choosing questions (`results/valset/`, no model calls) |
 | 9 | `make hard-setup`, `make hard-cost`, `make hard-build`, `make hard-freeze`, `make hard-test` | The evaluations beyond LongMemEval-S (EVAL.md section 12): download and convert FactConsolidation and BEAM, check the stress tests, show the cost, run the build sets, freeze, run each test once. `make hard-more` runs the rest when more credits are available |
+| 10 | `make general-dev`, `git tag general-frozen`, `make general-test` | The two fixes of EVAL.md section 13: development on build sets and LongMemEval-S dev2, then the fresh test once |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
 `ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus
@@ -215,7 +235,7 @@ limit, not by money: `scripts/preflight.py --profile openai` reads your real lim
 The evaluations beyond LongMemEval-S (EVAL.md section 12) cost $5.08 in all: build sets
 $0.96, stress test $1.43, BEAM $1.92, FactConsolidation $0.77. `make hard-cost` prints the
 estimate from exact token counts before anything is spent; the remaining systems and the
-larger sets would cost about $17 more.
+larger sets would cost about $17 more. The two fixes in section 13 cost about $1.3 to develop and test.
 
 ## Repository map
 

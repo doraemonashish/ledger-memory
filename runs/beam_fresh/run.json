@@ -1,0 +1,74 @@
+{
+  "name": "beam_fresh",
+  "config": {
+    "dataset": "data/hard/beam_100k.json",
+    "manifest_key": "hard_beam_100k",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "beam_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/beam_100k",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "beam_fresh",
+    "split": "beam_100k_fresh",
+    "scorer": "nugget",
+    "groups": [
+      "ability",
+      "category"
+    ],
+    "score_name": "Rubric score",
+    "about": "BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is the mean. Event-ordering questions are scored by the order of the listed items (Kendall tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the conversation: a main question and its follow-ups.\n",
+    "freeze_tag": "general-frozen",
+    "predictions": [
+      {
+        "text": "L+ is not more than 3 points behind L",
+        "a": "L+",
+        "b": "L",
+        "op": ">=",
+        "value": -3
+      }
+    ]
+  },
+  "git_sha": "ef3553180176fac789cc4f7cf9460e61ccc28dcb",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "L": "c24a18fd8058",
+    "L+": "82a4d3c0846f"
+  },
+  "n_questions": 40,
+  "started_at": 1794478399.9249492
+}
