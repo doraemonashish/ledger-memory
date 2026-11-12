@@ -1,0 +1,14 @@
+# Fresh test of the read-time changes (EVAL.md section 14) on stress questions no run has
+# used: pairs 04-07 of each family of data/stress/large.json (84 questions, 24 histories).
+# Run once, after the tag next-frozen.
+extends: stress_test.yaml
+name: stress_fresh2
+dataset: data/stress/fresh2.json
+freeze_tag: next-frozen
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L+,  type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: L++, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5, focus_long_turns: true, conflict_note: true}}
+predictions:
+  - {text: "L++ is not more than 2 points behind L+", a: L++, b: L+, op: ">=", value: -2}
+  - {text: "L++ is 5 points or more above hybrid retrieval", a: L++, b: B4, op: ">=", value: 5}

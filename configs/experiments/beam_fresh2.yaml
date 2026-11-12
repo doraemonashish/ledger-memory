@@ -1,0 +1,17 @@
+# Fresh test of the read-time changes (EVAL.md section 14): the 9 BEAM 100K conversations
+# no run has used (180 questions). Run once, after the tag next-frozen. L++ is set after
+# development and before the freeze; the decision rule is in EVAL section 14.
+extends: beam_build.yaml
+name: beam_fresh2
+split: beam_100k_fresh2
+freeze_tag: next-frozen
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L+,  type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: L++, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5, focus_long_turns: true, conflict_note: true}}
+predictions:
+  - {text: "L++ is 2 points or more above L+", a: L++, b: L+, op: ">=", value: 2}
+  - {text: "L++ is at least level with hybrid retrieval", a: L++, b: B4, op: ">=", value: 0}
+  - {text: "Preference following: L++ is 10 points or more above L+", a: L++, b: L+, where: {ability: preference_following}, op: ">=", value: 10}
+  - {text: "Information extraction: L++ is at least level with L+", a: L++, b: L+, where: {ability: information_extraction}, op: ">=", value: 0}
+  - {text: "Contradiction resolution: L++ is 10 points or more above L+", a: L++, b: L+, where: {ability: contradiction_resolution}, op: ">=", value: 10}

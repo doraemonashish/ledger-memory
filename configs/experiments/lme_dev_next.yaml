@@ -1,0 +1,12 @@
+# Development guard for the read-time changes (EVAL.md section 14) on LongMemEval-S dev2:
+# the 25 questions on which earlier variants disagreed, plus 10 they all got the same,
+# scored by the test judge (results/valset, section 3: the cheaper judge moves the gap
+# between two systems).
+extends: fresh_base.yaml
+name: lme_dev_next
+subset: data/dev_chosen.json
+split: lme_dev_chosen
+judge_role: judge
+systems:
+  - {name: L+,  type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: L++, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5, focus_long_turns: true, conflict_note: true}}

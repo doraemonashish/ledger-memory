@@ -192,6 +192,7 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 8 | `make valset` | What the existing runs say about validation sets and choosing questions (`results/valset/`, no model calls) |
 | 9 | `make hard-setup`, `make hard-cost`, `make hard-build`, `make hard-freeze`, `make hard-test` | The evaluations beyond LongMemEval-S (EVAL.md section 12): download and convert FactConsolidation and BEAM, check the stress tests, show the cost, run the build sets, freeze, run each test once. `make hard-more` runs the rest when more credits are available |
 | 10 | `make general-dev`, `git tag general-frozen`, `make general-test` | The two fixes of EVAL.md section 13: development on build sets and LongMemEval-S dev2, then the fresh test once |
+| 11 | `make next-dev`, `git tag next-frozen`, `make next-test` | Read-time changes for BEAM (EVAL.md section 14): development on questions chosen from earlier runs, then a fresh test once |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
 `ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus

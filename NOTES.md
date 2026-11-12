@@ -347,3 +347,17 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   named the tutor before; in the other the extractor had written a flatmate's client as the
   user's, which no check on whose fact it is can catch once the sentence says "the user".
   That extraction error is the next thing to fix.
+
+## 2026-11-12, evening
+
+- Read the 41 BEAM test questions Ledger lost to retrieval side by side. No single cause:
+  long turns cut at their start, preferences that only reach the context when they resemble
+  the question (the advice path is gated on query analysis, which is off), and
+  contradictions the reader settles instead of reporting. Three read-time switches for
+  these, all off by default; protocol and decision rule in EVAL section 14, written before
+  any run.
+- Development questions are now chosen as the validation study says: where strong systems
+  disagreed, plus a few agreed ones as a regression watch, scored by the test judge. The
+  previous round used whole build sets and, for LongMemEval dev2, the cheaper judge.
+- Kept two more untouched sets for the fresh test: the 9 remaining BEAM 100K conversations
+  and stress pairs 04-07.

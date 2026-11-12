@@ -361,5 +361,9 @@ def beam_split(data: dict, size: str, seed: int = 2028, with_build: bool = True,
         fresh = [spool[i] for i in sorted(r2.permutation(len(spool))[:2])]
         out[f"beam_{size}_fresh"] = sorted(i for h in fresh for i in qids[h])
         out[f"beam_{size}_fresh_conversations"] = fresh
+        # The rest of the pool: the fresh test of the read-time changes (EVAL section 14).
+        rest2 = [h for h in spool if h not in fresh]
+        out[f"beam_{size}_fresh2"] = sorted(i for h in rest2 for i in qids[h])
+        out[f"beam_{size}_fresh2_conversations"] = rest2
     out[f"beam_{size}_conversations"] = {"test": test, "build": build, "pool": sorted(pool)}
     return out

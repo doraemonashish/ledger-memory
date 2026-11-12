@@ -10,6 +10,7 @@
   large.json   24 more histories per family from the same test splits (none shared with
                test.json), for when more credits are available.
   fresh.json   the first 4 of those 24 per family: a fresh test for later changes
+  fresh2.json  pairs 4-7 per family: the fresh test after that (EVAL section 14)
                (EVAL.md section 13).
 
 The histories of test questions are used only as background: the questions asked here are
@@ -51,6 +52,12 @@ def make() -> dict[str, dict]:
     fresh["items"] = [it for it in out["large"]["items"] if int(it["meta"]["pair"][-2:]) < 4]
     fresh["subset_of"] = "large.json: pairs 00-03 of each family"
     out["fresh"] = fresh
+    # Pairs 04-07, kept for the fresh test of the read-time changes (EVAL section 14).
+    fresh2 = {k: v for k, v in out["large"].items() if k != "items"}
+    fresh2["items"] = [it for it in out["large"]["items"]
+                       if 4 <= int(it["meta"]["pair"][-2:]) < 8]
+    fresh2["subset_of"] = "large.json: pairs 04-07 of each family"
+    out["fresh2"] = fresh2
     return out
 
 

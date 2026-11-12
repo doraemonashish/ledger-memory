@@ -958,3 +958,52 @@ Python example use it); it is `configs/experiments/keep.yaml` with the two switc
 Every experiment in sections 4 to 12 still runs `keep.yaml`, unchanged. The overall gain is
 not significant on 84 questions (p = 0.18); the gain on date questions is large and is what
 the fix was built for. Cost: $1.06 for the fresh test, about $1.3 with development.
+
+## 14. Read-time changes for BEAM (development in progress)
+
+Written before any run of the changes below; results will be added under it.
+
+**Where Ledger loses to hybrid retrieval on BEAM** (the 160 test questions of section 12,
+recomputed from the recorded runs, no model calls). Ledger scores lower on 41 questions and
+higher on 27; it loses 17.7 rubric points on the first and gains 12.3 on the second, which is
+the 3.4-point gap. No single ability explains it. The largest losses are information
+extraction (3.7 points), abstention (2.5), preference following (2.5) and knowledge update
+(2.0). In 14 of the 41 both systems had all the labelled evidence in context, in 8 Ledger had
+less of it than retrieval, and in 24 Ledger had cut at least one long turn to fit its
+budget. Reading the 41 answers side by side gives three causes that can be fixed when
+answering, without extracting anything again:
+
+- **Long turns cut at the start.** Excerpts below the top three keep only the first 350
+  tokens of each turn, and Ledger's excerpts get 70% of the budget (the facts take the
+  rest), so a detail deep in long code or a draft is lost more often than for retrieval.
+  `focus_long_turns`: a turn that must be cut keeps its opening, then the passages that
+  share the most words with the question, then whatever follows the opening.
+- **Preferences reach the context only by resemblance.** Ledger adds the user's stated
+  preferences to the ranking when query analysis flags a request for advice, but query
+  analysis has been off since section 4, so a question like "what tools should I use for
+  drafting?" never brings back "the user prefers Microsoft Word for formatting".
+  `prefs_always: 5`: the five preference facts closest to the question join the ranking for
+  every question.
+- **Contradictions settled silently.** BEAM's contradiction questions plant "I have never
+  done X" next to doing X; the expected answer points out the conflict. Ledger's reader
+  picks one side. `conflict_note`: the reader is told to report contradicting records, with
+  their dates, when no memory is marked as replacing the other.
+
+All three are off by default (recorded hashes unchanged). The abstention losses (Ledger
+answering from nearby facts where retrieval declines) and counting are not addressed here.
+
+**Protocol.** Development uses only questions already reported, chosen as section 12's
+validation study recommends (`scripts/choose_dev.py`, `data/dev_chosen.json`): the 50 BEAM
+questions where retrieval and Ledger differed most and 10 where they agreed; the 40
+stress-test questions where retrieval, Ledger and the oracle disagreed and 10 where they
+agreed; the 25 LongMemEval-S dev2 questions on which earlier variants disagreed and 10 they
+all got the same, scored by the test judge. On these sets only paired differences are read.
+A switch stays in the combined system L++ only if, on the BEAM development set, it is not
+behind L+ (the current default) on its own. The fresh test then runs once after the tag
+`next-frozen`: the 9 BEAM 100K conversations no run has used (180 questions) and 84 new
+stress questions (pairs 04 to 07 of each family of `large.json`, 24 unused histories).
+
+**Decision rule.** L++ becomes the default only if, on the fresh test, it is at least 2
+points above L+ on BEAM and not more than 2 points behind L+ on the stress questions, and on
+the LongMemEval-S development guard it loses no more than one question net to L+. Its
+comparison with hybrid retrieval is reported with the paired test either way.

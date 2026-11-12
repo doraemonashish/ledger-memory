@@ -38,6 +38,9 @@ NOW = [("stress_build.yaml", None), ("beam_build.yaml", None), ("fc_build.yaml",
 SWITCHES = [("stress_build_plus.yaml", ["L+"]), ("beam_build_plus.yaml", ["L+"]),
             ("lme_dev2_plus.yaml", ["L+"]), ("stress_fresh.yaml", None),
             ("beam_fresh.yaml", None)]
+NEXT_DEV = [("beam_dev_next.yaml", ["L++", "L+prefs", "L+focus", "L+conflict"]),
+            ("stress_dev_next.yaml", ["L++"]), ("lme_dev_next.yaml", ["L++"])]
+NEXT_TEST = [("stress_fresh2.yaml", None), ("beam_fresh2.yaml", None)]
 LATER = [("stress_test.yaml", ["B2", "L-supersession", "L-provenance", "L-time"]),
          ("beam_test.yaml", ["B2", "B6", "L-facts"]), ("beam_pool.yaml", None),
          ("fc_test.yaml", ["L-supersession", "B1"]), ("fc_long.yaml", None), ("stress_large.yaml", None)]
@@ -55,7 +58,8 @@ def _session_cost(s) -> float:
     return SESSION_FIXED + SESSION_PER_TOKEN * sum(count_tokens(t.content) for t in s.turns)
 
 
-def estimate(name: str, only: list[str] | None, cache: dict, built: set) -> dict:
+def estimate(name: str, only: list[str] | None, cache: dict, built: set,
+             stores_exist: bool = False) -> dict:
     cfg = load_config(str(EXP / name))
     root = repo_root()
     path = root / cfg["dataset"]
@@ -67,7 +71,8 @@ def estimate(name: str, only: list[str] | None, cache: dict, built: set) -> dict
               if cfg.get("subset") else None)
     qs = select(cache[path], subset, cfg.get("split", "dev"))
     systems = [s for s in cfg["systems"] if only is None or s["name"] in only]
-    extract = any(s["type"] in ("ledger", "summaries", "overwrite") for s in systems)
+    extract = (not stores_exist
+               and any(s["type"] in ("ledger", "summaries", "overwrite") for s in systems))
     ingest_exp = ingest_up = 0.0
     if extract:
         for q in qs:
@@ -130,13 +135,13 @@ def spent(profile: str = "openai") -> tuple[float, float]:
         con.close()
 
 
-def table(title: str, plan: list, cache: dict, built: set) -> float:
+def table(title: str, plan: list, cache: dict, built: set, stores_exist: bool = False) -> float:
     print(f"\n{title}")
     print(f"{'run':<15} {'systems':<26} {'qs':>4} {'ingest':>7} {'answer':>7} {'judge':>7} "
           f"{'expected':>9} {'upper':>7}")
     tot = up = 0.0
     for name, only in plan:
-        r = estimate(name, only, cache, built)
+        r = estimate(name, only, cache, built, stores_exist)
         if "missing" in r:
             print(f"{name.removesuffix('.yaml'):<15} (needs {r['missing']}: run "
                   "scripts/download_hard.py and scripts/prepare_hard.py)")
@@ -158,6 +163,9 @@ def main() -> None:
     now = table("Now (build sets, then each test once)", NOW, cache, built)
     table("With more credits (stores built above are not paid for again)", LATER, cache, built)
     table("The later switches: development, then a fresh test", SWITCHES, cache, set())
+    table("Read-time changes, development (only the new systems; their stores exist)",
+          NEXT_DEV, cache, set(), stores_exist=True)
+    table("Read-time changes, fresh test (after the tag next-frozen)", NEXT_TEST, cache, set())
     done, cap = spent()
     left = cap - done
     print(f"\nRecorded spend ${done:.2f}, cap ${cap:.2f} (LEDGER_SPEND_CAP overrides it): "

@@ -1,0 +1,11 @@
+# Development guard for the read-time changes (EVAL.md section 14): stress-test questions
+# chosen from the reported test run where hybrid retrieval, Ledger and the oracle
+# disagreed, plus 10 they all got the same. The changes must not cost accuracy here.
+extends: stress_build.yaml
+name: stress_dev_next
+dataset: data/stress/test.json
+subset: data/dev_chosen.json
+split: stress_dev_chosen
+systems:
+  - {name: L+,  type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: L++, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5, focus_long_turns: true, conflict_note: true}}

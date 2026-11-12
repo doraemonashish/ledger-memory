@@ -5,7 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
-.PHONY: general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
+.PHONY: next-dev next-test general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -169,6 +169,17 @@ general-dev:      ## the two fixes of EVAL section 13 on build and dev sets only
 general-test:     ## once, after the tag general-frozen: fresh stress questions and BEAM (about $1.10)
 	uv run python -m memeval.run configs/experiments/stress_fresh.yaml
 	uv run python -m memeval.run configs/experiments/beam_fresh.yaml
+
+next-dev:         ## read-time changes of EVAL section 14 on chosen dev questions (about $1)
+	uv run python scripts/choose_dev.py --check
+	uv run python -m memeval.run configs/experiments/beam_dev_next.yaml --systems B4,L+,L++
+	uv run python -m memeval.run configs/experiments/stress_dev_next.yaml
+	uv run python -m memeval.run configs/experiments/lme_dev_next.yaml
+	uv run python -m memeval.run configs/experiments/beam_dev_next.yaml
+
+next-test:        ## once, after the tag next-frozen: 9 new BEAM conversations, 84 new stress questions (about $4)
+	uv run python -m memeval.run configs/experiments/stress_fresh2.yaml
+	uv run python -m memeval.run configs/experiments/beam_fresh2.yaml
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done

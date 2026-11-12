@@ -1,0 +1,15 @@
+# Development of the read-time changes (EVAL.md section 14) on BEAM questions chosen from
+# runs already reported (scripts/choose_dev.py): the 50 where hybrid retrieval and Ledger
+# differed most, plus 10 where they agreed. Read paired differences only: a chosen set's
+# raw score says nothing about the full benchmark (results/valset, section 4).
+extends: beam_build.yaml
+name: beam_dev_next
+subset: data/dev_chosen.json
+split: beam_dev_chosen
+systems:
+  - {name: B4,  type: hybrid_rag, k: 50}
+  - {name: L+,  type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: L++, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5, focus_long_turns: true, conflict_note: true}}
+  - {name: L+prefs, type: ledger, overrides: {asof_markers: true, subject_guard: true, prefs_always: 5}}
+  - {name: L+focus, type: ledger, overrides: {asof_markers: true, subject_guard: true, focus_long_turns: true}}
+  - {name: L+conflict, type: ledger, overrides: {asof_markers: true, subject_guard: true, conflict_note: true}}
