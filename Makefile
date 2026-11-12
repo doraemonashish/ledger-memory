@@ -5,7 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
-.PHONY: valset subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
+.PHONY: valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -124,7 +124,7 @@ test2:            ## the one test2 run (needs the local tag test2-frozen), then 
 valset:           ## what the existing runs say about validation sets ($0, no model calls)
 	uv run python scripts/valset_study.py
 
-subset-check:     ## are the BEAM test conversations typical? (after beam_test and beam_pool)
+beam-subset-check: ## are the BEAM test conversations typical? (after beam_test and beam_pool)
 	uv run python scripts/subset_check.py
 
 hard-setup:       ## benchmarks beyond LongMemEval-S: download (7 MB), convert, check pins
