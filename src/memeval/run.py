@@ -73,7 +73,8 @@ def copy_store(src: Path, dst: Path) -> None:
 
 # Ledger switches added after runs were recorded. Left out of the configuration hash while
 # they are at their defaults, so earlier runs keep their hashes (and their cached answers).
-LATER_SWITCHES = {"asof_markers": False, "subject_guard": False}
+LATER_SWITCHES = {"asof_markers": False, "subject_guard": False, "prefs_always": 0,
+                  "focus_long_turns": False, "conflict_note": False}
 
 
 def ledger_hash_view(lcfg) -> dict:

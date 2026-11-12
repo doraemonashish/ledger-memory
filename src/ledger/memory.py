@@ -43,6 +43,11 @@ _TERM = re.compile(r"[a-z0-9]+")
 _STOPW = set(["the", "a", "an", "of", "to", "in", "on", "and", "or", "is", "was", "were", "be", "been", "i", "you", "my", "your", "it", "that", "this", "for", "with", "at", "by", "from", "as", "are", "have", "has", "had", "do", "did", "user", "assistant", "users"])
 
 
+# Question words that say nothing about which passage of a long turn matters.
+_QWORDS = {"how", "what", "when", "where", "which", "who", "why", "should", "would", "could",
+           "can", "me", "about", "any", "some", "does", "many", "much", "tell", "give", "there"}
+
+
 def _terms(s: str) -> set[str]:
     return {w for w in _TERM.findall(s.lower()) if w not in _STOPW and len(w) > 1}
 
@@ -72,6 +77,13 @@ class LedgerConfig:
     asof_markers: bool = False        # a date named in the question: facts that changed are
                                       # marked as in force / not yet stated / replaced on it
     subject_guard: bool = False       # another person's fact never replaces the user's own
+    # Read-time changes after the BEAM diagnosis (EVAL.md section 14); off by default:
+    prefs_always: int = 0             # > 0: that many of the user's preference facts closest
+                                      # to the question join the ranking for every question
+                                      # (otherwise only when query analysis flags advice)
+    focus_long_turns: bool = False    # a long turn cut to fit keeps the passages that match
+                                      # the question, not only its opening
+    conflict_note: bool = False       # the reader reports contradicting records, with dates
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -409,6 +421,17 @@ class Ledger:
                                 key=lambda f: -prefs[f])[:10]
                 for rank, f in enumerate(ranked):
                     fscore[f] = fscore.get(f, 0.0) + 1 / (61 + rank)
+            if cfg.prefs_always > 0:
+                # Without query analysis the advice flag never fires, so stated preferences
+                # and standing instructions reach the context only when they resemble the
+                # question's wording.
+                prefs = dense_scores(self.store, ns, "fact", emb, qvecs[0])
+                ranked = sorted((f for f in prefs if all_facts.get(f) is not None
+                                 and all_facts[f]["kind"] == "preference"
+                                 and _origin(all_facts[f]) != "quoted"),
+                                key=lambda f: -prefs[f])[:cfg.prefs_always]
+                for rank, f in enumerate(ranked):
+                    fscore[f] = fscore.get(f, 0.0) + 1 / (61 + rank)
             for f in list(fscore):
                 row = all_facts.get(f)
                 if row is None:
@@ -468,8 +491,9 @@ class Ledger:
                      for t in u] for u in raw_units]
 
         units = _with(mark_quoted) if cfg.use_provenance else raw_units
-        packed, caps = pack_units(units, max(0, budget - mem_tokens))
-        excerpts = render_excerpts(packed, caps, ref_date=ref)
+        focus = (_terms(question) - _QWORDS) if cfg.focus_long_turns else None
+        packed, caps = pack_units(units, max(0, budget - mem_tokens), focus=focus)
+        excerpts = render_excerpts(packed, caps, ref_date=ref, focus=focus)
         context = (mem_text + "\n\n" if mem_text else "") + excerpts
         context_ids = set(packed.turn_ids()) | mem_src
 
@@ -479,6 +503,8 @@ class Ledger:
                         extra_instructions="\n".join(x for x in (
                             P.PROVENANCE_READER_NOTE
                             if cfg.use_provenance and mode != "chat" else "",
+                            P.CONFLICT_READER_NOTE
+                            if cfg.conflict_note and mode != "chat" else "",
                             reader_note) if x),
                         stub_input={"excerpts": [(t.tid, t.content) for ts in pk.turns.values()
                                                  for t in ts]})
@@ -503,9 +529,10 @@ class Ledger:
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
                         int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref,
                         asof_day=asof_day)
-                packed, caps = pack_units(units2, max(0, budget - mtok2))
+                packed, caps = pack_units(units2, max(0, budget - mtok2), focus=focus)
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
-                                                                             ref_date=ref)
+                                                                             ref_date=ref,
+                                                                             focus=focus)
                 context_ids = set(packed.turn_ids()) | msrc2
                 mem_src = msrc2
                 rr = _read(context, context_ids, packed)
