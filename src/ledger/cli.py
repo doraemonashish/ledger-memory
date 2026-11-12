@@ -29,14 +29,15 @@ app = typer.Typer(add_completion=False, help="Ledger: provenance-first agent mem
 console = Console()
 
 HOME = Path(os.environ.get("LEDGER_HOME", Path.home() / ".ledger"))
-# The component settings the evaluation decided on (scripts/keep_plan.py, dev only). The CLI
-# reads the same file as every test experiment, so `mem` runs the system that was measured.
-KEEP = Path(__file__).resolve().parents[2] / "configs" / "experiments" / "keep.yaml"
+# The settings `mem` runs: the components the evaluation kept (keep.yaml) plus the two
+# switches adopted after the fresh test (EVAL.md section 13). Both were measured.
+DEFAULT = Path(__file__).resolve().parents[2] / "configs" / "ledger.yaml"
 
 
 def cli_config() -> LedgerConfig:
-    """LedgerConfig from keep.yaml (or $LEDGER_CONFIG); the built-in defaults if neither exists."""
-    path = Path(os.environ.get("LEDGER_CONFIG", KEEP))
+    """LedgerConfig from configs/ledger.yaml (or $LEDGER_CONFIG); the built-in defaults if
+    neither exists."""
+    path = Path(os.environ.get("LEDGER_CONFIG", DEFAULT))
     if not path.exists():
         return LedgerConfig()
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}

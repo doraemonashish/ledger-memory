@@ -1,0 +1,16 @@
+# The configuration the `mem` CLI and the Python API run by default: the components the
+# evaluation kept (configs/experiments/keep.yaml, decided on dev before the first freeze)
+# plus the two switches adopted after the fresh test in EVAL.md section 13. The recorded
+# experiments keep reading keep.yaml, so they rerun exactly as recorded.
+ledger:
+  use_facts: true
+  use_time: true
+  use_supersession: true
+  use_verifier: true
+  verify_lexical: true
+  use_query_analysis: false
+  use_programs: false
+  use_provenance: true
+  reader_mode: cn
+  asof_markers: true
+  subject_guard: true
