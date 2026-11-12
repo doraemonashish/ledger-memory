@@ -28,7 +28,8 @@ built on real histories Ledger ties hybrid retrieval (85.7% each) and is 34.5 po
 of an extract-and-overwrite memory; on BEAM it is 3.4 points behind retrieval, within noise;
 on FactConsolidation, which it was not built for, it is 2.5 behind. None of the three
 differences is outside noise: the LongMemEval lead does not carry over as a lead, but the
-advantage over overwrite memory and on counting does.
+advantage over overwrite memory and on counting does. Section 13 fixes two of the failures
+found there and tests the fixes on fresh questions.
 
 ## 1. Benchmark and protocol
 
@@ -881,3 +882,36 @@ question's gold says four weeks and its rubric eight); scoring follows the rubri
 does. The BEAM 10M adapter follows BEAM's loader and has not yet been run on the real file.
 With one conversation per category, BEAM differences between categories are not
 interpretable, only overall and per-ability ones.
+
+## 13. Two fixes from the harder evaluations
+
+The test runs in section 12 showed where Ledger fails. Two failures had clear causes in the
+stored memory, and both can be fixed when answering, without extracting anything again:
+
+- **A date named in the question.** Asked "which studio was I going to on 14 June", the
+  reader had every dated version of the fact and still picked the change after that date
+  or declined (13 of Ledger's 24 stress-test misses). Ledger stores when each version
+  stopped being true, so this is arithmetic for code, not the model: with `asof_markers`,
+  a date written out in the question marks every fact that changed over time as *in force*,
+  *first stated after* or *already replaced by* that date.
+- **Whose fact it is.** The linker had marked "The user's Spanish tutor is Ines Vidal" as
+  replaced by "Farah has a Spanish tutor named Carmen Serrano", so the reader saw the
+  user's real tutor as out of date. With `subject_guard`, a fact about another person (a
+  relative, or a name the user's fact does not mention) can no longer replace the user's
+  own; the stored link is kept but ignored when answering.
+
+Both switches are off by default, so everything in sections 4 to 12 runs exactly as
+recorded (their configuration hashes are unchanged); the branch `longmemeval-final` keeps
+the version submitted before this section.
+
+**Protocol, written before any run of the switches.** The failure categories were found on
+the section 12 test sets, so those sets are not used to measure the fixes. Development uses
+sets already used for building: the stress build set, the BEAM build conversation and
+LongMemEval-S dev2. The fresh test uses questions no run has touched: 84 stress questions on
+24 unused histories (`data/stress/fresh.json`, the first four pairs per family of
+`large.json`) and 2 unused BEAM conversations (`beam_100k_fresh`, drawn with a fixed seed),
+run once after the tag `general-frozen`. **Decision rule:** the switches become Ledger's
+default only if, on the fresh test, Ledger with them (L+) is at least level with Ledger
+without them (L) on the stress questions and not more than 3 points behind on BEAM, and on
+LongMemEval-S dev2 not more than 2 points behind. Otherwise they stay off and this section
+reports why.
