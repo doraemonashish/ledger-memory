@@ -1,0 +1,78 @@
+{
+  "name": "stress_build",
+  "config": {
+    "dataset": "data/stress/build.json",
+    "manifest_key": null,
+    "subset": null,
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/stress",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B2",
+        "type": "recency"
+      },
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B6",
+        "type": "overwrite"
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "O",
+        "type": "oracle",
+        "unbudgeted": true
+      }
+    ],
+    "report": "grouped",
+    "name": "stress_build",
+    "split": "all",
+    "seed_store_dir": "stores/longmemeval_s",
+    "scorer": "exact",
+    "groups": [
+      "family",
+      "cell"
+    ],
+    "score_name": "Correct",
+    "about": "Each question sits on a real LongMemEval history (about 115K tokens) with a few written sessions added, separated and followed by real sessions from other histories. The right answer and the typical wrong answers are known from the template, so most answers are scored by rule. Within a family the same history is used at every level, so a change along a row is the effect of the level. O is the reader given exactly the written sessions: what reading alone achieves when retrieval is perfect.\n"
+  },
+  "git_sha": "d6330f88e16cc2ff2071a26b1e68d275ed9f271a",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B2": "4e8963b6fe7f",
+    "B4": "835a9d3c3712",
+    "B6": "d0059ef11d1d",
+    "L": "c24a18fd8058",
+    "O": "3e4dc52fa32e"
+  },
+  "n_questions": 42,
+  "started_at": 1794466093.5479333
+}

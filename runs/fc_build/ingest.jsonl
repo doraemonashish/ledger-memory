@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_6k_no0", "store": "fc-6k", "seeded": false, "sessions": 14, "skipped": 0, "facts": 344, "invalid_facts": 0, "updates": 19, "same": 2, "extraction_failures": 0, "errors": [], "usage": {"calls": 19, "cached_calls": 0, "tokens_in": 39855, "tokens_out": 40595, "usd": 0.030335250000000005}, "seconds": 163.8014965057373}

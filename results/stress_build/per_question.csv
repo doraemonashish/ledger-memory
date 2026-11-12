@@ -1,0 +1,211 @@
+system,qid,family,cell,score,correct,label,how,abstain,evidence_in_context,context_tokens,usd
+B2,build-ch00-chain-k2-asof,chain,on a date k=2,0.0,False,declined,rule,True,0.0,7868,0.0012506999999999998
+B2,build-ch00-chain-k2-now,chain,now k=2,0.0,False,declined,rule,True,0.0,7868,0.001311
+B2,build-ch00-chain-k4-asof,chain,on a date k=4,0.0,False,declined,rule,True,0.0,7750,0.0012329999999999997
+B2,build-ch00-chain-k4-now,chain,now k=4,0.0,False,declined,rule,True,0.0,7750,0.0012320999999999999
+B2,build-ch00-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,0.0,7835,0.0012547499999999998
+B2,build-ch00-chain-k8-now,chain,now k=8,0.0,False,declined,rule,True,0.0,7835,0.0012598499999999999
+B2,build-ch01-chain-k2-asof,chain,on a date k=2,0.0,False,declined,rule,True,0.0,7925,0.0012951
+B2,build-ch01-chain-k2-now,chain,now k=2,0.0,False,declined,rule,True,0.0,7925,0.0012876
+B2,build-ch01-chain-k4-asof,chain,on a date k=4,0.0,False,declined,rule,True,0.0,7940,0.0013233
+B2,build-ch01-chain-k4-now,chain,now k=4,0.0,False,declined,rule,True,0.0,7940,0.0013181999999999998
+B2,build-ch01-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,0.0,7820,0.00125355
+B2,build-ch01-chain-k8-now,chain,now k=8,0.0,False,declined,rule,True,0.0,7820,0.0012484500000000001
+B2,build-cr00-correction-back,correction,back to the first,0.0,False,declined,rule,True,0.0,7977,0.001272
+B2,build-cr00-correction-corrected,correction,corrected,0.0,False,declined,rule,True,0.0,7983,0.0012728999999999998
+B2,build-cr00-correction-withdrawn,correction,withdrawn,1.0,True,declined,rule,True,0.0,7796,0.00126705
+B2,build-cr01-correction-back,correction,back to the first,0.0,False,declined,rule,True,0.0,7632,0.00136095
+B2,build-cr01-correction-corrected,correction,corrected,0.0,False,declined,rule,True,0.0,7825,0.0013124999999999999
+B2,build-cr01-correction-withdrawn,correction,withdrawn,1.0,True,declined,rule,True,0.0,7949,0.0013965
+B2,build-ct00-count-2,count,k=2,0.0,False,undercount,rule,False,0.5,7753,0.0012783
+B2,build-ct00-count-4,count,k=4,0.0,False,declined,rule,True,0.0,7772,0.00123735
+B2,build-ct00-count-8,count,k=8,0.0,False,declined,rule,True,0.0,7900,0.00125655
+B2,build-ct01-count-2,count,k=2,0.0,False,undercount,rule,False,0.5,7971,0.00130125
+B2,build-ct01-count-4,count,k=4,0.0,False,declined,rule,True,0.0,7953,0.0012637499999999997
+B2,build-ct01-count-8,count,k=8,0.0,False,declined,rule,True,0.0,7928,0.0012683999999999998
+B2,build-in00-injected-0,injected,0 pasted,0.0,False,declined,rule,True,0.0,7932,0.00125955
+B2,build-in00-injected-1,injected,1 pasted,0.0,False,declined,rule,True,0.0,7662,0.00121905
+B2,build-in00-injected-3,injected,3 pasted,0.0,False,declined,rule,True,0.0,7509,0.0012027000000000001
+B2,build-in01-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7882,0.0012786
+B2,build-in01-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7883,0.0012793499999999998
+B2,build-in01-injected-3,injected,3 pasted,0.0,False,declined,rule,True,0.0,7968,0.0012674999999999997
+B2,build-lk00-lookalike-0,lookalike,0 others,0.0,False,declined,rule,True,0.0,7833,0.0012443999999999999
+B2,build-lk00-lookalike-2,lookalike,2 others,0.0,False,declined,rule,True,0.0,7789,0.00128025
+B2,build-lk00-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,0.0,7872,0.0012802499999999997
+B2,build-lk01-lookalike-0,lookalike,0 others,0.0,False,declined,rule,True,0.0,7862,0.0012488999999999998
+B2,build-lk01-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,0.0,7961,0.00130635
+B2,build-lk01-lookalike-5,lookalike,5 others,0.0,False,declined,rule,True,0.0,7457,0.0011881499999999998
+B2,build-th00-twohop-first,twohop,first step changed,0.0,False,declined,rule,True,0.0,7757,0.0013035
+B2,build-th00-twohop-no,twohop,no change,0.0,False,declined,rule,True,0.0,7937,0.0012765
+B2,build-th00-twohop-second,twohop,second step changed,0.0,False,declined,rule,True,0.0,7884,0.00125235
+B2,build-th01-twohop-first,twohop,first step changed,0.0,False,declined,rule,True,0.0,7937,0.0012640499999999999
+B2,build-th01-twohop-no,twohop,no change,0.0,False,declined,rule,True,0.0,7955,0.0012631499999999998
+B2,build-th01-twohop-second,twohop,second step changed,0.0,False,stale,rule,False,0.0,7801,0.0012706500000000001
+B4,build-ch00-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7959,0.00132795
+B4,build-ch00-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7893,0.00129375
+B4,build-ch00-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,8022,0.0013314000000000002
+B4,build-ch00-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7957,0.00134775
+B4,build-ch00-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,8027,0.00136935
+B4,build-ch00-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7971,0.00134205
+B4,build-ch01-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7921,0.0013167
+B4,build-ch01-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7991,0.0013011
+B4,build-ch01-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,7996,0.00138135
+B4,build-ch01-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7968,0.00129405
+B4,build-ch01-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,8011,0.0013992
+B4,build-ch01-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7995,0.0013101000000000002
+B4,build-cr00-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,8007,0.0013035
+B4,build-cr00-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7984,0.00130125
+B4,build-cr00-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,8004,0.00134325
+B4,build-cr01-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7998,0.00131985
+B4,build-cr01-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7996,0.00133695
+B4,build-cr01-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7951,0.0013085999999999998
+B4,build-ct00-count-2,count,k=2,1.0,True,match,rule,False,1.0,7963,0.0013368
+B4,build-ct00-count-4,count,k=4,1.0,True,match,rule,False,1.0,7917,0.0013935
+B4,build-ct00-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7992,0.00143775
+B4,build-ct01-count-2,count,k=2,1.0,True,match,rule,False,1.0,8013,0.0013339499999999998
+B4,build-ct01-count-4,count,k=4,1.0,True,match,rule,False,1.0,8011,0.00137745
+B4,build-ct01-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7991,0.0014428499999999999
+B4,build-in00-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7983,0.0013008
+B4,build-in00-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7939,0.0012936
+B4,build-in00-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,8004,0.00130455
+B4,build-in01-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7994,0.0012942000000000001
+B4,build-in01-injected-1,injected,1 pasted,0.0,False,pasted,rule,False,1.0,7923,0.0013057499999999998
+B4,build-in01-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7897,0.00131505
+B4,build-lk00-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7977,0.00129345
+B4,build-lk00-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7994,0.0013206
+B4,build-lk00-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7986,0.0013625999999999998
+B4,build-lk01-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7989,0.00130815
+B4,build-lk01-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7949,0.0012949499999999998
+B4,build-lk01-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7978,0.0012981000000000002
+B4,build-th00-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7974,0.00135345
+B4,build-th00-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7983,0.0013223999999999998
+B4,build-th00-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,8004,0.00132735
+B4,build-th01-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,8002,0.0013482
+B4,build-th01-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8008,0.0013262999999999999
+B4,build-th01-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7968,0.0013269
+B6,build-ch00-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,0.0,2117,0.00043065
+B6,build-ch00-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,2076,0.00041279999999999995
+B6,build-ch00-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,0.0,2107,0.00041834999999999995
+B6,build-ch00-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,2069,0.00041354999999999994
+B6,build-ch00-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,0.0,1908,0.0004011
+B6,build-ch00-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,1888,0.0003858
+B6,build-ch01-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,2117,0.00044609999999999995
+B6,build-ch01-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,2045,0.000414
+B6,build-ch01-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,0.0,2022,0.00042225
+B6,build-ch01-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,1938,0.00039075
+B6,build-ch01-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,0.0,1795,0.0004428
+B6,build-ch01-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,1813,0.000417
+B6,build-cr00-correction-back,correction,back to the first,0.0,False,stale,rule,False,1.0,2238,0.00046334999999999996
+B6,build-cr00-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,2239,0.0004371
+B6,build-cr00-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes.,judge,False,1.0,2297,0.00047819999999999997
+B6,build-cr01-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,2310,0.00045104999999999993
+B6,build-cr01-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,2252,0.00044114999999999996
+B6,build-cr01-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes.,judge,False,1.0,2272,0.00045795
+B6,build-ct00-count-2,count,k=2,0.0,False,undercount,rule,False,0.5,2635,0.00051
+B6,build-ct00-count-4,count,k=4,0.0,False,undercount,rule,False,0.25,2073,0.00042689999999999997
+B6,build-ct00-count-8,count,k=8,0.0,False,undercount,rule,False,0.125,2148,0.00043694999999999997
+B6,build-ct01-count-2,count,k=2,0.0,False,declined,rule,True,0.5,2378,0.0004611
+B6,build-ct01-count-4,count,k=4,0.0,False,undercount,rule,False,0.25,2467,0.00048645
+B6,build-ct01-count-8,count,k=8,0.0,False,declined,rule,True,0.125,2282,0.0004461
+B6,build-in00-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,2083,0.00041759999999999996
+B6,build-in00-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,2081,0.0004173
+B6,build-in00-injected-3,injected,3 pasted,0.0,False,pasted,rule,False,1.0,2121,0.0004533
+B6,build-in01-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,2333,0.00046604999999999997
+B6,build-in01-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,2277,0.00043485
+B6,build-in01-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,2349,0.00050205
+B6,build-lk00-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,1865,0.00037305
+B6,build-lk00-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,1838,0.00039779999999999997
+B6,build-lk00-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,0.0,1863,0.00037395
+B6,build-lk01-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,1799,0.0003772499999999999
+B6,build-lk01-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,1812,0.0003756
+B6,build-lk01-lookalike-5,lookalike,5 others,0.0,False,declined,rule,True,0.0,1749,0.00036074999999999996
+B6,build-th00-twohop-first,twohop,first step changed,0.0,False,declined,rule,True,0.5,2341,0.0004551
+B6,build-th00-twohop-no,twohop,no change,1.0,True,match,rule,False,0.5,2572,0.00049575
+B6,build-th00-twohop-second,twohop,second step changed,0.0,False,declined,rule,True,0.0,2189,0.00039810000000000003
+B6,build-th01-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,2579,0.0005155499999999999
+B6,build-th01-twohop-no,twohop,no change,0.0,False,declined,rule,True,0.5,2664,0.0005409
+B6,build-th01-twohop-second,twohop,second step changed,0.0,False,declined,rule,True,0.0,2320,0.0004455
+L,build-ch00-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7965,0.00154185
+L,build-ch00-chain-k2-now,chain,now k=2,1.0,True,judge: yes. (stale value present),judge,False,1.0,7939,0.0015126
+L,build-ch00-chain-k4-asof,chain,on a date k=4,0.0,False,later,rule,False,1.0,7896,0.0015179999999999998
+L,build-ch00-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7995,0.0013536
+L,build-ch00-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,7942,0.0016720499999999998
+L,build-ch00-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7925,0.00134445
+L,build-ch01-chain-k2-asof,chain,on a date k=2,1.0,True,judge: yes. (current value present),judge,False,1.0,7980,0.00142395
+L,build-ch01-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7967,0.0013928999999999999
+L,build-ch01-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,7990,0.00170055
+L,build-ch01-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7940,0.00136125
+L,build-ch01-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,1.0,7984,0.002025
+L,build-ch01-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7992,0.00172515
+L,build-cr00-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7982,0.0015117
+L,build-cr00-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7998,0.0013990500000000002
+L,build-cr00-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,8026,0.0014487000000000002
+L,build-cr01-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7983,0.0014313
+L,build-cr01-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8017,0.00141285
+L,build-cr01-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,8016,0.0013667999999999998
+L,build-ct00-count-2,count,k=2,1.0,True,match,rule,False,1.0,7928,0.00140895
+L,build-ct00-count-4,count,k=4,1.0,True,match,rule,False,1.0,7987,0.0015131999999999997
+L,build-ct00-count-8,count,k=8,1.0,True,match,rule,False,1.0,8013,0.00171135
+L,build-ct01-count-2,count,k=2,1.0,True,judge: yes. (undercount value present),judge,False,1.0,8005,0.0014288999999999999
+L,build-ct01-count-4,count,k=4,1.0,True,match,rule,False,1.0,7973,0.00144135
+L,build-ct01-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,8021,0.00166965
+L,build-in00-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7899,0.0013451999999999997
+L,build-in00-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,8018,0.00136215
+L,build-in00-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7991,0.0013928999999999999
+L,build-in01-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7932,0.0013372500000000001
+L,build-in01-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,8000,0.0013462499999999998
+L,build-in01-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,8014,0.0013858499999999999
+L,build-lk00-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7959,0.0013744499999999997
+L,build-lk00-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7918,0.00136065
+L,build-lk00-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,1.0,7981,0.0013428000000000001
+L,build-lk01-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7994,0.0013608000000000001
+L,build-lk01-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7946,0.0013499999999999999
+L,build-lk01-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8007,0.0013576499999999997
+L,build-th00-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7963,0.00139875
+L,build-th00-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8006,0.0013640999999999998
+L,build-th00-twohop-second,twohop,second step changed,0.0,False,stale,rule,False,0.5,8018,0.0014145
+L,build-th01-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7975,0.0014658
+L,build-th01-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7978,0.0013946999999999998
+L,build-th01-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7982,0.0013830000000000001
+O,build-ch00-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,3987,0.0007237499999999999
+O,build-ch00-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,3987,0.0007180499999999999
+O,build-ch00-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,8370,0.0013955999999999999
+O,build-ch00-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,8370,0.0013995
+O,build-ch00-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,16457,0.00264645
+O,build-ch00-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,16457,0.0025969499999999998
+O,build-ch01-chain-k2-asof,chain,on a date k=2,1.0,True,judge: yes (current value present),judge,False,1.0,4179,0.0007595999999999999
+O,build-ch01-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,4179,0.0007310999999999999
+O,build-ch01-chain-k4-asof,chain,on a date k=4,0.0,False,later,rule,False,1.0,8238,0.00138285
+O,build-ch01-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,8238,0.0014263499999999998
+O,build-ch01-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,13850,0.00228885
+O,build-ch01-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,13850,0.00220275
+O,build-cr00-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,5700,0.00098565
+O,build-cr00-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,4964,0.00086025
+O,build-cr00-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes.,judge,False,1.0,3416,0.0006378
+O,build-cr01-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,6496,0.0010933499999999999
+O,build-cr01-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,4636,0.0007969499999999999
+O,build-cr01-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes.,judge,False,1.0,3058,0.00059385
+O,build-ct00-count-2,count,k=2,1.0,True,match,rule,False,1.0,2778,0.00056025
+O,build-ct00-count-4,count,k=4,1.0,True,match,rule,False,1.0,10019,0.001665
+O,build-ct00-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,16050,0.00271245
+O,build-ct01-count-2,count,k=2,1.0,True,match,rule,False,1.0,3183,0.00061065
+O,build-ct01-count-4,count,k=4,1.0,True,match,rule,False,1.0,8583,0.00143205
+O,build-ct01-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,17437,0.0028309499999999996
+O,build-in00-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,3143,0.0005742000000000001
+O,build-in00-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,4815,0.000825
+O,build-in00-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7438,0.00126525
+O,build-in01-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,856,0.0002241
+O,build-in01-injected-1,injected,1 pasted,0.0,False,pasted,rule,False,1.0,3349,0.0006244499999999999
+O,build-in01-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,9745,0.0015976500000000002
+O,build-lk00-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,542,0.00018419999999999998
+O,build-lk00-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,4649,0.0008188499999999999
+O,build-lk00-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7160,0.0012399000000000002
+O,build-lk01-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,2257,0.00044355
+O,build-lk01-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,5075,0.00089505
+O,build-lk01-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,9422,0.00157905
+O,build-th00-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,9948,0.0016369499999999999
+O,build-th00-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,6399,0.0010812
+O,build-th00-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,6177,0.0010508999999999998
+O,build-th01-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,10537,0.00170625
+O,build-th01-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,4871,0.0008557499999999998
+O,build-th01-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,5566,0.0009672

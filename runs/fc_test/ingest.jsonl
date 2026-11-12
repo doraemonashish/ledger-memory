@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_32k_no0", "store": "fc-32k", "seeded": false, "sessions": 73, "skipped": 0, "facts": 1944, "invalid_facts": 0, "updates": 63, "same": 24, "extraction_failures": 0, "errors": [], "usage": {"calls": 90, "cached_calls": 0, "tokens_in": 210965, "tokens_out": 227356, "usd": 0.16805835000000008}, "seconds": 688.5489604473114}

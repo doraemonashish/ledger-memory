@@ -1,0 +1,1 @@
+{"qid": "beam-100k-c10-abstention-0", "store": "beam-100k-c10", "seeded": false, "sessions": 115, "skipped": 0, "facts": 1324, "invalid_facts": 0, "updates": 228, "same": 84, "extraction_failures": 0, "errors": [], "usage": {"calls": 225, "cached_calls": 0, "tokens_in": 319839, "tokens_out": 111689, "usd": 0.11498924999999992}, "seconds": 601.1640396118164}

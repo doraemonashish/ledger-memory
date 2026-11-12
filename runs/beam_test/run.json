@@ -1,0 +1,141 @@
+{
+  "name": "beam_test",
+  "config": {
+    "dataset": "data/hard/beam_100k.json",
+    "manifest_key": "hard_beam_100k",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "beam_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/beam_100k",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "B2",
+        "type": "recency"
+      },
+      {
+        "name": "B6",
+        "type": "overwrite"
+      },
+      {
+        "name": "L-facts",
+        "type": "ledger",
+        "overrides": {
+          "use_facts": false
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "beam_test",
+    "split": "beam_100k_test",
+    "scorer": "nugget",
+    "groups": [
+      "ability",
+      "category"
+    ],
+    "score_name": "Rubric score",
+    "about": "BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is the mean. Event-ordering questions are scored by the order of the listed items (Kendall tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the conversation: a main question and its follow-ups.\n",
+    "freeze_tag": "hard-frozen",
+    "predictions": [
+      {
+        "text": "Ledger is at least level with hybrid retrieval overall",
+        "a": "L",
+        "b": "B4",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "Knowledge update: Ledger is 5 points or more above hybrid retrieval",
+        "a": "L",
+        "b": "B4",
+        "where": {
+          "ability": "knowledge_update"
+        },
+        "op": ">=",
+        "value": 5
+      },
+      {
+        "text": "Abstention: Ledger scores 50 or more",
+        "a": "L",
+        "where": {
+          "ability": "abstention"
+        },
+        "op": ">=",
+        "value": 50
+      },
+      {
+        "text": "Instruction following stays below 40 for Ledger (the question does not name the instruction)",
+        "a": "L",
+        "where": {
+          "ability": "instruction_following"
+        },
+        "op": "<",
+        "value": 40
+      },
+      {
+        "text": "Preference following stays below 40 for Ledger",
+        "a": "L",
+        "where": {
+          "ability": "preference_following"
+        },
+        "op": "<",
+        "value": 40
+      },
+      {
+        "text": "Event ordering stays below 40 for Ledger",
+        "a": "L",
+        "where": {
+          "ability": "event_ordering"
+        },
+        "op": "<",
+        "value": 40
+      },
+      {
+        "text": "Summarization stays below 40 for Ledger (8k of context cannot cover a 100K conversation)",
+        "a": "L",
+        "where": {
+          "ability": "summarization"
+        },
+        "op": "<",
+        "value": 40
+      }
+    ]
+  },
+  "git_sha": "8403600bd0f9a137a6a11f53b034833471eebffc",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "835a9d3c3712",
+    "L": "c24a18fd8058"
+  },
+  "n_questions": 160,
+  "started_at": 1794469717.4426358
+}

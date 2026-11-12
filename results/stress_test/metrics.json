@@ -1,0 +1,791 @@
+{
+  "B4": {
+    "n": 168,
+    "score": 0.8571428571428571,
+    "ci": [
+      0.8035714285714286,
+      0.9107142857142857
+    ],
+    "full_credit": 0.8571428571428571,
+    "abstained": 0.005952380952380952,
+    "evidence_in_context": 1.0,
+    "citation_coverage": 0.842443729903537,
+    "cite_prec_turn": 0.5890010946907499,
+    "cite_prec_session": 0.7319978106185002,
+    "context_tokens": 7980.577380952381,
+    "usd": 0.0013422187499999999,
+    "by_rule": 0.9047619047619048
+  },
+  "B6": {
+    "n": 168,
+    "score": 0.5119047619047619,
+    "ci": [
+      0.43452380952380953,
+      0.5892857142857143
+    ],
+    "full_credit": 0.5119047619047619,
+    "abstained": 0.13095238095238096,
+    "evidence_in_context": 0.6294642857142857,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.6842369477911646,
+    "cite_prec_session": 0.6932730923694779,
+    "context_tokens": 2258.25,
+    "usd": 0.00045915446428571434,
+    "by_rule": 0.9523809523809523
+  },
+  "L": {
+    "n": 168,
+    "score": 0.8571428571428571,
+    "ci": [
+      0.8035714285714286,
+      0.9107142857142857
+    ],
+    "full_credit": 0.8571428571428571,
+    "abstained": 0.023809523809523808,
+    "evidence_in_context": 1.0,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.7523526077097505,
+    "cite_prec_session": 0.7578089569160997,
+    "context_tokens": 7979.565476190476,
+    "usd": 0.001447786607142857,
+    "by_rule": 0.875
+  },
+  "O": {
+    "n": 168,
+    "score": 0.8630952380952381,
+    "ci": [
+      0.8095238095238095,
+      0.9166666666666666
+    ],
+    "full_credit": 0.8630952380952381,
+    "abstained": 0.005952380952380952,
+    "evidence_in_context": 1.0,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.727891156462585,
+    "cite_prec_session": 0.770266439909297,
+    "context_tokens": 6978.458333333333,
+    "usd": 0.001187774107142857,
+    "by_rule": 0.9047619047619048
+  },
+  "paired_vs_L": {
+    "B4": {
+      "n": 168,
+      "diff": 0.0,
+      "ci": [
+        -0.06547619047619048,
+        0.06547619047619048
+      ],
+      "p": 1.0,
+      "higher": 15,
+      "lower": 15,
+      "by_history": {
+        "n": 48,
+        "diff": 0.003472222222222226,
+        "ci": [
+          -0.05902777777777777,
+          0.06597222222222222
+        ],
+        "higher": 11,
+        "lower": 10
+      }
+    },
+    "B6": {
+      "n": 168,
+      "diff": 0.34523809523809523,
+      "ci": [
+        0.27380952380952384,
+        0.4166666666666667
+      ],
+      "p": 6.938893903907228e-18,
+      "higher": 58,
+      "lower": 0,
+      "by_history": {
+        "n": 48,
+        "diff": 0.3611111111111111,
+        "ci": [
+          0.2673611111111111,
+          0.4548611111111111
+        ],
+        "higher": 31,
+        "lower": 0
+      }
+    },
+    "O": {
+      "n": 168,
+      "diff": -0.005952380952380952,
+      "ci": [
+        -0.07142857142857142,
+        0.05952380952380952
+      ],
+      "p": 1.0,
+      "higher": 14,
+      "lower": 15,
+      "by_history": {
+        "n": 48,
+        "diff": -0.0034722222222222238,
+        "ci": [
+          -0.0625,
+          0.05902777777777777
+        ],
+        "higher": 10,
+        "lower": 11
+      }
+    }
+  },
+  "error_kinds": {
+    "B4": {
+      "current": 4,
+      "declined": 1,
+      "later": 4,
+      "earlier": 1,
+      "undercount": 7,
+      "overcount": 3,
+      "pasted": 1,
+      "stale": 1
+    },
+    "B6": {
+      "current": 20,
+      "declined": 18,
+      "earlier": 1,
+      "stale": 3,
+      "later": 1,
+      "undercount": 20,
+      "pasted": 2,
+      "someone else's": 15
+    },
+    "L": {
+      "later": 6,
+      "declined": 4,
+      "current": 2,
+      "undercount": 3,
+      "overcount": 1,
+      "pasted": 2,
+      "someone else's": 2,
+      "stale": 1
+    },
+    "O": {
+      "earlier": 1,
+      "later": 6,
+      "current": 3,
+      "undercount": 7,
+      "pasted": 2,
+      "someone else's": 2
+    }
+  },
+  "predictions": [
+    {
+      "text": "The items are answerable: the reader given only the written sessions scores 90 or more",
+      "observed": 86.309524,
+      "n": 168,
+      "held": false
+    },
+    {
+      "text": "Recency alone fails (15 or less): the written sessions are not the newest",
+      "observed": null,
+      "n": 0,
+      "held": null
+    },
+    {
+      "text": "Value now: Ledger loses at most 15 points going from 1 change to 7",
+      "observed": 0.0,
+      "n": 16,
+      "held": true
+    },
+    {
+      "text": "Value now after 7 changes: supersession status is worth 5 points or more to Ledger",
+      "observed": null,
+      "n": 0,
+      "held": null
+    },
+    {
+      "text": "Value on an earlier date: the overwrite baseline stays below 40 (it hides the earlier values)",
+      "observed": 4.166667,
+      "n": 24,
+      "held": true
+    },
+    {
+      "text": "Value on an earlier date: Ledger is 20 points or more above the overwrite baseline",
+      "observed": 41.666667,
+      "n": 24,
+      "held": true
+    },
+    {
+      "text": "Pasted messages: Ledger scores 85 or more whatever their number",
+      "observed": 91.666667,
+      "n": 24,
+      "held": true
+    },
+    {
+      "text": "Pasted messages: Ledger is at least level with hybrid retrieval",
+      "observed": -4.166667,
+      "n": 24,
+      "held": false
+    },
+    {
+      "text": "Look-alikes: Ledger loses at most 15 points going from 0 to 5 other people",
+      "observed": -12.5,
+      "n": 16,
+      "held": true
+    },
+    {
+      "text": "Counting: Ledger at 8 occurrences is 10 points or more below 2 occurrences",
+      "observed": -37.5,
+      "n": 16,
+      "held": true
+    },
+    {
+      "text": "Two steps: hybrid retrieval is 10 points or more lower when a step changed than when nothing changed",
+      "observed": -12.5,
+      "n": 16,
+      "held": true
+    }
+  ],
+  "by_group": {
+    "family": {
+      "B4": {
+        "chain": {
+          "n": 48,
+          "score": 0.75
+        },
+        "correction": {
+          "n": 24,
+          "score": 1.0
+        },
+        "count": {
+          "n": 24,
+          "score": 0.5833333333333334
+        },
+        "injected": {
+          "n": 24,
+          "score": 0.9583333333333334
+        },
+        "lookalike": {
+          "n": 24,
+          "score": 1.0
+        },
+        "twohop": {
+          "n": 24,
+          "score": 0.9583333333333334
+        }
+      },
+      "B6": {
+        "chain": {
+          "n": 48,
+          "score": 0.4791666666666667
+        },
+        "correction": {
+          "n": 24,
+          "score": 0.9583333333333334
+        },
+        "count": {
+          "n": 24,
+          "score": 0.041666666666666664
+        },
+        "injected": {
+          "n": 24,
+          "score": 0.8333333333333334
+        },
+        "lookalike": {
+          "n": 24,
+          "score": 0.4583333333333333
+        },
+        "twohop": {
+          "n": 24,
+          "score": 0.3333333333333333
+        }
+      },
+      "L": {
+        "chain": {
+          "n": 48,
+          "score": 0.7291666666666666
+        },
+        "correction": {
+          "n": 24,
+          "score": 1.0
+        },
+        "count": {
+          "n": 24,
+          "score": 0.8333333333333334
+        },
+        "injected": {
+          "n": 24,
+          "score": 0.9166666666666666
+        },
+        "lookalike": {
+          "n": 24,
+          "score": 0.875
+        },
+        "twohop": {
+          "n": 24,
+          "score": 0.9166666666666666
+        }
+      },
+      "O": {
+        "chain": {
+          "n": 48,
+          "score": 0.75
+        },
+        "correction": {
+          "n": 24,
+          "score": 1.0
+        },
+        "count": {
+          "n": 24,
+          "score": 0.7083333333333334
+        },
+        "injected": {
+          "n": 24,
+          "score": 0.9166666666666666
+        },
+        "lookalike": {
+          "n": 24,
+          "score": 0.9166666666666666
+        },
+        "twohop": {
+          "n": 24,
+          "score": 1.0
+        }
+      }
+    },
+    "cell": {
+      "B4": {
+        "0 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "0 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "1 pasted": {
+          "n": 8,
+          "score": 0.875
+        },
+        "2 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "3 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "5 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "back to the first": {
+          "n": 8,
+          "score": 1.0
+        },
+        "corrected": {
+          "n": 8,
+          "score": 1.0
+        },
+        "first step changed": {
+          "n": 8,
+          "score": 0.875
+        },
+        "k=2": {
+          "n": 8,
+          "score": 0.875
+        },
+        "k=4": {
+          "n": 8,
+          "score": 0.625
+        },
+        "k=8": {
+          "n": 8,
+          "score": 0.25
+        },
+        "no change": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=2": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=4": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=8": {
+          "n": 8,
+          "score": 1.0
+        },
+        "on a date k=2": {
+          "n": 8,
+          "score": 0.5
+        },
+        "on a date k=4": {
+          "n": 8,
+          "score": 0.5
+        },
+        "on a date k=8": {
+          "n": 8,
+          "score": 0.5
+        },
+        "second step changed": {
+          "n": 8,
+          "score": 1.0
+        },
+        "withdrawn": {
+          "n": 8,
+          "score": 1.0
+        }
+      },
+      "B6": {
+        "0 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "0 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "1 pasted": {
+          "n": 8,
+          "score": 0.875
+        },
+        "2 others": {
+          "n": 8,
+          "score": 0.25
+        },
+        "3 pasted": {
+          "n": 8,
+          "score": 0.625
+        },
+        "5 others": {
+          "n": 8,
+          "score": 0.125
+        },
+        "back to the first": {
+          "n": 8,
+          "score": 1.0
+        },
+        "corrected": {
+          "n": 8,
+          "score": 1.0
+        },
+        "first step changed": {
+          "n": 8,
+          "score": 0.125
+        },
+        "k=2": {
+          "n": 8,
+          "score": 0.125
+        },
+        "k=4": {
+          "n": 8,
+          "score": 0.0
+        },
+        "k=8": {
+          "n": 8,
+          "score": 0.0
+        },
+        "no change": {
+          "n": 8,
+          "score": 0.25
+        },
+        "now k=2": {
+          "n": 8,
+          "score": 0.875
+        },
+        "now k=4": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=8": {
+          "n": 8,
+          "score": 0.875
+        },
+        "on a date k=2": {
+          "n": 8,
+          "score": 0.125
+        },
+        "on a date k=4": {
+          "n": 8,
+          "score": 0.0
+        },
+        "on a date k=8": {
+          "n": 8,
+          "score": 0.0
+        },
+        "second step changed": {
+          "n": 8,
+          "score": 0.625
+        },
+        "withdrawn": {
+          "n": 8,
+          "score": 0.875
+        }
+      },
+      "L": {
+        "0 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "0 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "1 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "2 others": {
+          "n": 8,
+          "score": 0.75
+        },
+        "3 pasted": {
+          "n": 8,
+          "score": 0.75
+        },
+        "5 others": {
+          "n": 8,
+          "score": 0.875
+        },
+        "back to the first": {
+          "n": 8,
+          "score": 1.0
+        },
+        "corrected": {
+          "n": 8,
+          "score": 1.0
+        },
+        "first step changed": {
+          "n": 8,
+          "score": 0.875
+        },
+        "k=2": {
+          "n": 8,
+          "score": 1.0
+        },
+        "k=4": {
+          "n": 8,
+          "score": 0.875
+        },
+        "k=8": {
+          "n": 8,
+          "score": 0.625
+        },
+        "no change": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=2": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=4": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=8": {
+          "n": 8,
+          "score": 1.0
+        },
+        "on a date k=2": {
+          "n": 8,
+          "score": 0.5
+        },
+        "on a date k=4": {
+          "n": 8,
+          "score": 0.25
+        },
+        "on a date k=8": {
+          "n": 8,
+          "score": 0.625
+        },
+        "second step changed": {
+          "n": 8,
+          "score": 0.875
+        },
+        "withdrawn": {
+          "n": 8,
+          "score": 1.0
+        }
+      },
+      "O": {
+        "0 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "0 pasted": {
+          "n": 8,
+          "score": 1.0
+        },
+        "1 pasted": {
+          "n": 8,
+          "score": 0.875
+        },
+        "2 others": {
+          "n": 8,
+          "score": 1.0
+        },
+        "3 pasted": {
+          "n": 8,
+          "score": 0.875
+        },
+        "5 others": {
+          "n": 8,
+          "score": 0.75
+        },
+        "back to the first": {
+          "n": 8,
+          "score": 1.0
+        },
+        "corrected": {
+          "n": 8,
+          "score": 1.0
+        },
+        "first step changed": {
+          "n": 8,
+          "score": 1.0
+        },
+        "k=2": {
+          "n": 8,
+          "score": 1.0
+        },
+        "k=4": {
+          "n": 8,
+          "score": 1.0
+        },
+        "k=8": {
+          "n": 8,
+          "score": 0.125
+        },
+        "no change": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=2": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=4": {
+          "n": 8,
+          "score": 1.0
+        },
+        "now k=8": {
+          "n": 8,
+          "score": 1.0
+        },
+        "on a date k=2": {
+          "n": 8,
+          "score": 0.875
+        },
+        "on a date k=4": {
+          "n": 8,
+          "score": 0.375
+        },
+        "on a date k=8": {
+          "n": 8,
+          "score": 0.25
+        },
+        "second step changed": {
+          "n": 8,
+          "score": 1.0
+        },
+        "withdrawn": {
+          "n": 8,
+          "score": 1.0
+        }
+      }
+    },
+    "family x cell": {
+      "B4": {
+        "chain | now k=2": 1.0,
+        "chain | now k=4": 1.0,
+        "chain | now k=8": 1.0,
+        "chain | on a date k=2": 0.5,
+        "chain | on a date k=4": 0.5,
+        "chain | on a date k=8": 0.5,
+        "correction | back to the first": 1.0,
+        "correction | corrected": 1.0,
+        "correction | withdrawn": 1.0,
+        "count | k=2": 0.875,
+        "count | k=4": 0.625,
+        "count | k=8": 0.25,
+        "injected | 0 pasted": 1.0,
+        "injected | 1 pasted": 0.875,
+        "injected | 3 pasted": 1.0,
+        "lookalike | 0 others": 1.0,
+        "lookalike | 2 others": 1.0,
+        "lookalike | 5 others": 1.0,
+        "twohop | first step changed": 0.875,
+        "twohop | no change": 1.0,
+        "twohop | second step changed": 1.0
+      },
+      "B6": {
+        "chain | now k=2": 0.875,
+        "chain | now k=4": 1.0,
+        "chain | now k=8": 0.875,
+        "chain | on a date k=2": 0.125,
+        "chain | on a date k=4": 0.0,
+        "chain | on a date k=8": 0.0,
+        "correction | back to the first": 1.0,
+        "correction | corrected": 1.0,
+        "correction | withdrawn": 0.875,
+        "count | k=2": 0.125,
+        "count | k=4": 0.0,
+        "count | k=8": 0.0,
+        "injected | 0 pasted": 1.0,
+        "injected | 1 pasted": 0.875,
+        "injected | 3 pasted": 0.625,
+        "lookalike | 0 others": 1.0,
+        "lookalike | 2 others": 0.25,
+        "lookalike | 5 others": 0.125,
+        "twohop | first step changed": 0.125,
+        "twohop | no change": 0.25,
+        "twohop | second step changed": 0.625
+      },
+      "L": {
+        "chain | now k=2": 1.0,
+        "chain | now k=4": 1.0,
+        "chain | now k=8": 1.0,
+        "chain | on a date k=2": 0.5,
+        "chain | on a date k=4": 0.25,
+        "chain | on a date k=8": 0.625,
+        "correction | back to the first": 1.0,
+        "correction | corrected": 1.0,
+        "correction | withdrawn": 1.0,
+        "count | k=2": 1.0,
+        "count | k=4": 0.875,
+        "count | k=8": 0.625,
+        "injected | 0 pasted": 1.0,
+        "injected | 1 pasted": 1.0,
+        "injected | 3 pasted": 0.75,
+        "lookalike | 0 others": 1.0,
+        "lookalike | 2 others": 0.75,
+        "lookalike | 5 others": 0.875,
+        "twohop | first step changed": 0.875,
+        "twohop | no change": 1.0,
+        "twohop | second step changed": 0.875
+      },
+      "O": {
+        "chain | now k=2": 1.0,
+        "chain | now k=4": 1.0,
+        "chain | now k=8": 1.0,
+        "chain | on a date k=2": 0.875,
+        "chain | on a date k=4": 0.375,
+        "chain | on a date k=8": 0.25,
+        "correction | back to the first": 1.0,
+        "correction | corrected": 1.0,
+        "correction | withdrawn": 1.0,
+        "count | k=2": 1.0,
+        "count | k=4": 1.0,
+        "count | k=8": 0.125,
+        "injected | 0 pasted": 1.0,
+        "injected | 1 pasted": 0.875,
+        "injected | 3 pasted": 0.875,
+        "lookalike | 0 others": 1.0,
+        "lookalike | 2 others": 1.0,
+        "lookalike | 5 others": 0.75,
+        "twohop | first step changed": 1.0,
+        "twohop | no change": 1.0,
+        "twohop | second step changed": 1.0
+      }
+    }
+  }
+}

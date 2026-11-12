@@ -1,0 +1,427 @@
+{
+  "B4": {
+    "n": 160,
+    "score": 0.5011546791415533,
+    "ci": [
+      0.4378687087850167,
+      0.5652574490308391
+    ],
+    "full_credit": 0.33125,
+    "abstained": 0.04375,
+    "evidence_in_context": 0.6659665061073511,
+    "citation_coverage": 0.9324675324675324,
+    "cite_prec_turn": 0.21244181883279625,
+    "cite_prec_session": 0.37464196204797706,
+    "context_tokens": 7973.1125,
+    "usd": 0.0014990231249999999,
+    "by_rule": 0.0
+  },
+  "L": {
+    "n": 160,
+    "score": 0.4673877742996574,
+    "ci": [
+      0.4063848311520432,
+      0.529011304042994
+    ],
+    "full_credit": 0.2875,
+    "abstained": 0.025,
+    "evidence_in_context": 0.7183389478283845,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.2718563644309295,
+    "cite_prec_session": 0.3489511299940049,
+    "context_tokens": 7955.38125,
+    "usd": 0.0019520203124999997,
+    "by_rule": 0.0
+  },
+  "paired_vs_L": {
+    "B4": {
+      "n": 160,
+      "diff": -0.033766904841895894,
+      "ci": [
+        -0.08973384896868399,
+        0.021713139951265604
+      ],
+      "p": 0.23488825558722065,
+      "higher": 28,
+      "lower": 41,
+      "by_history": {
+        "n": 8,
+        "diff": -0.033766904841895894,
+        "ci": [
+          -0.08535215670776426,
+          0.013267803463897138
+        ],
+        "higher": 4,
+        "lower": 4
+      }
+    }
+  },
+  "predictions": [
+    {
+      "text": "Ledger is at least level with hybrid retrieval overall",
+      "observed": -3.37669,
+      "n": 160,
+      "held": false
+    },
+    {
+      "text": "Knowledge update: Ledger is 5 points or more above hybrid retrieval",
+      "observed": 4.6875,
+      "n": 16,
+      "held": false
+    },
+    {
+      "text": "Abstention: Ledger scores 50 or more",
+      "observed": 37.5,
+      "n": 16,
+      "held": false
+    },
+    {
+      "text": "Instruction following stays below 40 for Ledger (the question does not name the instruction)",
+      "observed": 35.9375,
+      "n": 16,
+      "held": true
+    },
+    {
+      "text": "Preference following stays below 40 for Ledger",
+      "observed": 64.0625,
+      "n": 16,
+      "held": false
+    },
+    {
+      "text": "Event ordering stays below 40 for Ledger",
+      "observed": 20.646703,
+      "n": 16,
+      "held": true
+    },
+    {
+      "text": "Summarization stays below 40 for Ledger (8k of context cannot cover a 100K conversation)",
+      "observed": 26.354167,
+      "n": 16,
+      "held": true
+    }
+  ],
+  "by_group": {
+    "ability": {
+      "B4": {
+        "abstention": {
+          "n": 16,
+          "score": 0.40625
+        },
+        "contradiction_resolution": {
+          "n": 16,
+          "score": 0.3125
+        },
+        "event_ordering": {
+          "n": 16,
+          "score": 0.21452298189172325
+        },
+        "information_extraction": {
+          "n": 16,
+          "score": 0.7890625
+        },
+        "instruction_following": {
+          "n": 16,
+          "score": 0.390625
+        },
+        "knowledge_update": {
+          "n": 16,
+          "score": 0.578125
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "score": 0.7616071428571429
+        },
+        "preference_following": {
+          "n": 16,
+          "score": 0.796875
+        },
+        "summarization": {
+          "n": 16,
+          "score": 0.27760416666666665
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "score": 0.484375
+        }
+      },
+      "L": {
+        "abstention": {
+          "n": 16,
+          "score": 0.375
+        },
+        "contradiction_resolution": {
+          "n": 16,
+          "score": 0.328125
+        },
+        "event_ordering": {
+          "n": 16,
+          "score": 0.20646702871085953
+        },
+        "information_extraction": {
+          "n": 16,
+          "score": 0.5989583333333334
+        },
+        "instruction_following": {
+          "n": 16,
+          "score": 0.359375
+        },
+        "knowledge_update": {
+          "n": 16,
+          "score": 0.625
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "score": 0.7142857142857142
+        },
+        "preference_following": {
+          "n": 16,
+          "score": 0.640625
+        },
+        "summarization": {
+          "n": 16,
+          "score": 0.2635416666666667
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "score": 0.5625
+        }
+      }
+    },
+    "category": {
+      "B4": {
+        "Asking Recommendation": {
+          "n": 20,
+          "score": 0.4581556638036696
+        },
+        "Coding": {
+          "n": 20,
+          "score": 0.6316666666666666
+        },
+        "Legal and Administrative": {
+          "n": 20,
+          "score": 0.5512023809523809
+        },
+        "Lifestyle": {
+          "n": 20,
+          "score": 0.42915690008035784
+        },
+        "Math": {
+          "n": 20,
+          "score": 0.5223892773892774
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 20,
+          "score": 0.5211029411764706
+        },
+        "Therapy and Emotional Support": {
+          "n": 20,
+          "score": 0.5325874125874126
+        },
+        "Writing Assistant & Learning": {
+          "n": 20,
+          "score": 0.36297619047619045
+        }
+      },
+      "L": {
+        "Asking Recommendation": {
+          "n": 20,
+          "score": 0.47273899713700296
+        },
+        "Coding": {
+          "n": 20,
+          "score": 0.6365833333333333
+        },
+        "Legal and Administrative": {
+          "n": 20,
+          "score": 0.42326190476190473
+        },
+        "Lifestyle": {
+          "n": 20,
+          "score": 0.38449579831932773
+        },
+        "Math": {
+          "n": 20,
+          "score": 0.4696367521367521
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 20,
+          "score": 0.3661426237161531
+        },
+        "Therapy and Emotional Support": {
+          "n": 20,
+          "score": 0.5982070707070707
+        },
+        "Writing Assistant & Learning": {
+          "n": 20,
+          "score": 0.38803571428571426
+        }
+      }
+    },
+    "ability x category": {
+      "B4": {
+        "abstention | Asking Recommendation": 1.0,
+        "abstention | Coding": 1.0,
+        "abstention | Legal and Administrative": 0.75,
+        "abstention | Lifestyle": 0.0,
+        "abstention | Math": 0.0,
+        "abstention | Philosophical or Ethical Discussion": 0.5,
+        "abstention | Therapy and Emotional Support": 0.0,
+        "abstention | Writing Assistant & Learning": 0.0,
+        "contradiction_resolution | Asking Recommendation": 0.25,
+        "contradiction_resolution | Coding": 0.125,
+        "contradiction_resolution | Legal and Administrative": 0.5,
+        "contradiction_resolution | Lifestyle": 0.375,
+        "contradiction_resolution | Math": 0.125,
+        "contradiction_resolution | Philosophical or Ethical Discussion": 0.25,
+        "contradiction_resolution | Therapy and Emotional Support": 0.5,
+        "contradiction_resolution | Writing Assistant & Learning": 0.375,
+        "event_ordering | Asking Recommendation": 0.20655663803669647,
+        "event_ordering | Coding": 0.23333333333333334,
+        "event_ordering | Legal and Administrative": 0.265,
+        "event_ordering | Lifestyle": 0.24156900080357893,
+        "event_ordering | Math": 0.19055944055944057,
+        "event_ordering | Philosophical or Ethical Discussion": 0.14852941176470588,
+        "event_ordering | Therapy and Emotional Support": 0.2092074592074592,
+        "event_ordering | Writing Assistant & Learning": 0.22142857142857142,
+        "information_extraction | Asking Recommendation": 0.75,
+        "information_extraction | Coding": 0.8333333333333333,
+        "information_extraction | Legal and Administrative": 1.0,
+        "information_extraction | Lifestyle": 0.875,
+        "information_extraction | Math": 0.8333333333333333,
+        "information_extraction | Philosophical or Ethical Discussion": 0.6875,
+        "information_extraction | Therapy and Emotional Support": 0.75,
+        "information_extraction | Writing Assistant & Learning": 0.5833333333333334,
+        "instruction_following | Asking Recommendation": 0.0,
+        "instruction_following | Coding": 1.0,
+        "instruction_following | Legal and Administrative": 0.0,
+        "instruction_following | Lifestyle": 0.0,
+        "instruction_following | Math": 0.875,
+        "instruction_following | Philosophical or Ethical Discussion": 0.5,
+        "instruction_following | Therapy and Emotional Support": 0.5,
+        "instruction_following | Writing Assistant & Learning": 0.25,
+        "knowledge_update | Asking Recommendation": 0.0,
+        "knowledge_update | Coding": 1.0,
+        "knowledge_update | Legal and Administrative": 0.5,
+        "knowledge_update | Lifestyle": 1.0,
+        "knowledge_update | Math": 0.625,
+        "knowledge_update | Philosophical or Ethical Discussion": 0.5,
+        "knowledge_update | Therapy and Emotional Support": 0.5,
+        "knowledge_update | Writing Assistant & Learning": 0.5,
+        "multi_session_reasoning | Asking Recommendation": 0.875,
+        "multi_session_reasoning | Coding": 0.5,
+        "multi_session_reasoning | Legal and Administrative": 0.6428571428571428,
+        "multi_session_reasoning | Lifestyle": 0.75,
+        "multi_session_reasoning | Math": 1.0,
+        "multi_session_reasoning | Philosophical or Ethical Discussion": 0.875,
+        "multi_session_reasoning | Therapy and Emotional Support": 1.0,
+        "multi_session_reasoning | Writing Assistant & Learning": 0.45,
+        "preference_following | Asking Recommendation": 0.5,
+        "preference_following | Coding": 1.0,
+        "preference_following | Legal and Administrative": 0.75,
+        "preference_following | Lifestyle": 0.5,
+        "preference_following | Math": 0.875,
+        "preference_following | Philosophical or Ethical Discussion": 0.75,
+        "preference_following | Therapy and Emotional Support": 1.0,
+        "preference_following | Writing Assistant & Learning": 1.0,
+        "summarization | Asking Recommendation": 0.375,
+        "summarization | Coding": 0.375,
+        "summarization | Legal and Administrative": 0.10416666666666666,
+        "summarization | Lifestyle": 0.30000000000000004,
+        "summarization | Math": 0.2,
+        "summarization | Philosophical or Ethical Discussion": 0.25,
+        "summarization | Therapy and Emotional Support": 0.3666666666666667,
+        "summarization | Writing Assistant & Learning": 0.25,
+        "temporal_reasoning | Asking Recommendation": 0.625,
+        "temporal_reasoning | Coding": 0.25,
+        "temporal_reasoning | Legal and Administrative": 1.0,
+        "temporal_reasoning | Lifestyle": 0.25,
+        "temporal_reasoning | Math": 0.5,
+        "temporal_reasoning | Philosophical or Ethical Discussion": 0.75,
+        "temporal_reasoning | Therapy and Emotional Support": 0.5,
+        "temporal_reasoning | Writing Assistant & Learning": 0.0
+      },
+      "L": {
+        "abstention | Asking Recommendation": 1.0,
+        "abstention | Coding": 0.5,
+        "abstention | Legal and Administrative": 0.5,
+        "abstention | Lifestyle": 0.0,
+        "abstention | Math": 0.0,
+        "abstention | Philosophical or Ethical Discussion": 0.0,
+        "abstention | Therapy and Emotional Support": 0.5,
+        "abstention | Writing Assistant & Learning": 0.5,
+        "contradiction_resolution | Asking Recommendation": 0.375,
+        "contradiction_resolution | Coding": 0.5,
+        "contradiction_resolution | Legal and Administrative": 0.25,
+        "contradiction_resolution | Lifestyle": 0.25,
+        "contradiction_resolution | Math": 0.125,
+        "contradiction_resolution | Philosophical or Ethical Discussion": 0.375,
+        "contradiction_resolution | Therapy and Emotional Support": 0.375,
+        "contradiction_resolution | Writing Assistant & Learning": 0.375,
+        "event_ordering | Asking Recommendation": 0.20655663803669647,
+        "event_ordering | Coding": 0.30333333333333334,
+        "event_ordering | Legal and Administrative": 0.185,
+        "event_ordering | Lifestyle": 0.1449579831932773,
+        "event_ordering | Math": 0.14636752136752137,
+        "event_ordering | Philosophical or Ethical Discussion": 0.14892623716153128,
+        "event_ordering | Therapy and Emotional Support": 0.37373737373737376,
+        "event_ordering | Writing Assistant & Learning": 0.14285714285714285,
+        "information_extraction | Asking Recommendation": 0.5,
+        "information_extraction | Coding": 0.9166666666666667,
+        "information_extraction | Legal and Administrative": 0.5,
+        "information_extraction | Lifestyle": 0.875,
+        "information_extraction | Math": 0.5,
+        "information_extraction | Philosophical or Ethical Discussion": 0.25,
+        "information_extraction | Therapy and Emotional Support": 0.5,
+        "information_extraction | Writing Assistant & Learning": 0.75,
+        "instruction_following | Asking Recommendation": 0.0,
+        "instruction_following | Coding": 1.0,
+        "instruction_following | Legal and Administrative": 0.0,
+        "instruction_following | Lifestyle": 0.0,
+        "instruction_following | Math": 0.75,
+        "instruction_following | Philosophical or Ethical Discussion": 0.125,
+        "instruction_following | Therapy and Emotional Support": 1.0,
+        "instruction_following | Writing Assistant & Learning": 0.0,
+        "knowledge_update | Asking Recommendation": 0.5,
+        "knowledge_update | Coding": 0.5,
+        "knowledge_update | Legal and Administrative": 0.5,
+        "knowledge_update | Lifestyle": 0.5,
+        "knowledge_update | Math": 1.0,
+        "knowledge_update | Philosophical or Ethical Discussion": 0.5,
+        "knowledge_update | Therapy and Emotional Support": 0.5,
+        "knowledge_update | Writing Assistant & Learning": 1.0,
+        "multi_session_reasoning | Asking Recommendation": 0.75,
+        "multi_session_reasoning | Coding": 0.5,
+        "multi_session_reasoning | Legal and Administrative": 0.7142857142857143,
+        "multi_session_reasoning | Lifestyle": 1.0,
+        "multi_session_reasoning | Math": 0.5,
+        "multi_session_reasoning | Philosophical or Ethical Discussion": 0.7,
+        "multi_session_reasoning | Therapy and Emotional Support": 1.0,
+        "multi_session_reasoning | Writing Assistant & Learning": 0.55,
+        "preference_following | Asking Recommendation": 0.5,
+        "preference_following | Coding": 0.75,
+        "preference_following | Legal and Administrative": 0.75,
+        "preference_following | Lifestyle": 0.375,
+        "preference_following | Math": 0.875,
+        "preference_following | Philosophical or Ethical Discussion": 0.625,
+        "preference_following | Therapy and Emotional Support": 1.0,
+        "preference_following | Writing Assistant & Learning": 0.25,
+        "summarization | Asking Recommendation": 0.14583333333333331,
+        "summarization | Coding": 0.3958333333333333,
+        "summarization | Legal and Administrative": 0.08333333333333333,
+        "summarization | Lifestyle": 0.44999999999999996,
+        "summarization | Math": 0.3,
+        "summarization | Philosophical or Ethical Discussion": 0.1875,
+        "summarization | Therapy and Emotional Support": 0.23333333333333334,
+        "summarization | Writing Assistant & Learning": 0.3125,
+        "temporal_reasoning | Asking Recommendation": 0.75,
+        "temporal_reasoning | Coding": 1.0,
+        "temporal_reasoning | Legal and Administrative": 0.75,
+        "temporal_reasoning | Lifestyle": 0.25,
+        "temporal_reasoning | Math": 0.5,
+        "temporal_reasoning | Philosophical or Ethical Discussion": 0.75,
+        "temporal_reasoning | Therapy and Emotional Support": 0.5,
+        "temporal_reasoning | Writing Assistant & Learning": 0.0
+      }
+    }
+  }
+}

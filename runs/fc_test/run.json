@@ -1,0 +1,124 @@
+{
+  "name": "fc_test",
+  "config": {
+    "dataset": "data/hard/fc.json",
+    "manifest_key": "hard_fc",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "dev_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/fc",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "L-supersession",
+        "type": "ledger",
+        "overrides": {
+          "use_supersession": false
+        }
+      },
+      {
+        "name": "B1",
+        "type": "full_context",
+        "unbudgeted": true,
+        "window": 120000
+      }
+    ],
+    "report": "grouped",
+    "name": "fc_test",
+    "split": "fc_test",
+    "scorer": "substring",
+    "groups": [
+      "hop",
+      "versions",
+      "length"
+    ],
+    "score_name": "Substring match",
+    "about": "FactConsolidation gives the system a numbered list of short facts in which later facts contradict earlier ones, then asks about the final state, in one step (single-hop) or by chaining two to four facts (multi-hop). The facts are deliberately false about the real world. Scored by the benchmark's rule: the gold answer appears in the response. `versions` is how many times the asked fact was stated (single-hop only).\n",
+    "freeze_tag": "hard-frozen",
+    "predictions": [
+      {
+        "text": "Multi-hop stays below 30% for Ledger",
+        "a": "L",
+        "where": {
+          "hop": "multi"
+        },
+        "op": "<",
+        "value": 30
+      },
+      {
+        "text": "Multi-hop stays below 30% for hybrid retrieval",
+        "a": "B4",
+        "where": {
+          "hop": "multi"
+        },
+        "op": "<",
+        "value": 30
+      },
+      {
+        "text": "Ledger does not beat hybrid retrieval here (difference at most +2)",
+        "a": "L",
+        "b": "B4",
+        "op": "<=",
+        "value": 2
+      },
+      {
+        "text": "Switching supersession off changes Ledger by less than 3 points",
+        "a": "L",
+        "b": "L-supersession",
+        "op": "within",
+        "value": 3
+      },
+      {
+        "text": "Hybrid retrieval, single-hop: facts stated once beat overwritten facts by 10 points or more",
+        "a": "B4",
+        "where": {
+          "hop": "single",
+          "versions": 1
+        },
+        "minus_where": {
+          "hop": "single",
+          "versions": 2
+        },
+        "op": ">=",
+        "value": 10
+      }
+    ]
+  },
+  "git_sha": "8403600bd0f9a137a6a11f53b034833471eebffc",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "835a9d3c3712",
+    "L": "c24a18fd8058"
+  },
+  "n_questions": 200,
+  "started_at": 1794474428.7248602
+}

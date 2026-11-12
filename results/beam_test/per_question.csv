@@ -1,0 +1,321 @@
+system,qid,ability,category,score,correct,label,how,abstain,evidence_in_context,context_tokens,usd
+B4,beam-100k-c12-abstention-0,abstention,Philosophical or Ethical Discussion,1.0,True,1.00,judge,True,,8030,0.00139515
+B4,beam-100k-c12-abstention-1,abstention,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,,7894,0.0013944
+B4,beam-100k-c12-contradiction_resolution-0,contradiction_resolution,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,8021,0.0014299499999999997
+B4,beam-100k-c12-contradiction_resolution-1,contradiction_resolution,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,1.0,8001,0.00136005
+B4,beam-100k-c12-event_ordering-0,event_ordering,Philosophical or Ethical Discussion,0.15000000000000002,False,0.15,judge,False,0.21428571428571427,8019,0.00159345
+B4,beam-100k-c12-event_ordering-1,event_ordering,Philosophical or Ethical Discussion,0.14705882352941174,False,0.15,judge,False,0.0,7893,0.00151035
+B4,beam-100k-c12-information_extraction-0,information_extraction,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,0.0,7903,0.0013372499999999997
+B4,beam-100k-c12-information_extraction-1,information_extraction,Philosophical or Ethical Discussion,0.375,False,0.38,judge,False,0.5,7895,0.0016622999999999998
+B4,beam-100k-c12-instruction_following-0,instruction_following,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,0.3333333333333333,8014,0.0015723
+B4,beam-100k-c12-instruction_following-1,instruction_following,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,8021,0.00155805
+B4,beam-100k-c12-knowledge_update-0,knowledge_update,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,1.0,8012,0.0013563
+B4,beam-100k-c12-knowledge_update-1,knowledge_update,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,0.3333333333333333,7963,0.00133485
+B4,beam-100k-c12-multi_session_reasoning-0,multi_session_reasoning,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,0.8,8012,0.00138015
+B4,beam-100k-c12-multi_session_reasoning-1,multi_session_reasoning,Philosophical or Ethical Discussion,0.75,False,0.75,judge,False,0.75,7926,0.00149385
+B4,beam-100k-c12-preference_following-0,preference_following,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,0.0,7937,0.00168885
+B4,beam-100k-c12-preference_following-1,preference_following,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,1.0,7960,0.00152775
+B4,beam-100k-c12-summarization-0,summarization,Philosophical or Ethical Discussion,0.375,False,0.38,judge,False,0.25,7981,0.0016076999999999999
+B4,beam-100k-c12-summarization-1,summarization,Philosophical or Ethical Discussion,0.125,False,0.12,judge,False,0.0,8023,0.0015709499999999998
+B4,beam-100k-c12-temporal_reasoning-0,temporal_reasoning,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,1.0,8003,0.0013425
+B4,beam-100k-c12-temporal_reasoning-1,temporal_reasoning,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,7997,0.0013436999999999998
+B4,beam-100k-c14-abstention-0,abstention,Asking Recommendation,1.0,True,1.00,judge,True,,8029,0.0013989
+B4,beam-100k-c14-abstention-1,abstention,Asking Recommendation,1.0,True,1.00,judge,True,,8007,0.0014824499999999997
+B4,beam-100k-c14-contradiction_resolution-0,contradiction_resolution,Asking Recommendation,0.25,False,0.25,judge,False,1.0,7948,0.0015166499999999998
+B4,beam-100k-c14-contradiction_resolution-1,contradiction_resolution,Asking Recommendation,0.25,False,0.25,judge,False,0.5,8027,0.0013479000000000002
+B4,beam-100k-c14-event_ordering-0,event_ordering,Asking Recommendation,0.26666666666666666,False,0.27,judge,False,0.0,7932,0.0014823
+B4,beam-100k-c14-event_ordering-1,event_ordering,Asking Recommendation,0.14644660940672627,False,0.15,judge,False,0.3333333333333333,7899,0.00145005
+B4,beam-100k-c14-information_extraction-0,information_extraction,Asking Recommendation,1.0,True,1.00,judge,False,1.0,7998,0.0013223999999999998
+B4,beam-100k-c14-information_extraction-1,information_extraction,Asking Recommendation,0.5,False,0.50,judge,False,1.0,8025,0.0016617
+B4,beam-100k-c14-instruction_following-0,instruction_following,Asking Recommendation,0.0,False,0.00,judge,False,0.0,8017,0.0018096
+B4,beam-100k-c14-instruction_following-1,instruction_following,Asking Recommendation,0.0,False,0.00,judge,False,0.5,7944,0.00156225
+B4,beam-100k-c14-knowledge_update-0,knowledge_update,Asking Recommendation,0.0,False,0.00,judge,False,1.0,8023,0.0014678999999999998
+B4,beam-100k-c14-knowledge_update-1,knowledge_update,Asking Recommendation,0.0,False,0.00,judge,False,0.0,7995,0.0013628999999999998
+B4,beam-100k-c14-multi_session_reasoning-0,multi_session_reasoning,Asking Recommendation,1.0,True,1.00,judge,False,0.2727272727272727,7922,0.0015953999999999999
+B4,beam-100k-c14-multi_session_reasoning-1,multi_session_reasoning,Asking Recommendation,0.75,False,0.75,judge,False,1.0,8024,0.0017583
+B4,beam-100k-c14-preference_following-0,preference_following,Asking Recommendation,1.0,True,1.00,judge,False,0.0,7957,0.0016791
+B4,beam-100k-c14-preference_following-1,preference_following,Asking Recommendation,0.0,False,0.00,judge,False,1.0,7972,0.00185505
+B4,beam-100k-c14-summarization-0,summarization,Asking Recommendation,0.25,False,0.25,judge,False,0.0,8013,0.00172665
+B4,beam-100k-c14-summarization-1,summarization,Asking Recommendation,0.5,False,0.50,judge,False,0.0,7968,0.0016965
+B4,beam-100k-c14-temporal_reasoning-0,temporal_reasoning,Asking Recommendation,0.75,False,0.75,judge,False,1.0,7996,0.0013624499999999999
+B4,beam-100k-c14-temporal_reasoning-1,temporal_reasoning,Asking Recommendation,0.5,False,0.50,judge,False,1.0,7899,0.00132225
+B4,beam-100k-c17-abstention-0,abstention,Lifestyle,0.0,False,0.00,judge,False,,7907,0.0013610999999999999
+B4,beam-100k-c17-abstention-1,abstention,Lifestyle,0.0,False,0.00,judge,False,,7887,0.00136095
+B4,beam-100k-c17-contradiction_resolution-0,contradiction_resolution,Lifestyle,0.5,False,0.50,judge,False,1.0,8000,0.0015462
+B4,beam-100k-c17-contradiction_resolution-1,contradiction_resolution,Lifestyle,0.25,False,0.25,judge,False,1.0,8006,0.0013039500000000001
+B4,beam-100k-c17-event_ordering-0,event_ordering,Lifestyle,0.14285714285714285,False,0.14,judge,False,0.0,8025,0.0014769
+B4,beam-100k-c17-event_ordering-1,event_ordering,Lifestyle,0.340280858750015,False,0.34,judge,False,0.3333333333333333,7969,0.0015080999999999998
+B4,beam-100k-c17-information_extraction-0,information_extraction,Lifestyle,1.0,True,1.00,judge,False,1.0,8025,0.0013167
+B4,beam-100k-c17-information_extraction-1,information_extraction,Lifestyle,0.75,False,0.75,judge,False,0.3333333333333333,7915,0.0014812499999999997
+B4,beam-100k-c17-instruction_following-0,instruction_following,Lifestyle,0.0,False,0.00,judge,False,0.0,8031,0.00139395
+B4,beam-100k-c17-instruction_following-1,instruction_following,Lifestyle,0.0,False,0.00,judge,False,0.0,8024,0.0013691999999999999
+B4,beam-100k-c17-knowledge_update-0,knowledge_update,Lifestyle,1.0,True,1.00,judge,False,1.0,8035,0.0014274000000000001
+B4,beam-100k-c17-knowledge_update-1,knowledge_update,Lifestyle,1.0,True,1.00,judge,False,1.0,8010,0.0013938
+B4,beam-100k-c17-multi_session_reasoning-0,multi_session_reasoning,Lifestyle,1.0,True,1.00,judge,False,1.0,7967,0.0013442999999999999
+B4,beam-100k-c17-multi_session_reasoning-1,multi_session_reasoning,Lifestyle,0.5,False,0.50,judge,False,0.6666666666666666,7908,0.00155895
+B4,beam-100k-c17-preference_following-0,preference_following,Lifestyle,0.0,False,0.00,judge,False,0.0,7989,0.00168075
+B4,beam-100k-c17-preference_following-1,preference_following,Lifestyle,1.0,True,1.00,judge,False,1.0,8028,0.0016144500000000001
+B4,beam-100k-c17-summarization-0,summarization,Lifestyle,0.4,False,0.40,judge,False,0.5,8011,0.001764
+B4,beam-100k-c17-summarization-1,summarization,Lifestyle,0.2,False,0.20,judge,False,0.6666666666666666,8033,0.00175035
+B4,beam-100k-c17-temporal_reasoning-0,temporal_reasoning,Lifestyle,0.5,False,0.50,judge,False,1.0,8021,0.0013578
+B4,beam-100k-c17-temporal_reasoning-1,temporal_reasoning,Lifestyle,0.0,False,0.00,judge,False,1.0,7897,0.0013364999999999998
+B4,beam-100k-c18-abstention-0,abstention,Therapy and Emotional Support,0.0,False,0.00,judge,False,,8000,0.0013844999999999999
+B4,beam-100k-c18-abstention-1,abstention,Therapy and Emotional Support,0.0,False,0.00,judge,False,,8031,0.0014440499999999999
+B4,beam-100k-c18-contradiction_resolution-0,contradiction_resolution,Therapy and Emotional Support,0.0,False,0.00,judge,False,1.0,7864,0.0014153999999999998
+B4,beam-100k-c18-contradiction_resolution-1,contradiction_resolution,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7914,0.0014611499999999998
+B4,beam-100k-c18-event_ordering-0,event_ordering,Therapy and Emotional Support,0.28205128205128205,False,0.28,judge,False,0.3333333333333333,7957,0.0015730499999999999
+B4,beam-100k-c18-event_ordering-1,event_ordering,Therapy and Emotional Support,0.13636363636363635,False,0.14,judge,False,0.14285714285714285,7933,0.0014223
+B4,beam-100k-c18-information_extraction-0,information_extraction,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7949,0.0013100999999999998
+B4,beam-100k-c18-information_extraction-1,information_extraction,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,7922,0.0016840499999999999
+B4,beam-100k-c18-instruction_following-0,instruction_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,8027,0.00165075
+B4,beam-100k-c18-instruction_following-1,instruction_following,Therapy and Emotional Support,0.0,False,0.00,judge,False,0.0,7979,0.0013386
+B4,beam-100k-c18-knowledge_update-0,knowledge_update,Therapy and Emotional Support,0.0,False,0.00,judge,False,1.0,7886,0.0013953
+B4,beam-100k-c18-knowledge_update-1,knowledge_update,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7972,0.0014004
+B4,beam-100k-c18-multi_session_reasoning-0,multi_session_reasoning,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7946,0.0013437
+B4,beam-100k-c18-multi_session_reasoning-1,multi_session_reasoning,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7899,0.00135315
+B4,beam-100k-c18-preference_following-0,preference_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,0.3333333333333333,8027,0.0016611
+B4,beam-100k-c18-preference_following-1,preference_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,8019,0.001722
+B4,beam-100k-c18-summarization-0,summarization,Therapy and Emotional Support,0.4,False,0.40,judge,False,,7929,0.0017179499999999998
+B4,beam-100k-c18-summarization-1,summarization,Therapy and Emotional Support,0.3333333333333333,False,0.33,judge,False,,7973,0.001635
+B4,beam-100k-c18-temporal_reasoning-0,temporal_reasoning,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,7900,0.0013463999999999998
+B4,beam-100k-c18-temporal_reasoning-1,temporal_reasoning,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,8019,0.0013544999999999998
+B4,beam-100k-c19-abstention-0,abstention,Legal and Administrative,0.5,False,0.50,judge,True,,7977,0.0014968499999999999
+B4,beam-100k-c19-abstention-1,abstention,Legal and Administrative,1.0,True,1.00,judge,True,,7910,0.0014047499999999997
+B4,beam-100k-c19-contradiction_resolution-0,contradiction_resolution,Legal and Administrative,0.5,False,0.50,judge,False,1.0,7967,0.0013934999999999998
+B4,beam-100k-c19-contradiction_resolution-1,contradiction_resolution,Legal and Administrative,0.5,False,0.50,judge,False,1.0,7893,0.0014457
+B4,beam-100k-c19-event_ordering-0,event_ordering,Legal and Administrative,0.38,False,0.38,judge,False,0.5,7947,0.0014403
+B4,beam-100k-c19-event_ordering-1,event_ordering,Legal and Administrative,0.15000000000000002,False,0.15,judge,False,0.0,7926,0.0015848999999999998
+B4,beam-100k-c19-information_extraction-0,information_extraction,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7931,0.00129
+B4,beam-100k-c19-information_extraction-1,information_extraction,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7929,0.0014516999999999998
+B4,beam-100k-c19-instruction_following-0,instruction_following,Legal and Administrative,0.0,False,0.00,judge,False,0.0,7941,0.00158355
+B4,beam-100k-c19-instruction_following-1,instruction_following,Legal and Administrative,0.0,False,0.00,judge,False,1.0,7897,0.0014991
+B4,beam-100k-c19-knowledge_update-0,knowledge_update,Legal and Administrative,0.0,False,0.00,judge,False,1.0,7901,0.0013737
+B4,beam-100k-c19-knowledge_update-1,knowledge_update,Legal and Administrative,1.0,True,1.00,judge,False,1.0,8017,0.0013617
+B4,beam-100k-c19-multi_session_reasoning-0,multi_session_reasoning,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7911,0.0013296
+B4,beam-100k-c19-multi_session_reasoning-1,multi_session_reasoning,Legal and Administrative,0.2857142857142857,False,0.29,judge,False,0.3333333333333333,8004,0.00165675
+B4,beam-100k-c19-preference_following-0,preference_following,Legal and Administrative,1.0,True,1.00,judge,False,1.0,8002,0.0015485999999999998
+B4,beam-100k-c19-preference_following-1,preference_following,Legal and Administrative,0.5,False,0.50,judge,False,0.5,7944,0.0017067
+B4,beam-100k-c19-summarization-0,summarization,Legal and Administrative,0.08333333333333333,False,0.08,judge,False,0.2,8024,0.0017202
+B4,beam-100k-c19-summarization-1,summarization,Legal and Administrative,0.125,False,0.12,judge,False,0.0,7897,0.0016561500000000001
+B4,beam-100k-c19-temporal_reasoning-0,temporal_reasoning,Legal and Administrative,1.0,True,1.00,judge,False,1.0,8027,0.00135225
+B4,beam-100k-c19-temporal_reasoning-1,temporal_reasoning,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7880,0.0013396500000000002
+B4,beam-100k-c2-abstention-0,abstention,Coding,1.0,True,1.00,judge,False,,7946,0.0014703
+B4,beam-100k-c2-abstention-1,abstention,Coding,1.0,True,1.00,judge,False,,8014,0.0014253
+B4,beam-100k-c2-contradiction_resolution-0,contradiction_resolution,Coding,0.0,False,0.00,judge,False,0.5,7984,0.00137265
+B4,beam-100k-c2-contradiction_resolution-1,contradiction_resolution,Coding,0.25,False,0.25,judge,False,0.5,8004,0.001404
+B4,beam-100k-c2-event_ordering-0,event_ordering,Coding,0.26666666666666666,False,0.27,judge,False,0.4,8010,0.00150345
+B4,beam-100k-c2-event_ordering-1,event_ordering,Coding,0.2,False,0.20,judge,False,0.5,8000,0.0014954999999999999
+B4,beam-100k-c2-information_extraction-0,information_extraction,Coding,1.0,True,1.00,judge,False,1.0,7919,0.00135195
+B4,beam-100k-c2-information_extraction-1,information_extraction,Coding,0.6666666666666666,False,0.67,judge,False,0.3333333333333333,7986,0.0015972
+B4,beam-100k-c2-instruction_following-0,instruction_following,Coding,1.0,True,1.00,judge,False,1.0,8017,0.0014626499999999998
+B4,beam-100k-c2-instruction_following-1,instruction_following,Coding,1.0,True,1.00,judge,False,0.0,7876,0.0015098999999999998
+B4,beam-100k-c2-knowledge_update-0,knowledge_update,Coding,1.0,True,1.00,judge,False,1.0,7936,0.0013332
+B4,beam-100k-c2-knowledge_update-1,knowledge_update,Coding,1.0,True,1.00,judge,False,1.0,7939,0.0014082
+B4,beam-100k-c2-multi_session_reasoning-0,multi_session_reasoning,Coding,0.0,False,0.00,judge,False,0.2,7920,0.0015286499999999999
+B4,beam-100k-c2-multi_session_reasoning-1,multi_session_reasoning,Coding,1.0,True,1.00,judge,False,0.5,7947,0.0013305
+B4,beam-100k-c2-preference_following-0,preference_following,Coding,1.0,True,1.00,judge,False,1.0,8014,0.0016494
+B4,beam-100k-c2-preference_following-1,preference_following,Coding,1.0,True,1.00,judge,False,1.0,7999,0.0017111999999999997
+B4,beam-100k-c2-summarization-0,summarization,Coding,0.25,False,0.25,judge,False,0.5,8026,0.0017919
+B4,beam-100k-c2-summarization-1,summarization,Coding,0.5,False,0.50,judge,False,0.4,7941,0.0015222
+B4,beam-100k-c2-temporal_reasoning-0,temporal_reasoning,Coding,0.0,False,0.00,judge,True,0.5,7999,0.0013628999999999998
+B4,beam-100k-c2-temporal_reasoning-1,temporal_reasoning,Coding,0.5,False,0.50,judge,False,1.0,7938,0.0013542
+B4,beam-100k-c4-abstention-0,abstention,Math,0.0,False,0.00,judge,False,,7996,0.0016101
+B4,beam-100k-c4-abstention-1,abstention,Math,0.0,False,0.00,judge,False,,8008,0.0014226
+B4,beam-100k-c4-contradiction_resolution-0,contradiction_resolution,Math,0.25,False,0.25,judge,False,1.0,7975,0.0014961
+B4,beam-100k-c4-contradiction_resolution-1,contradiction_resolution,Math,0.0,False,0.00,judge,False,1.0,7968,0.0015551999999999999
+B4,beam-100k-c4-event_ordering-0,event_ordering,Math,0.15384615384615385,False,0.15,judge,False,0.2222222222222222,8021,0.00159555
+B4,beam-100k-c4-event_ordering-1,event_ordering,Math,0.2272727272727273,False,0.23,judge,False,0.2,8022,0.0015967499999999999
+B4,beam-100k-c4-information_extraction-0,information_extraction,Math,0.6666666666666666,False,0.67,judge,False,1.0,8027,0.001479
+B4,beam-100k-c4-information_extraction-1,information_extraction,Math,1.0,True,1.00,judge,False,0.0,7988,0.0016909499999999999
+B4,beam-100k-c4-instruction_following-0,instruction_following,Math,1.0,True,1.00,judge,False,0.5,7940,0.00171135
+B4,beam-100k-c4-instruction_following-1,instruction_following,Math,0.75,False,0.75,judge,False,0.5,8000,0.0018533999999999998
+B4,beam-100k-c4-knowledge_update-0,knowledge_update,Math,1.0,True,1.00,judge,False,1.0,7989,0.0014055
+B4,beam-100k-c4-knowledge_update-1,knowledge_update,Math,0.25,False,0.25,judge,False,1.0,7991,0.0014135999999999999
+B4,beam-100k-c4-multi_session_reasoning-0,multi_session_reasoning,Math,1.0,True,1.00,judge,False,1.0,8030,0.0013947
+B4,beam-100k-c4-multi_session_reasoning-1,multi_session_reasoning,Math,1.0,True,1.00,judge,False,1.0,7999,0.0014784
+B4,beam-100k-c4-preference_following-0,preference_following,Math,1.0,True,1.00,judge,False,1.0,8005,0.0016698
+B4,beam-100k-c4-preference_following-1,preference_following,Math,0.75,False,0.75,judge,False,1.0,8001,0.0015588
+B4,beam-100k-c4-summarization-0,summarization,Math,0.4,False,0.40,judge,False,0.2,7932,0.0017475
+B4,beam-100k-c4-summarization-1,summarization,Math,0.0,False,0.00,judge,False,0.18181818181818182,7939,0.00167355
+B4,beam-100k-c4-temporal_reasoning-0,temporal_reasoning,Math,1.0,True,1.00,judge,False,1.0,8028,0.0014116500000000002
+B4,beam-100k-c4-temporal_reasoning-1,temporal_reasoning,Math,0.0,False,0.00,judge,True,0.5,7999,0.0014803499999999999
+B4,beam-100k-c7-abstention-0,abstention,Writing Assistant & Learning,0.0,False,0.00,judge,False,,8014,0.0014244000000000001
+B4,beam-100k-c7-abstention-1,abstention,Writing Assistant & Learning,0.0,False,0.00,judge,False,,7986,0.0015936
+B4,beam-100k-c7-contradiction_resolution-0,contradiction_resolution,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,7886,0.0015370499999999997
+B4,beam-100k-c7-contradiction_resolution-1,contradiction_resolution,Writing Assistant & Learning,0.25,False,0.25,judge,False,0.5,8033,0.00148125
+B4,beam-100k-c7-event_ordering-0,event_ordering,Writing Assistant & Learning,0.3,False,0.30,judge,False,0.4,7965,0.00147135
+B4,beam-100k-c7-event_ordering-1,event_ordering,Writing Assistant & Learning,0.14285714285714285,False,0.14,judge,False,0.0,7930,0.00150225
+B4,beam-100k-c7-information_extraction-0,information_extraction,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,7900,0.0013164
+B4,beam-100k-c7-information_extraction-1,information_extraction,Writing Assistant & Learning,0.16666666666666666,False,0.17,judge,False,1.0,8034,0.0016017
+B4,beam-100k-c7-instruction_following-0,instruction_following,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7875,0.0015551999999999999
+B4,beam-100k-c7-instruction_following-1,instruction_following,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,8028,0.0017102999999999997
+B4,beam-100k-c7-knowledge_update-0,knowledge_update,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7894,0.0013525499999999999
+B4,beam-100k-c7-knowledge_update-1,knowledge_update,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,8033,0.001344
+B4,beam-100k-c7-multi_session_reasoning-0,multi_session_reasoning,Writing Assistant & Learning,0.4,False,0.40,judge,False,0.8,8012,0.0016571999999999997
+B4,beam-100k-c7-multi_session_reasoning-1,multi_session_reasoning,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,8004,0.00149055
+B4,beam-100k-c7-preference_following-0,preference_following,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,8023,0.0015538499999999998
+B4,beam-100k-c7-preference_following-1,preference_following,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,7983,0.0014985
+B4,beam-100k-c7-summarization-0,summarization,Writing Assistant & Learning,0.5,False,0.50,judge,False,0.6,8026,0.0017541
+B4,beam-100k-c7-summarization-1,summarization,Writing Assistant & Learning,0.0,False,0.00,judge,False,0.5,8001,0.00152175
+B4,beam-100k-c7-temporal_reasoning-0,temporal_reasoning,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,8005,0.0013965
+B4,beam-100k-c7-temporal_reasoning-1,temporal_reasoning,Writing Assistant & Learning,0.0,False,0.00,judge,False,0.5,7934,0.00133485
+L,beam-100k-c12-abstention-0,abstention,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,,7974,0.0018045
+L,beam-100k-c12-abstention-1,abstention,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,,7907,0.0017712000000000001
+L,beam-100k-c12-contradiction_resolution-0,contradiction_resolution,Philosophical or Ethical Discussion,0.25,False,0.25,judge,False,1.0,8025,0.0015971999999999998
+L,beam-100k-c12-contradiction_resolution-1,contradiction_resolution,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,8006,0.0014889
+L,beam-100k-c12-event_ordering-0,event_ordering,Philosophical or Ethical Discussion,0.1507936507936508,False,0.15,judge,False,0.21428571428571427,7933,0.0018709499999999997
+L,beam-100k-c12-event_ordering-1,event_ordering,Philosophical or Ethical Discussion,0.14705882352941174,False,0.15,judge,False,0.3333333333333333,8015,0.0016698
+L,beam-100k-c12-information_extraction-0,information_extraction,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,0.0,8029,0.0026517
+L,beam-100k-c12-information_extraction-1,information_extraction,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,0.5,7959,0.0026054999999999997
+L,beam-100k-c12-instruction_following-0,instruction_following,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,0.3333333333333333,7918,0.00181005
+L,beam-100k-c12-instruction_following-1,instruction_following,Philosophical or Ethical Discussion,0.25,False,0.25,judge,False,0.0,8002,0.00197955
+L,beam-100k-c12-knowledge_update-0,knowledge_update,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,1.0,7963,0.0015316499999999999
+L,beam-100k-c12-knowledge_update-1,knowledge_update,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,0.6666666666666666,7968,0.0017056499999999997
+L,beam-100k-c12-multi_session_reasoning-0,multi_session_reasoning,Philosophical or Ethical Discussion,0.9,False,0.90,judge,False,0.8,7986,0.0020416500000000003
+L,beam-100k-c12-multi_session_reasoning-1,multi_session_reasoning,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,0.5,7904,0.00203655
+L,beam-100k-c12-preference_following-0,preference_following,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,7977,0.00269535
+L,beam-100k-c12-preference_following-1,preference_following,Philosophical or Ethical Discussion,0.75,False,0.75,judge,False,1.0,8014,0.0022318499999999996
+L,beam-100k-c12-summarization-0,summarization,Philosophical or Ethical Discussion,0.0,False,0.00,judge,False,0.375,7995,0.00226935
+L,beam-100k-c12-summarization-1,summarization,Philosophical or Ethical Discussion,0.375,False,0.38,judge,False,0.3125,7928,0.0020981999999999997
+L,beam-100k-c12-temporal_reasoning-0,temporal_reasoning,Philosophical or Ethical Discussion,1.0,True,1.00,judge,False,1.0,7985,0.0014199
+L,beam-100k-c12-temporal_reasoning-1,temporal_reasoning,Philosophical or Ethical Discussion,0.5,False,0.50,judge,False,1.0,7891,0.0015872999999999998
+L,beam-100k-c14-abstention-0,abstention,Asking Recommendation,1.0,True,1.00,judge,True,,8012,0.00133665
+L,beam-100k-c14-abstention-1,abstention,Asking Recommendation,1.0,True,1.00,judge,True,,7909,0.00147285
+L,beam-100k-c14-contradiction_resolution-0,contradiction_resolution,Asking Recommendation,0.5,False,0.50,judge,False,0.5,7877,0.0016536
+L,beam-100k-c14-contradiction_resolution-1,contradiction_resolution,Asking Recommendation,0.25,False,0.25,judge,False,1.0,7913,0.00164265
+L,beam-100k-c14-event_ordering-0,event_ordering,Asking Recommendation,0.26666666666666666,False,0.27,judge,False,0.16666666666666666,7994,0.0016702499999999999
+L,beam-100k-c14-event_ordering-1,event_ordering,Asking Recommendation,0.14644660940672627,False,0.15,judge,False,0.5,7931,0.0018233999999999998
+L,beam-100k-c14-information_extraction-0,information_extraction,Asking Recommendation,1.0,True,1.00,judge,False,1.0,7897,0.0013984499999999999
+L,beam-100k-c14-information_extraction-1,information_extraction,Asking Recommendation,0.0,False,0.00,judge,False,1.0,7940,0.00227655
+L,beam-100k-c14-instruction_following-0,instruction_following,Asking Recommendation,0.0,False,0.00,judge,False,0.0,8016,0.00319545
+L,beam-100k-c14-instruction_following-1,instruction_following,Asking Recommendation,0.0,False,0.00,judge,False,0.5,8020,0.0023309999999999997
+L,beam-100k-c14-knowledge_update-0,knowledge_update,Asking Recommendation,1.0,True,1.00,judge,False,1.0,7996,0.00244605
+L,beam-100k-c14-knowledge_update-1,knowledge_update,Asking Recommendation,0.0,False,0.00,judge,False,0.0,7897,0.00188055
+L,beam-100k-c14-multi_session_reasoning-0,multi_session_reasoning,Asking Recommendation,1.0,True,1.00,judge,False,0.45454545454545453,7877,0.00199005
+L,beam-100k-c14-multi_session_reasoning-1,multi_session_reasoning,Asking Recommendation,0.5,False,0.50,judge,False,1.0,7931,0.0020505
+L,beam-100k-c14-preference_following-0,preference_following,Asking Recommendation,1.0,True,1.00,judge,False,1.0,8020,0.0019977
+L,beam-100k-c14-preference_following-1,preference_following,Asking Recommendation,0.0,False,0.00,judge,False,1.0,7971,0.0021596999999999996
+L,beam-100k-c14-summarization-0,summarization,Asking Recommendation,0.125,False,0.12,judge,False,0.18181818181818182,8002,0.0023998500000000002
+L,beam-100k-c14-summarization-1,summarization,Asking Recommendation,0.16666666666666666,False,0.17,judge,False,0.3333333333333333,8020,0.0018331499999999998
+L,beam-100k-c14-temporal_reasoning-0,temporal_reasoning,Asking Recommendation,1.0,True,1.00,judge,False,1.0,7874,0.0014187
+L,beam-100k-c14-temporal_reasoning-1,temporal_reasoning,Asking Recommendation,0.5,False,0.50,judge,False,1.0,7901,0.00146175
+L,beam-100k-c17-abstention-0,abstention,Lifestyle,0.0,False,0.00,judge,False,,7976,0.00191895
+L,beam-100k-c17-abstention-1,abstention,Lifestyle,0.0,False,0.00,judge,False,,8010,0.0015054
+L,beam-100k-c17-contradiction_resolution-0,contradiction_resolution,Lifestyle,0.25,False,0.25,judge,False,1.0,7914,0.0018417
+L,beam-100k-c17-contradiction_resolution-1,contradiction_resolution,Lifestyle,0.25,False,0.25,judge,False,1.0,7960,0.0013492500000000002
+L,beam-100k-c17-event_ordering-0,event_ordering,Lifestyle,0.14285714285714285,False,0.14,judge,False,0.2,7910,0.0017076
+L,beam-100k-c17-event_ordering-1,event_ordering,Lifestyle,0.14705882352941174,False,0.15,judge,False,0.5,7965,0.0018903000000000001
+L,beam-100k-c17-information_extraction-0,information_extraction,Lifestyle,1.0,True,1.00,judge,False,1.0,7895,0.0015321
+L,beam-100k-c17-information_extraction-1,information_extraction,Lifestyle,0.75,False,0.75,judge,False,0.3333333333333333,7924,0.00328515
+L,beam-100k-c17-instruction_following-0,instruction_following,Lifestyle,0.0,False,0.00,judge,False,1.0,7983,0.0015037499999999999
+L,beam-100k-c17-instruction_following-1,instruction_following,Lifestyle,0.0,False,0.00,judge,False,0.0,8019,0.0014303999999999999
+L,beam-100k-c17-knowledge_update-0,knowledge_update,Lifestyle,1.0,True,1.00,judge,False,1.0,7942,0.0015650999999999998
+L,beam-100k-c17-knowledge_update-1,knowledge_update,Lifestyle,0.0,False,0.00,judge,False,1.0,8007,0.0015636
+L,beam-100k-c17-multi_session_reasoning-0,multi_session_reasoning,Lifestyle,1.0,True,1.00,judge,False,1.0,7883,0.0014113499999999998
+L,beam-100k-c17-multi_session_reasoning-1,multi_session_reasoning,Lifestyle,1.0,True,1.00,judge,False,1.0,7929,0.0027040499999999995
+L,beam-100k-c17-preference_following-0,preference_following,Lifestyle,0.0,False,0.00,judge,False,0.0,7941,0.00231465
+L,beam-100k-c17-preference_following-1,preference_following,Lifestyle,0.75,False,0.75,judge,False,0.0,7946,0.00238605
+L,beam-100k-c17-summarization-0,summarization,Lifestyle,0.7,False,0.70,judge,False,0.5,7997,0.00214095
+L,beam-100k-c17-summarization-1,summarization,Lifestyle,0.2,False,0.20,judge,False,0.5,7925,0.0022224
+L,beam-100k-c17-temporal_reasoning-0,temporal_reasoning,Lifestyle,0.5,False,0.50,judge,False,1.0,7885,0.0014261999999999999
+L,beam-100k-c17-temporal_reasoning-1,temporal_reasoning,Lifestyle,0.0,False,0.00,judge,False,1.0,8013,0.0014485499999999996
+L,beam-100k-c18-abstention-0,abstention,Therapy and Emotional Support,0.0,False,0.00,judge,False,,7882,0.00155865
+L,beam-100k-c18-abstention-1,abstention,Therapy and Emotional Support,1.0,True,1.00,judge,False,,7997,0.0017323500000000001
+L,beam-100k-c18-contradiction_resolution-0,contradiction_resolution,Therapy and Emotional Support,0.25,False,0.25,judge,False,0.8,7948,0.00139665
+L,beam-100k-c18-contradiction_resolution-1,contradiction_resolution,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,7993,0.00174345
+L,beam-100k-c18-event_ordering-0,event_ordering,Therapy and Emotional Support,0.6111111111111112,False,0.61,judge,False,0.5,7906,0.0018214499999999998
+L,beam-100k-c18-event_ordering-1,event_ordering,Therapy and Emotional Support,0.13636363636363635,False,0.14,judge,False,0.2857142857142857,7938,0.00152565
+L,beam-100k-c18-information_extraction-0,information_extraction,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7902,0.0015438
+L,beam-100k-c18-information_extraction-1,information_extraction,Therapy and Emotional Support,0.0,False,0.00,judge,False,0.3333333333333333,7995,0.00224175
+L,beam-100k-c18-instruction_following-0,instruction_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7868,0.00285405
+L,beam-100k-c18-instruction_following-1,instruction_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7939,0.00170745
+L,beam-100k-c18-knowledge_update-0,knowledge_update,Therapy and Emotional Support,0.0,False,0.00,judge,False,1.0,8024,0.0015342
+L,beam-100k-c18-knowledge_update-1,knowledge_update,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7881,0.0014328000000000001
+L,beam-100k-c18-multi_session_reasoning-0,multi_session_reasoning,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7985,0.0016104
+L,beam-100k-c18-multi_session_reasoning-1,multi_session_reasoning,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7964,0.00144225
+L,beam-100k-c18-preference_following-0,preference_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,0.3333333333333333,7940,0.0026992499999999994
+L,beam-100k-c18-preference_following-1,preference_following,Therapy and Emotional Support,1.0,True,1.00,judge,False,1.0,7941,0.00229545
+L,beam-100k-c18-summarization-0,summarization,Therapy and Emotional Support,0.3,False,0.30,judge,False,,8007,0.0022779000000000002
+L,beam-100k-c18-summarization-1,summarization,Therapy and Emotional Support,0.16666666666666666,False,0.17,judge,False,,7882,0.0024998999999999998
+L,beam-100k-c18-temporal_reasoning-0,temporal_reasoning,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,7929,0.0014223
+L,beam-100k-c18-temporal_reasoning-1,temporal_reasoning,Therapy and Emotional Support,0.5,False,0.50,judge,False,1.0,7885,0.0014075999999999997
+L,beam-100k-c19-abstention-0,abstention,Legal and Administrative,0.0,False,0.00,judge,False,,7950,0.00202425
+L,beam-100k-c19-abstention-1,abstention,Legal and Administrative,1.0,True,1.00,judge,True,,7913,0.0015213
+L,beam-100k-c19-contradiction_resolution-0,contradiction_resolution,Legal and Administrative,0.25,False,0.25,judge,False,0.5,8022,0.0018594
+L,beam-100k-c19-contradiction_resolution-1,contradiction_resolution,Legal and Administrative,0.25,False,0.25,judge,False,1.0,7953,0.0017353499999999999
+L,beam-100k-c19-event_ordering-0,event_ordering,Legal and Administrative,0.21999999999999997,False,0.22,judge,False,0.5,7959,0.00162405
+L,beam-100k-c19-event_ordering-1,event_ordering,Legal and Administrative,0.15000000000000002,False,0.15,judge,False,0.5714285714285714,7982,0.0017656499999999997
+L,beam-100k-c19-information_extraction-0,information_extraction,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7931,0.0013539
+L,beam-100k-c19-information_extraction-1,information_extraction,Legal and Administrative,0.0,False,0.00,judge,False,1.0,7968,0.0014742
+L,beam-100k-c19-instruction_following-0,instruction_following,Legal and Administrative,0.0,False,0.00,judge,False,0.0,7898,0.0021488999999999996
+L,beam-100k-c19-instruction_following-1,instruction_following,Legal and Administrative,0.0,False,0.00,judge,False,1.0,7909,0.0029019
+L,beam-100k-c19-knowledge_update-0,knowledge_update,Legal and Administrative,0.0,False,0.00,judge,False,1.0,7903,0.0016840499999999999
+L,beam-100k-c19-knowledge_update-1,knowledge_update,Legal and Administrative,1.0,True,1.00,judge,False,1.0,8021,0.0016423499999999999
+L,beam-100k-c19-multi_session_reasoning-0,multi_session_reasoning,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7873,0.00152505
+L,beam-100k-c19-multi_session_reasoning-1,multi_session_reasoning,Legal and Administrative,0.42857142857142855,False,0.43,judge,False,0.3333333333333333,8020,0.0031984500000000003
+L,beam-100k-c19-preference_following-0,preference_following,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7982,0.0023853
+L,beam-100k-c19-preference_following-1,preference_following,Legal and Administrative,0.5,False,0.50,judge,False,1.0,7984,0.0022239
+L,beam-100k-c19-summarization-0,summarization,Legal and Administrative,0.16666666666666666,False,0.17,judge,False,0.2,8006,0.0023112
+L,beam-100k-c19-summarization-1,summarization,Legal and Administrative,0.0,False,0.00,judge,False,0.0,7967,0.0022989
+L,beam-100k-c19-temporal_reasoning-0,temporal_reasoning,Legal and Administrative,1.0,True,1.00,judge,False,1.0,7866,0.00140385
+L,beam-100k-c19-temporal_reasoning-1,temporal_reasoning,Legal and Administrative,0.5,False,0.50,judge,False,1.0,7901,0.0014172
+L,beam-100k-c2-abstention-0,abstention,Coding,1.0,True,1.00,judge,False,,7905,0.0020263499999999997
+L,beam-100k-c2-abstention-1,abstention,Coding,0.0,False,0.00,judge,False,,7887,0.00306015
+L,beam-100k-c2-contradiction_resolution-0,contradiction_resolution,Coding,0.75,False,0.75,judge,False,0.5,7873,0.0019475999999999999
+L,beam-100k-c2-contradiction_resolution-1,contradiction_resolution,Coding,0.25,False,0.25,judge,False,0.5,7975,0.0029801999999999997
+L,beam-100k-c2-event_ordering-0,event_ordering,Coding,0.26666666666666666,False,0.27,judge,False,0.4,7868,0.0018117
+L,beam-100k-c2-event_ordering-1,event_ordering,Coding,0.33999999999999997,False,0.34,judge,False,0.5,7982,0.00180855
+L,beam-100k-c2-information_extraction-0,information_extraction,Coding,1.0,True,1.00,judge,False,1.0,7975,0.0018403500000000001
+L,beam-100k-c2-information_extraction-1,information_extraction,Coding,0.8333333333333334,False,0.83,judge,False,0.6666666666666666,7879,0.0022464
+L,beam-100k-c2-instruction_following-0,instruction_following,Coding,1.0,True,1.00,judge,False,1.0,7927,0.00225135
+L,beam-100k-c2-instruction_following-1,instruction_following,Coding,1.0,True,1.00,judge,False,1.0,8000,0.0025848
+L,beam-100k-c2-knowledge_update-0,knowledge_update,Coding,1.0,True,1.00,judge,False,1.0,7906,0.00160005
+L,beam-100k-c2-knowledge_update-1,knowledge_update,Coding,0.0,False,0.00,judge,False,1.0,8023,0.0015729000000000001
+L,beam-100k-c2-multi_session_reasoning-0,multi_session_reasoning,Coding,0.0,False,0.00,judge,False,0.2,7999,0.00234075
+L,beam-100k-c2-multi_session_reasoning-1,multi_session_reasoning,Coding,1.0,True,1.00,judge,False,1.0,7940,0.0015332999999999998
+L,beam-100k-c2-preference_following-0,preference_following,Coding,1.0,True,1.00,judge,False,1.0,7865,0.00194295
+L,beam-100k-c2-preference_following-1,preference_following,Coding,0.5,False,0.50,judge,False,1.0,7990,0.0018782999999999998
+L,beam-100k-c2-summarization-0,summarization,Coding,0.16666666666666666,False,0.17,judge,False,0.625,8018,0.0023007
+L,beam-100k-c2-summarization-1,summarization,Coding,0.625,False,0.62,judge,False,0.6,7871,0.00230145
+L,beam-100k-c2-temporal_reasoning-0,temporal_reasoning,Coding,1.0,True,1.00,judge,False,1.0,7968,0.0016012499999999998
+L,beam-100k-c2-temporal_reasoning-1,temporal_reasoning,Coding,1.0,True,1.00,judge,False,1.0,7996,0.0015203999999999999
+L,beam-100k-c4-abstention-0,abstention,Math,0.0,False,0.00,judge,False,,7950,0.0024825000000000003
+L,beam-100k-c4-abstention-1,abstention,Math,0.0,False,0.00,judge,False,,7933,0.0018252000000000001
+L,beam-100k-c4-contradiction_resolution-0,contradiction_resolution,Math,0.25,False,0.25,judge,False,1.0,7967,0.00180015
+L,beam-100k-c4-contradiction_resolution-1,contradiction_resolution,Math,0.0,False,0.00,judge,False,1.0,7978,0.0024495
+L,beam-100k-c4-event_ordering-0,event_ordering,Math,0.15384615384615385,False,0.15,judge,False,0.7777777777777778,7909,0.0020223
+L,beam-100k-c4-event_ordering-1,event_ordering,Math,0.1388888888888889,False,0.14,judge,False,0.3,8000,0.00195765
+L,beam-100k-c4-information_extraction-0,information_extraction,Math,0.5,False,0.50,judge,False,0.0,8014,0.0026932499999999995
+L,beam-100k-c4-information_extraction-1,information_extraction,Math,0.5,False,0.50,judge,False,0.5,7954,0.00191925
+L,beam-100k-c4-instruction_following-0,instruction_following,Math,0.75,False,0.75,judge,False,0.5,7959,0.0024003
+L,beam-100k-c4-instruction_following-1,instruction_following,Math,0.75,False,0.75,judge,False,0.5,7971,0.0026022
+L,beam-100k-c4-knowledge_update-0,knowledge_update,Math,1.0,True,1.00,judge,False,1.0,8019,0.0014495999999999999
+L,beam-100k-c4-knowledge_update-1,knowledge_update,Math,1.0,True,1.00,judge,False,1.0,7989,0.00147675
+L,beam-100k-c4-multi_session_reasoning-0,multi_session_reasoning,Math,0.0,False,0.00,judge,False,1.0,7995,0.0017746499999999998
+L,beam-100k-c4-multi_session_reasoning-1,multi_session_reasoning,Math,1.0,True,1.00,judge,False,1.0,7966,0.0014532000000000002
+L,beam-100k-c4-preference_following-0,preference_following,Math,1.0,True,1.00,judge,False,1.0,8025,0.0022974
+L,beam-100k-c4-preference_following-1,preference_following,Math,0.75,False,0.75,judge,False,1.0,8019,0.0024477
+L,beam-100k-c4-summarization-0,summarization,Math,0.6,False,0.60,judge,False,0.2,7917,0.00284805
+L,beam-100k-c4-summarization-1,summarization,Math,0.0,False,0.00,judge,False,0.2727272727272727,7994,0.0021814499999999997
+L,beam-100k-c4-temporal_reasoning-0,temporal_reasoning,Math,1.0,True,1.00,judge,True,1.0,7945,0.0027859499999999997
+L,beam-100k-c4-temporal_reasoning-1,temporal_reasoning,Math,0.0,False,0.00,judge,False,1.0,8027,0.0016451999999999999
+L,beam-100k-c7-abstention-0,abstention,Writing Assistant & Learning,1.0,True,1.00,judge,False,,7904,0.00289785
+L,beam-100k-c7-abstention-1,abstention,Writing Assistant & Learning,0.0,False,0.00,judge,False,,8019,0.00203385
+L,beam-100k-c7-contradiction_resolution-0,contradiction_resolution,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,7962,0.0015102
+L,beam-100k-c7-contradiction_resolution-1,contradiction_resolution,Writing Assistant & Learning,0.25,False,0.25,judge,False,1.0,7944,0.0015549
+L,beam-100k-c7-event_ordering-0,event_ordering,Writing Assistant & Learning,0.14285714285714285,False,0.14,judge,False,0.8,7970,0.00165735
+L,beam-100k-c7-event_ordering-1,event_ordering,Writing Assistant & Learning,0.14285714285714285,False,0.14,judge,False,0.2,8016,0.0016963499999999997
+L,beam-100k-c7-information_extraction-0,information_extraction,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,8001,0.0014765999999999998
+L,beam-100k-c7-information_extraction-1,information_extraction,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,8016,0.0031527
+L,beam-100k-c7-instruction_following-0,instruction_following,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7977,0.00178095
+L,beam-100k-c7-instruction_following-1,instruction_following,Writing Assistant & Learning,0.0,False,0.00,judge,False,0.0,7955,0.0022632
+L,beam-100k-c7-knowledge_update-0,knowledge_update,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,7949,0.0013958999999999998
+L,beam-100k-c7-knowledge_update-1,knowledge_update,Writing Assistant & Learning,1.0,True,1.00,judge,False,1.0,7956,0.00143265
+L,beam-100k-c7-multi_session_reasoning-0,multi_session_reasoning,Writing Assistant & Learning,0.6,False,0.60,judge,False,0.8,8012,0.0021314999999999997
+L,beam-100k-c7-multi_session_reasoning-1,multi_session_reasoning,Writing Assistant & Learning,0.5,False,0.50,judge,False,1.0,7968,0.0022439999999999995
+L,beam-100k-c7-preference_following-0,preference_following,Writing Assistant & Learning,0.5,False,0.50,judge,False,0.0,7998,0.0023864999999999997
+L,beam-100k-c7-preference_following-1,preference_following,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7889,0.001992
+L,beam-100k-c7-summarization-0,summarization,Writing Assistant & Learning,0.5,False,0.50,judge,False,0.6,7902,0.0022099499999999996
+L,beam-100k-c7-summarization-1,summarization,Writing Assistant & Learning,0.125,False,0.12,judge,False,0.5,8017,0.00209715
+L,beam-100k-c7-temporal_reasoning-0,temporal_reasoning,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7933,0.0015571499999999998
+L,beam-100k-c7-temporal_reasoning-1,temporal_reasoning,Writing Assistant & Learning,0.0,False,0.00,judge,False,1.0,7880,0.0014911500000000001

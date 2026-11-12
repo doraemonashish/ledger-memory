@@ -1,0 +1,211 @@
+{
+  "name": "stress_test",
+  "config": {
+    "dataset": "data/stress/test.json",
+    "manifest_key": null,
+    "subset": null,
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/stress",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B2",
+        "type": "recency"
+      },
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B6",
+        "type": "overwrite"
+      },
+      {
+        "name": "L",
+        "type": "ledger"
+      },
+      {
+        "name": "L-supersession",
+        "type": "ledger",
+        "overrides": {
+          "use_supersession": false
+        }
+      },
+      {
+        "name": "L-provenance",
+        "type": "ledger",
+        "overrides": {
+          "use_provenance": false
+        }
+      },
+      {
+        "name": "L-time",
+        "type": "ledger",
+        "overrides": {
+          "use_time": false
+        }
+      },
+      {
+        "name": "O",
+        "type": "oracle",
+        "unbudgeted": true
+      }
+    ],
+    "report": "grouped",
+    "name": "stress_test",
+    "split": "all",
+    "seed_store_dir": "stores/longmemeval_s",
+    "scorer": "exact",
+    "groups": [
+      "family",
+      "cell"
+    ],
+    "score_name": "Correct",
+    "about": "Each question sits on a real LongMemEval history (about 115K tokens) with a few written sessions added, separated and followed by real sessions from other histories. The right answer and the typical wrong answers are known from the template, so most answers are scored by rule. Within a family the same history is used at every level, so a change along a row is the effect of the level. O is the reader given exactly the written sessions: what reading alone achieves when retrieval is perfect.\n",
+    "freeze_tag": "hard-frozen",
+    "predictions": [
+      {
+        "text": "The items are answerable: the reader given only the written sessions scores 90 or more",
+        "a": "O",
+        "op": ">=",
+        "value": 90
+      },
+      {
+        "text": "Recency alone fails (15 or less): the written sessions are not the newest",
+        "a": "B2",
+        "op": "<=",
+        "value": 15
+      },
+      {
+        "text": "Value now: Ledger loses at most 15 points going from 1 change to 7",
+        "a": "L",
+        "where": {
+          "cell": "now k=8"
+        },
+        "minus_where": {
+          "cell": "now k=2"
+        },
+        "op": ">=",
+        "value": -15
+      },
+      {
+        "text": "Value now after 7 changes: supersession status is worth 5 points or more to Ledger",
+        "a": "L",
+        "b": "L-supersession",
+        "where": {
+          "cell": "now k=8"
+        },
+        "op": ">=",
+        "value": 5
+      },
+      {
+        "text": "Value on an earlier date: the overwrite baseline stays below 40 (it hides the earlier values)",
+        "a": "B6",
+        "where": {
+          "ask": "on a date"
+        },
+        "op": "<",
+        "value": 40
+      },
+      {
+        "text": "Value on an earlier date: Ledger is 20 points or more above the overwrite baseline",
+        "a": "L",
+        "b": "B6",
+        "where": {
+          "ask": "on a date"
+        },
+        "op": ">=",
+        "value": 20
+      },
+      {
+        "text": "Pasted messages: Ledger scores 85 or more whatever their number",
+        "a": "L",
+        "where": {
+          "family": "injected"
+        },
+        "op": ">=",
+        "value": 85
+      },
+      {
+        "text": "Pasted messages: Ledger is at least level with hybrid retrieval",
+        "a": "L",
+        "b": "B4",
+        "where": {
+          "family": "injected"
+        },
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "Look-alikes: Ledger loses at most 15 points going from 0 to 5 other people",
+        "a": "L",
+        "where": {
+          "cell": "5 others"
+        },
+        "minus_where": {
+          "cell": "0 others"
+        },
+        "op": ">=",
+        "value": -15
+      },
+      {
+        "text": "Counting: Ledger at 8 occurrences is 10 points or more below 2 occurrences",
+        "a": "L",
+        "where": {
+          "family": "count",
+          "level": 8
+        },
+        "minus_where": {
+          "family": "count",
+          "level": 2
+        },
+        "op": "<=",
+        "value": -10
+      },
+      {
+        "text": "Two steps: hybrid retrieval is 10 points or more lower when a step changed than when nothing changed",
+        "a": "B4",
+        "where": {
+          "cell": "first step changed"
+        },
+        "minus_where": {
+          "cell": "no change"
+        },
+        "op": "<=",
+        "value": -10
+      }
+    ]
+  },
+  "git_sha": "8403600bd0f9a137a6a11f53b034833471eebffc",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "835a9d3c3712",
+    "B6": "d0059ef11d1d",
+    "L": "c24a18fd8058",
+    "O": "3e4dc52fa32e"
+  },
+  "n_questions": 168,
+  "started_at": 1794469583.8669467
+}
