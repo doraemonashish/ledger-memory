@@ -60,20 +60,20 @@
       "diff": 8.0,
       "won": 20,
       "lost": 8,
-      "p": 0.03569813817739487
+      "p": 0.035698
     }
   },
   "ablation_transfer": {
     "rows": [
       [
         "L-analysis",
-        6.000000000000005,
+        6.0,
         0.0
       ],
       [
         "L-facts",
         -30.0,
-        -11.333333333333329
+        -11.333333
       ],
       [
         "L-lexical",
@@ -82,8 +82,8 @@
       ],
       [
         "L-notes",
-        -9.999999999999998,
-        -1.9999999999999907
+        -10.0,
+        -2.0
       ],
       [
         "L-programs",
@@ -92,28 +92,28 @@
       ],
       [
         "L-provenance",
-        -4.0000000000000036,
-        2.0000000000000018
+        -4.0,
+        2.0
       ],
       [
         "L-supersession",
         0.0,
-        2.0000000000000018
+        2.0
       ],
       [
         "L-time",
-        -4.0000000000000036,
-        -0.6666666666666599
+        -4.0,
+        -0.666667
       ],
       [
         "L-verifier",
         0.0,
-        2.0000000000000018
+        2.0
       ]
     ],
     "sign_agree": 5,
-    "corr": 0.9155200573644027,
-    "corr_without_facts": 0.4138440680608159
+    "corr": 0.91552,
+    "corr_without_facts": 0.413844
   },
   "dates_change": {
     "development pool (dev + dev2)": {
@@ -121,105 +121,105 @@
       "diff": 4.0,
       "won": 10,
       "lost": 4,
-      "p": 0.1795654296875
+      "p": 0.179565
     },
     "test2 (frozen, run once)": {
       "n": 150,
-      "diff": -1.3333333333333333,
+      "diff": -1.333333,
       "won": 4,
       "lost": 6,
-      "p": 0.75390625
+      "p": 0.753906
     },
     "first test set": {
       "n": 150,
-      "diff": 1.3333333333333333,
+      "diff": 1.333333,
       "won": 6,
       "lost": 4,
-      "p": 0.75390625
+      "p": 0.753906
     }
   },
   "judge": {
     "n": 100,
     "agreement": 0.97,
-    "gap_mini": -8.999999999999996,
-    "gap_4o": -3.0000000000000027
+    "gap_mini": -9.0,
+    "gap_4o": -3.0
   },
   "subset_choice": [
     {
       "held_out": "system",
       "k": 20,
-      "chosen": 3.532352373112041,
-      "random": 3.746877042077851,
-      "chosen_raw": 22.3921568627451,
-      "order_chosen": 0.9382716049382716,
-      "order_random": 0.851028806584362
+      "chosen": 3.532352,
+      "random": 3.746877,
+      "chosen_raw": 22.392157,
+      "order_chosen": 0.938272,
+      "order_random": 0.851029
     },
     {
       "held_out": "system",
       "k": 30,
-      "chosen": 2.2286579757942295,
-      "random": 3.1090239950852943,
-      "chosen_raw": 23.372549019607842,
-      "order_chosen": 0.9753086419753086,
-      "order_random": 0.9016460905349793
+      "chosen": 2.228658,
+      "random": 3.109024,
+      "chosen_raw": 23.372549,
+      "order_chosen": 0.975309,
+      "order_random": 0.901646
     },
     {
       "held_out": "system",
       "k": 50,
-      "chosen": 1.5803854974343896,
-      "random": 2.468089081726145,
-      "chosen_raw": 15.92156862745098,
-      "order_chosen": 0.9382716049382716,
-      "order_random": 0.9436213991769549
+      "chosen": 1.580385,
+      "random": 2.468089,
+      "chosen_raw": 15.921569,
+      "order_chosen": 0.938272,
+      "order_random": 0.943621
     },
     {
       "held_out": "system",
       "k": 80,
-      "chosen": 0.994115896088645,
-      "random": 1.6806041803790126,
-      "chosen_raw": 12.31862745098039,
-      "order_chosen": 0.9629629629629629,
-      "order_random": 0.9888888888888889
+      "chosen": 0.994116,
+      "random": 1.680604,
+      "chosen_raw": 12.318627,
+      "order_chosen": 0.962963,
+      "order_random": 0.988889
     },
     {
       "held_out": "family",
       "k": 20,
-      "chosen": 3.434412062697425,
-      "random": 4.719002553290093,
-      "chosen_raw": 12.392156862745097,
-      "order_chosen": 0.8888888888888888,
-      "order_random": 0.751028806584362
+      "chosen": 3.434412,
+      "random": 4.719003,
+      "chosen_raw": 12.392157,
+      "order_chosen": 0.888889,
+      "order_random": 0.751029
     },
     {
       "held_out": "family",
       "k": 30,
-      "chosen": 3.41400567765641,
-      "random": 4.427927478015098,
-      "chosen_raw": 12.470588235294118,
-      "order_chosen": 0.8395061728395061,
-      "order_random": 0.7987654320987654
+      "chosen": 3.414006,
+      "random": 4.427927,
+      "chosen_raw": 12.470588,
+      "order_chosen": 0.839506,
+      "order_random": 0.798765
     },
     {
       "held_out": "family",
       "k": 50,
-      "chosen": 1.8928600669950855,
-      "random": 3.2384581565984942,
-      "chosen_raw": 14.392156862745098,
-      "order_chosen": 0.9382716049382716,
-      "order_random": 0.937037037037037
+      "chosen": 1.89286,
+      "random": 3.238458,
+      "chosen_raw": 14.392157,
+      "order_chosen": 0.938272,
+      "order_random": 0.937037
     },
     {
       "held_out": "family",
       "k": 80,
-      "chosen": 1.284566066655453,
-      "random": 2.8800905484856405,
-      "chosen_raw": 9.818627450980392,
-      "order_chosen": 0.9876543209876543,
-      "order_random": 0.9592592592592591
+      "chosen": 1.284566,
+      "random": 2.880091,
+      "chosen_raw": 9.818627,
+      "order_chosen": 0.987654,
+      "order_random": 0.959259
     }
   ],
   "power": {
-    "discordant_share": 0.18666666666666668,
+    "discordant_share": 0.186667,
     "n_for_points": [
       [
         3,

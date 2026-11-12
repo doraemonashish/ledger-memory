@@ -65,6 +65,20 @@ def paired(a: dict[str, bool], b: dict[str, bool]) -> dict:
     return {"n": len(ids), "diff": 100 * (n10 - n01) / len(ids), "won": n10, "lost": n01, "p": p}
 
 
+def _rounded(x):
+    """Floats to 6 decimals: the least-squares fits differ in the last digits between
+    machines, and the file should not."""
+    if isinstance(x, float):
+        return round(x, 6)
+    if isinstance(x, dict):
+        return {k: _rounded(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_rounded(v) for v in x]
+    if isinstance(x, np.generic):
+        return _rounded(x.item())
+    return x
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     qtype = {q.qid: q.stratum for q in load_longmemeval(ROOT / "data/raw/longmemeval_s_cleaned.json")}
@@ -297,8 +311,8 @@ def main() -> None:
            "most stress answers are scored by rule, so the judge's influence is reported "
            "(`Scored by rule %`)."]
     (OUT / "README.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
-    (OUT / "metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n",
-                                      encoding="utf-8", newline="\n")
+    (OUT / "metrics.json").write_text(json.dumps(_rounded(metrics), indent=2, default=float)
+                                      + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {OUT / 'README.md'}")
 
 

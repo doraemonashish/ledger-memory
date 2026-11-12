@@ -254,3 +254,24 @@ def test_check_predictions_forms():
 def test_paired_permutation_binary_is_mcnemar():
     assert paired_permutation_p([1, 1, 1, 1, 1, 1, 0, 0]) == pytest.approx(2 * 0.5 ** 6)
     assert paired_permutation_p([0, 0]) == 1.0
+
+
+def test_generated_data_does_not_depend_on_the_tokenizer(monkeypatch):
+    """Data files are pinned by hash, so their contents must not change with whether the
+    exact tokenizer is available (it was not in one environment and was in another)."""
+    import ledger.tokens as tok
+
+    ctx = "Here is a list of facts:\n" + "".join(
+        f"{i}. The capital of Country{i % 7} is City{i}.\n" for i in range(60))
+    rows = [{"context": ctx, "metadata": {"source": "factconsolidation_sh_6k",
+                                           "qa_pair_ids": ["a"]},
+             "questions": ["What is the capital of Country1?"], "answers": [["City57"]]}]
+    plain = A.fc_convert(rows, chunk_tokens=100)
+
+    class OnePerChar:
+        def encode(self, text, disallowed_special=()):
+            return list(text)
+
+    monkeypatch.setattr(tok, "_enc", OnePerChar())
+    assert tok.count_tokens("abcd") == 4
+    assert A.fc_convert(rows, chunk_tokens=100) == plain

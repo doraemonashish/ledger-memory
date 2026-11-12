@@ -294,3 +294,22 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   Cost from exact token counts: about $6.00 for the build sets and one run of each test,
   at most $7.00, so a few systems wait for more credits.
   Not run with a real model yet.
+
+## 2026-11-12
+
+- The build runs worked on the first try for the stress tests and BEAM. FactConsolidation
+  refused to start: the file converted on my laptop had a different hash from the pinned
+  one. Cause: the conversion cut facts into chunks by token count, and the token counter
+  falls back to a 4-characters-per-token estimate when tiktoken's encoding can't be
+  downloaded. The pinned files were made where it couldn't; my laptop has it, so the chunks
+  came out 13 instead of 14. Data generation now always uses the estimate (FactConsolidation
+  chunks and the stress-test filler sizes), so the files are the same everywhere; a test
+  checks this with a deliberately wrong tokenizer. The committed files did not change.
+- `make valset` changed the last digits of a few least-squares results on Windows. The
+  metrics file now rounds to 6 decimals.
+- Build-set reading, before freezing: the stress items behave as designed (recency 9.5%,
+  overwrite baseline 50%, Ledger 83%, retrieval 79%); "value on an earlier date" is hard
+  even for the reader given exactly the right sessions. On BEAM's build conversation, one
+  knowledge-update gold answer (1,350 words a week) is stale: the conversation states a
+  newer target (1,800) four months later, and both systems answered that. Kept as is;
+  scoring follows the benchmark's labels. Nothing was changed in Ledger or the predictions.

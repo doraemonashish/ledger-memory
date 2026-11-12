@@ -20,6 +20,13 @@ from datetime import datetime, timedelta
 
 from ledger.tokens import count_tokens
 
+
+def approx_tokens(text: str) -> int:
+    """Token estimate used to SIZE data (4 characters per token). The converted files must
+    come out byte for byte the same on every machine, and the exact tokenizer is not
+    always available (count_tokens falls back to this same estimate without it)."""
+    return max(1, (len(text) + 3) // 4) if text else 0
+
 # ===================================================================== FactConsolidation
 # The facts are MQuAKE sentence templates. A fact is prefix + subject + middle + value.
 _FC_PRE = [
@@ -98,7 +105,8 @@ def fc_keys(facts: list[tuple[int, str]]) -> "OrderedDict[tuple[str, str], list[
 def fc_convert(rows: list[dict], chunk_tokens: int = 512, start: str = "2024-01-01") -> dict:
     """rows: the eight Conflict_Resolution rows. One history per length (the single-hop
     and multi-hop rows of a length hold the same facts). The facts are cut into chunks of
-    about `chunk_tokens` tokens, the chunk size MemoryAgentBench uses for this task; each
+    about `chunk_tokens` tokens (estimated as 4 characters per token, so the file is the
+    same on every machine), the chunk size MemoryAgentBench uses for this task; each
     chunk is one session, one session per day, so dates rise with the fact numbers."""
     histories: dict[str, dict] = {}
     questions: list[dict] = []
@@ -119,7 +127,7 @@ def fc_convert(rows: list[dict], chunk_tokens: int = 512, start: str = "2024-01-
             chunks, cur, cur_tok = [], [], 0
             for n, text in facts:
                 line = f"{n}. {text}"
-                t = count_tokens(line) + 1
+                t = approx_tokens(line) + 1
                 if cur and cur_tok + t > chunk_tokens:
                     chunks.append(cur)
                     cur, cur_tok = [], 0

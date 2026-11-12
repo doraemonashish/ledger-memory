@@ -30,8 +30,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from ledger.tokens import count_tokens
-
+from .adapters import approx_tokens
 from .data import Question
 
 FAMILIES = ["chain", "correction", "injected", "lookalike", "count", "twohop"]
@@ -332,6 +331,8 @@ _CODE = {"chain": "ch", "correction": "cr", "injected": "in", "lookalike": "lk",
 
 
 # ------------------------------------------------------------------ helpers
+# Sizes are estimated as 4 characters per token (adapters.approx_tokens), so the generated
+# files are the same on every machine whether or not the exact tokenizer is available.
 TAIL_TOKENS = 10_000        # real sessions placed after the last written one
 FILLER_TOKENS = (500, 3500)
 
@@ -409,7 +410,7 @@ class Fillers:
                     continue
                 seen.add(s.source_id)
                 text = "\n".join(t.content for t in s.turns)
-                n = count_tokens(text)
+                n = approx_tokens(text)
                 if FILLER_TOKENS[0] <= n <= FILLER_TOKENS[1] and len(s.turns) >= 2:
                     self.pool.append((s.source_id, q.qid, n, text.lower()))
 
