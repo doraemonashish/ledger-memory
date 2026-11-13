@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .tokens import truncate_tokens
+from .tokens import count_tokens, truncate_tokens
 
 if TYPE_CHECKING:
     from .llm import LLMClient
@@ -106,11 +106,24 @@ class OpenAIEmbedder:
             return np.zeros((0, self.dim), dtype=np.float32)
         out = []
         extra = {"dimensions": self.dimensions} if self.dimensions else {}
-        for i in range(0, len(texts), 256):
-            batch = [truncate_tokens(t, 8000, marker="") or " " for t in texts[i:i + 256]]
-            resp = self._client.embeddings.create(model=self.model, input=batch, **extra)
-            out.extend(d.embedding for d in resp.data)
+        # At most 256 inputs and about 250k tokens a request (the API caps a request at
+        # 300k tokens and an input at 8,191).
+        batch, used = [], 0
+        for t in texts:
+            t = truncate_tokens(t, 8000, marker="") or " "
+            n = count_tokens(t)
+            if batch and (len(batch) == 256 or used + n > 250_000):
+                out.extend(self._call(batch, extra))
+                batch, used = [], 0
+            batch.append(t)
+            used += n
+        if batch:
+            out.extend(self._call(batch, extra))
         return _normalize(np.asarray(out, dtype=np.float32))
+
+    def _call(self, batch: list[str], extra: dict) -> list[list[float]]:
+        resp = self._client.embeddings.create(model=self.model, input=batch, **extra)
+        return [d.embedding for d in resp.data]
 
 
 class CachedEmbedder:
