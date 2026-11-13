@@ -1209,3 +1209,17 @@ attached to an unrelated fact); 48 of 100 FactConsolidation single-hop questions
 right; and none of the 100 multi-hop questions (every chain left a word unexplained, so it
 declined rather than guess). The thresholds are fixed with e5 by the calibration script
 before any development run.
+
+**Calibration with e5** (build sets only, no model call; `results/sleep_calibration/
+e5-small-v2.md`). Precision held at 94-100% over the whole grid; coverage rose as the slot
+threshold went up (looser slots merge unrelated keys, and the graph then declines). The
+chosen setting, slot 0.92, fast 0.80, margin 0.05, answered 34 of the 102 build questions,
+33 right: stress chains 7 of 12 answered (all right), two-hop 4 of 6, injected claims 6 of
+6, look-alikes 3 of 6, corrections 4 of 6 (one wrong), counts none; FactConsolidation
+single-hop 10 of 30, multi-hop none. The one wrong answer was the coworking withdrawal: the
+extractor had linked "given up coworking" to "5 years of work experience at ___", and the
+withdrawal followed the link. A withdrawal now moves to the one-value slot that shares more
+of its words (at least two), together with what the same message said alongside it; with
+the hash stand-in that question is now declined and nothing else changed (stress 25
+answered, 24 right; the wrong one, the vet chain, was right with e5). The LS systems run
+with the fast path at this setting.

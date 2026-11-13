@@ -412,3 +412,17 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   question", which depends on the embedder. Now each hop must explain a question word the
   chain left open ("building", "office"), with a small table of relation words that mean
   the same ("birthplace" and "born"). Multi-hop FactConsolidation still declines every time.
+
+## 2026-11-13 (evening)
+
+- e5 calibration: 33 of 34 graph answers right on the build sets, a third of the questions
+  answered. Coverage grows with a stricter slot threshold, which surprised me; looser slots
+  pull in keys that only look alike and the graph then declines.
+- The one miss: a stored link put "given up coworking" under "work experience at ABC
+  Corporation". Withdrawals were only re-anchored when nothing had attached them. They now
+  move when another one-value slot shares more of their words, and the raw re-read of the
+  same message ("works from home now and have no desk anywhere") moves with them; without
+  that, the raw sentence alone made the wrong slot look like the better match.
+- Both chosen thresholds sit at the edge of the grid (slot 0.92 highest, fast 0.80 lowest).
+  Left as is: the grid was set before the run, and widening it now would be tuning on 102
+  questions.

@@ -213,6 +213,23 @@ def test_withdrawn_values_are_not_current():
     assert G.version_on(s, "2023-06-05")["value"] == "Paper Mill Commons"
 
 
+def test_a_withdrawal_linked_to_another_attribute_joins_the_one_it_names():
+    rows = [fact("a", "The user has 5 years of work experience at ABC Corporation.",
+                 "2023-05-21", ["s1:t0"], sup="c"),
+            fact("b", "The user has started working from a coworking space called Paper Mill "
+                 "Commons.", "2023-06-04", ["s2:t0"]),
+            fact("c", "The user has given up coworking completely and now works from home.",
+                 "2023-06-12", ["s3:t0"])]
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.99,
+                      veto_tau=0.05), EMB.name)
+    home = next(s for s in g["slots"].values()
+                if any(v["value"] == "Paper Mill Commons" for v in s["versions"]))
+    assert home["state"] == "withdrawn" and G.version_on(home, None) is None
+    work = next(s for s in g["slots"].values()
+                if any(v["value"] == "ABC Corporation" for v in s["versions"]))
+    assert all("coworking" not in v["text"] for v in work["versions"])
+
+
 def test_a_chain_is_followed_only_while_it_explains_the_question():
     rows = [fact("a", "The user's thesis advisor is Professor Hugo Marchetti.", "2023-09-28",
                  ["s1:t0"], sup="b"),

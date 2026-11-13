@@ -105,7 +105,7 @@ def proj_key(proj: str, embedder_name: str) -> str:
 # Bumped whenever a change to the graph, the exam or the training changes what a sleep
 # produces: a store that slept under an older version sleeps again, and systems that sleep
 # get a new config hash (memeval.run), so their answers are not reused.
-SLEEP_VERSION = 3
+SLEEP_VERSION = 4
 
 
 def needs_sleep(store: Store, ns: str, proj: str, embedder_name: str) -> bool:

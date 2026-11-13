@@ -36,7 +36,7 @@ import numpy as np
 
 from .subjects import RELATIONS, fact_subject
 
-GRAPH_VERSION = 7
+GRAPH_VERSION = 8
 BLANK = "___"
 
 # A value is what follows the last of these words, or the last number or capitalised span.
@@ -99,7 +99,7 @@ def _base_verb(v: str) -> str:
 # on the build sets. (slot: two cloze keys are one slot; veto: an update link between keys
 # less similar than this is vetoed; fast: a question this close to a slot's question form
 # may be answered from the graph.)
-TAUS = {"e5-small-v2": {"slot": 0.90, "veto": 0.78, "fast": 0.90},
+TAUS = {"e5-small-v2": {"slot": 0.92, "veto": 0.78, "fast": 0.80},   # build-set calibration
         "text-embedding-3": {"slot": 0.72, "veto": 0.35, "fast": 0.62},
         "hash-512": {"slot": 0.70, "veto": 0.10, "fast": 0.60}}
 
@@ -765,6 +765,45 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
                                                     else 10**6, _fid_order(w["fid"])))
         fact_slot[v["fid"]] = home
         del slots[sid]
+    # The same holds when a stored link put the withdrawal under another attribute ("5
+    # years of work experience at ___" linked to "given up coworking"): it moves to the
+    # one-value slot that shares more of its words, if that slot shares at least two.
+    for sid in list(slots):
+        sl = slots.get(sid)
+        if sl is None or sl["entity"] != "user" or len(sl["versions"]) < 2:
+            continue
+        for v in list(sl["versions"][1:]):
+            if (v not in sl["versions"] or v["origin"] != "user"
+                    or not _GIVEN_UP.search(v["text"] or "")):
+                continue
+            ws = _words(v["text"]) - {"user", "completely", "anymore", "longer"}
+            # what the same message said alongside it ("... and I have no desk anywhere")
+            moving = [v] + [x for x in sl["versions"] if x is not v
+                            and set(x["src"]) & set(v["src"])
+                            and _WITHDRAWN.search(x["text"] or "")]
+            rest = [x for x in sl["versions"]
+                    if x not in moving and not _WITHDRAWN.search(x["text"] or "")]
+            if not rest:
+                continue
+            own = len(ws & set().union(*(_words(x["text"]) for x in rest)))
+            best, home = max(own, 1), None
+            for hid, h in slots.items():
+                if hid == sid or not h["functional"] or h["entity"] != "user":
+                    continue
+                if h["versions"][0]["date"] > v["date"]:
+                    continue
+                ov = len(ws & set().union(*(_words(x["text"]) for x in h["versions"])))
+                if ov > best:
+                    best, home = ov, hid
+            if home is None:
+                continue
+            for x in moving:
+                sl["versions"].remove(x)
+                slots[home]["versions"].append(x)
+                fact_slot[x["fid"]] = home
+            slots[home]["versions"].sort(key=lambda w: (w["date"], _turn_pos(w["src"]),
+                                                        w["pos"] if w.get("pos") is not None
+                                                        else 10**6, _fid_order(w["fid"])))
     attach_only = {x["fid"] for x in items if x.get("attach_only")}
     for sid in [k for k, sl in slots.items()                # unattached: not a fact
                 if len(sl["versions"]) == 1 and sl["versions"][0]["fid"] in attach_only]:
@@ -965,6 +1004,9 @@ def newer_mention(key: str, value: str, since: str, rounds: list[tuple[str, str]
 _WITHDRAWN = re.compile(r"\b(?:no longer|not anymore|isn't|is not|doesn't|does not|stopped|"
                         r"cancel(?:l)?ed|withdrawn|(?:gave|given|give) (?:it |that |\w+ \w+ )?up|"
                         r"no \w+(?: \w+)? (?:anywhere|anymore|any more))\b", re.I)
+# Only an explicit ending moves a fact out of the slot a link put it in.
+_GIVEN_UP = re.compile(r"\b(?:no longer|stopped|quit|cancel(?:l)?ed|"
+                       r"(?:gave|given|give) (?:it |that |\w+ )?up)\b", re.I)
 _Q_STOP = _KEY_STOP | {"which", "what", "who", "whom", "where", "when", "how", "do", "does",
                        "did", "go", "goes", "going", "now", "currently", "today", "my", "i", "me",
                        "am", "be", "that", "this", "there", "these", "those", "it", "its",
