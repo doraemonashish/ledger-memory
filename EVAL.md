@@ -1295,3 +1295,29 @@ questions from the graph, all right, with the same thresholds. Development (stre
 model): 18 of 24 at first, every miss an undercount ("I took the sleeper train to Altamira
 for work again" never says "trip"; "won" against "win"); with half the words required when
 the question names something, and irregular past tenses mapped, 24 of 24.
+
+**Belief maintenance (14 Nov).** A fact can end without being contradicted: the user ends
+what it rests on. After consolidation the sleep closes a user's slot when a later statement
+of theirs ends it, with the ending as the statement's own verb ("The user has stopped
+consulting", "The user's book club has stopped meeting"; not "Since the user graduated
+..."): the slot that statement fits best (the thing named after the verb, then the share of
+attribute words), roles that exist only through what ended ("the Spanish tutor" when the
+Spanish lessons stop, "the consulting client"), and what rests on a home the user left
+("the property manager for my flat" after "bought a house and moved out"); a slot whose own
+latest entry ends it ("left the running club") closes too. A statement that also starts
+something is an update, a re-read copy of a used ending closes nothing more, and a slot
+restated afterwards stays open. Development withdrawal questions: 9 of 10 slots now closed
+(4 before), the graph's one wrong answer among them ("Daniel Okafor" for a flat the user
+left) is gone; the tenth has no slot (the book club's pick is an event). Across the 36
+build histories it closes nothing else, and no build answer changed.
+
+**Certified answers (14 Nov).** The rule "at least 90% right on at least 5 build answers"
+is replaced by Learn-then-Test: each setting is the hypothesis "its error rate is above
+10%", with the exact binomial p-value of the errors seen on the build sets (undecided
+answers count as errors), tested in one order fixed in advance (fast tau, then slot tau,
+strictest first) at 5%, stopping at the first failure. Certified: slot 0.92, fast 0.88,
+36 of 102 build questions answered, none wrong, p = 0.023, error bound 8.0% (one-sided
+Clopper-Pearson, 95%). It answers four fewer questions than the uncertified 0.80 (chains 5
+of 12 instead of 8); those go to the reader. An earlier version split the 5% across four
+sequences, one per slot tau, and certified nothing; it was changed before any result was
+used, and the order of the single sequence was fixed when it was written.

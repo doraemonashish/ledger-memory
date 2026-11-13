@@ -7,8 +7,9 @@
 #   L+A         L+ with LS's adapter only: the adapter without the graph at read time
 #   LS          Ledger Sleeps: adapter, slot timelines, vetoed links, and the graph answering
 #               plain lookups, dated values and short chains itself (fast path). Thresholds
-#               from the build sets with e5 (results/sleep_calibration/e5-small-v2.md): 33
-#               of 34 graph answers right on a third of the build questions.
+#               from the build sets with e5 (results/sleep_calibration/e5-small-v2.md),
+#               certified by Learn-then-Test: error under 10% with 95% confidence (36
+#               answers, none wrong).
 #   LS-noA      LS without the adapter (graph, exam and read path only)
 #   LS-hard     LS whose adapter has no graph counterfactuals (retrieval hard negatives only)
 #   LS-ict      LS whose adapter learns from inverse-cloze pairs only (no fact tests)

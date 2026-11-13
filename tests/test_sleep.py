@@ -660,3 +660,49 @@ def test_count_answers_count_sessions_where_the_user_said_it_happened():
     assert G.count_lookup(g, q.replace("went to?", "went to before July?"), turns) is None
     assert G.count_lookup(g, "How many different pottery studios have I been to?", turns) is None
     assert G.count_lookup(g, "How many classes have I told you about?", turns) is None   # vague
+
+
+def test_the_fast_path_setting_is_certified_by_learn_then_test():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cal", os.path.join(ROOT, "scripts/sleep_calibrate.py"))
+    cal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cal)
+
+    def row(fired, wrong=0, unknown=0, n=100):
+        return {"fired": fired, "right": fired - wrong - unknown, "wrong": wrong,
+                "unknown": unknown, "n": n}
+    fast = {"0.9|0.9|0.05": row(30), "0.9|0.8|0.05": row(45),           # 0.9^30 = 0.04
+            "0.9|0.7|0.05": row(60, wrong=9), "0.9|0.6|0.05": row(80)}  # fails: stops here
+    rec = cal.recommend([{"fast": fast}], {"slot": 0.9})
+    assert rec["fast_path"] and rec["fast_tau"] == 0.8                # 0.6 never tested
+    assert rec["certificate"]["errors"] == 0 and rec["certificate"]["error_bound"] < 0.07
+    assert [t["fast_tau"] for t in rec["tests"]] == [0.9, 0.8, 0.7]
+    few = cal.recommend([{"fast": {"0.9|0.9|0.05": row(20)}}], {"slot": 0.9})  # 0.9^20 = 0.12
+    assert not few["fast_path"]
+    undecided = cal.recommend([{"fast": {"0.9|0.9|0.05": row(30, unknown=3)}}], {"slot": 0.9})
+    assert not undecided["fast_path"]                                  # counted as errors
+    assert abs(cal.error_bound(0, 40, 0.05) - (1 - 0.05 ** (1 / 40))) < 1e-6
+
+
+def test_a_fact_ends_when_what_it_rests_on_ends():
+    rows = [fact("a", "The user's property manager for their flat is Daniel Okafor.", "2023-03-02",
+                 ["s1:t0"]),
+            fact("b", "The user's Spanish tutor is Diego Lozano.", "2023-03-05", ["s2:t0"]),
+            fact("c", "The user is taking swim lessons on Mondays.", "2023-03-06", ["s3:t0"]),
+            fact("d", "The user has stopped Spanish lessons and no longer has a tutor.",
+                 "2023-06-01", ["s4:t0"]),
+            fact("e", "The user has bought their own house and moved out.", "2023-06-22",
+                 ["s5:t0"]),
+            fact("f", "Since the user graduated in 2012, the user remembers the campus.",
+                 "2023-07-01", ["s6:t0"])]
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.99,
+                      veto_tau=0.05), EMB.name)
+    by = {s["versions"][0]["value"]: s for s in g["slots"].values()}
+    manager, tutor = by["Daniel Okafor"], by["Diego Lozano"]
+    assert manager["state"] == "withdrawn" and manager["versions"][-1]["ended_by"] == "rests on"
+    assert G.version_on(manager, None) is None
+    assert G.version_on(manager, "2023-05-01")["value"] == "Daniel Okafor"   # before the move
+    assert tutor["state"] == "withdrawn" and G.version_on(tutor, None) is None
+    swim = next(s for s in g["slots"].values() if "swim" in s["key"])
+    assert swim.get("current") is not None                     # "Spanish lessons" only
+    assert g["stats"]["ended"] == 1      # the tutor was already ended by the withdrawal itself

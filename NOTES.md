@@ -461,3 +461,13 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   the reader sees one. Counting sessions from facts plus the user's own sentences gets the
   build six right; development count questions went from 18/24 to 24/24 after two generic
   fixes (looser word share when a name matches, irregular past tenses).
+
+## 2026-11-14 (night)
+
+- Plan for the next ideas written as a doc (belief maintenance, certified answers, a
+  dreaming audit, speculative answering, one belief record). Built the first two tonight.
+- Maintenance went through four rounds: any shared word closed dozens of slots ("Since the
+  user graduated", "a standoff ended"); requiring the ending to be the main verb fixed
+  most; best-fit only, plus no reuse of a re-read copy, fixed the rest. The Spanish tutor
+  needed roles: the withdrawal had closed "Spanish lessons", and the tutor rests on those.
+- The certificate costs a little coverage: the certified threshold is 0.88, not 0.80.

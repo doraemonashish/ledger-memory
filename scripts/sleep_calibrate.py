@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -143,32 +144,75 @@ def calibrate(cfg_path: str, embedder, grid: str) -> dict:
     return out
 
 
+ALPHA = 0.10     # the error rate a certified setting stays under
+DELTA = 0.05     # the chance that any certificate is wrong
+
+
+def binom_cdf(k: int, n: int, p: float) -> float:
+    """P(X <= k) for X ~ Binomial(n, p)."""
+    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+
+
+def error_bound(k: int, n: int, delta: float) -> float:
+    """One-sided Clopper-Pearson upper bound on the error rate after k errors in n: the rate
+    u at which seeing k or fewer errors has probability delta."""
+    if n == 0:
+        return 1.0
+    lo, hi = k / n, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if binom_cdf(k, n, mid) > delta else (lo, mid)
+    return hi
+
+
 def recommend(results: list[dict], default: dict) -> dict:
-    """The (slot tau, fast tau, margin) with the most fast-path coverage among settings whose
-    rule-scored answers are at least 90% right (at least 5 of them), over all build sets.
-    Slot tau is chosen with the fast path because that is where a wrong slot shows: two
-    people's facts merged, or one attribute split, gives wrong or missing answers. With no
-    setting that precise, the fast path stays off and the model's defaults stay."""
-    fast = defaultdict(lambda: {"fired": 0, "right": 0, "wrong": 0, "n": 0})
+    """The setting the graph may answer under, chosen by Learn-then-Test (Angelopoulos et
+    al., 2021). Each (slot tau, fast tau, margin) is a hypothesis "among the questions it
+    answers, the error rate is above ALPHA"; its p-value is the binomial tail of the errors
+    seen on the build sets, where an answer the rule cannot score counts as an error. The
+    settings are tested in one order fixed before seeing any result, strictest first (fast
+    tau descending, then slot tau descending, margin at its strictest), each at DELTA,
+    stopping at the first that fails (fixed-sequence testing, no penalty for the number of
+    settings). Every setting that passes is certified: with probability at least 1 - DELTA,
+    none of them errs more than ALPHA. The one answering the most questions is used. With
+    none certified, the fast path stays off."""
+    fast = defaultdict(lambda: {"fired": 0, "right": 0, "wrong": 0, "unknown": 0, "n": 0})
     for r in results:
         for k, f in r["fast"].items():
-            for x in ("fired", "right", "wrong", "n"):
-                fast[k][x] += f[x]
-    ok = []
-    for k, f in fast.items():
-        judged = f["right"] + f["wrong"]
-        prec = f["right"] / judged if judged else 0.0
-        if judged >= 5 and prec >= 0.9:
-            ok.append((f["fired"] / max(1, f["n"]), prec, k))
-    if not ok:
+            for x in ("fired", "right", "wrong", "unknown", "n"):
+                fast[k][x] += f.get(x, 0)
+    keys = [tuple(float(x) for x in k.split("|")) for k in fast]
+    margin = max(m for _, _, m in keys)
+    order = sorted({(ft, t) for t, ft, m in keys if m == margin}, reverse=True)
+    tested = []
+    for ft, t in order:
+        f = fast[f"{t}|{ft}|{margin}"]
+        errs = f["wrong"] + f["unknown"]
+        pval = binom_cdf(errs, f["fired"], ALPHA) if f["fired"] else 1.0
+        ok = pval <= DELTA
+        tested.append({"slot_tau": t, "fast_tau": ft, "margin": margin,
+                       "answered": f["fired"], "errors": errs, "p": pval,
+                       "certified": ok, "coverage": f["fired"] / max(1, f["n"])})
+        if not ok:
+            break
+    passed = [x for x in tested if x["certified"]]
+    if not passed:
         return {"slot_tau": default["slot"], "fast_tau": None, "fast_margin": None,
-                "fast_path": False,
-                "note": "no setting reached precision 0.9 on at least 5 rule-scored answers: "
-                        "keep the fast path off and the default slot tau"}
-    cov, prec, k = max(ok)
-    t, ft, m = (float(x) for x in k.split("|"))
-    return {"slot_tau": t, "fast_tau": ft, "fast_margin": m, "fast_path": True,
-            "coverage": round(cov, 4), "precision": round(prec, 4)}
+                "fast_path": False, "tests": tested,
+                "note": f"no setting certified (error under {ALPHA:.0%} with probability "
+                        f"{1 - DELTA:.0%}): keep the fast path off and the default slot tau"}
+    best = max(passed, key=lambda x: (x["coverage"], x["fast_tau"]))
+    f = fast[f"{best['slot_tau']}|{best['fast_tau']}|{margin}"]
+    judged = f["right"] + f["wrong"]
+    return {"slot_tau": best["slot_tau"], "fast_tau": best["fast_tau"],
+            "fast_margin": margin, "fast_path": True,
+            "coverage": round(best["coverage"], 4),
+            "precision": round(f["right"] / judged, 4) if judged else None,
+            "certificate": {"alpha": ALPHA, "delta": DELTA, "answered": best["answered"],
+                            "errors": best["errors"], "p": round(best["p"], 5),
+                            "error_bound": round(error_bound(best["errors"], best["answered"],
+                                                             DELTA), 4)},
+            "tests": tested}
 
 
 def main() -> None:
@@ -212,7 +256,19 @@ def main() -> None:
             md.append(f"| {t} | {ft} | {m} | {100 * f['coverage']:.1f} | {f['right']} | "
                       f"{f['wrong']} | {f['unknown']} | {p} |")
         md.append("")
-    md += ["## Recommended", "", "```", json.dumps(rec, indent=2), "```", ""]
+    md += ["## Recommended", "", "```",
+           json.dumps({k: v for k, v in rec.items() if k != "tests"}, indent=2), "```", ""]
+    if rec.get("tests"):
+        md += [f"### Certificate (Learn-then-Test: error under {ALPHA:.0%}, all certificates "
+               f"right with probability {1 - DELTA:.0%})", "",
+               "Undecided answers count as errors. One sequence fixed in advance, strictest "
+               "first (fast tau, then slot tau, descending), stopping at the first failure.", "",
+               "| Slot tau | Fast tau | Margin | Answered | Errors | p | Certified |",
+               "|---|---|---|---|---|---|---|"]
+        md += [f"| {x['slot_tau']} | {x['fast_tau']} | {x['margin']} | {x['answered']} | "
+               f"{x['errors']} | {x['p']:.4f} | {'yes' if x['certified'] else 'no'} |"
+               for x in rec["tests"]]
+        md.append("")
     if rec.get("fast_tau") is not None:
         k = f"{rec['slot_tau']}|{rec['fast_tau']}|{rec['fast_margin']}"
         md += ["### By question type, at the recommended setting", "",
@@ -225,7 +281,7 @@ def main() -> None:
                               f"{g['right']} | {g['wrong']} | {g['unknown']} |")
         wrong = [w for r in results for w in r.get("wrong", {}).get(k, [])]
         if wrong:
-            md += ["", "Wrong answers at that setting:", ""]
+            md += ["", "Wrong or undecided answers at that setting:", ""]
             md += [f"- {w['question']} (gold: {w['gold']}; graph: {w['graph']}, via "
                    f"{' → '.join(w['path'])})" for w in wrong[:20]]
         md.append("")

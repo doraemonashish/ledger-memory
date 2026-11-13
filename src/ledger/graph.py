@@ -99,7 +99,7 @@ def _base_verb(v: str) -> str:
 # on the build sets. (slot: two cloze keys are one slot; veto: an update link between keys
 # less similar than this is vetoed; fast: a question this close to a slot's question form
 # may be answered from the graph.)
-TAUS = {"e5-small-v2": {"slot": 0.92, "veto": 0.78, "fast": 0.80},   # build-set calibration
+TAUS = {"e5-small-v2": {"slot": 0.92, "veto": 0.78, "fast": 0.88},   # certified on build sets
         "text-embedding-3": {"slot": 0.72, "veto": 0.35, "fast": 0.62},
         "hash-512": {"slot": 0.70, "veto": 0.10, "fast": 0.60}}
 
@@ -869,6 +869,7 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
               "unresolved": 0}
     for sl in slots.values():
         _resolve(sl, turn_text, counts)
+    counts["ended"] = _maintain(slots, rows)
 
     out_slots = slots
     entities: dict[str, int] = {}
@@ -1305,3 +1306,149 @@ def count_lookup(graph: dict, question: str, turns: list[dict]) -> dict | None:
     ev = sorted(found.values(), key=lambda e: e["date"])
     return {"count": len(ev), "occasions": ev, "src": [e["src"] for e in ev],
             "first": ev[0]["date"], "last": ev[-1]["date"]}
+
+
+# ---- belief maintenance --------------------------------------------------------------------
+# A fact can end without being contradicted: the user ends the arrangement it rests on.
+# "I bought a house and moved out" ends "Daniel is the property manager for my flat"; "I've
+# stopped consulting" ends "I'm consulting for Sandpiper". The sleep closes such slots from
+# the day of the ending (truth maintenance: a belief goes when its support goes).
+_ENDS = re.compile(r"\b(?:stopped|quit|gave up|given up|left|moved out|cancel(?:l)?ed|ended|"
+                   r"no longer|not anymore|retired|graduated|disbanded|shut down|"
+                   r"bought (?:a|my|their|our) (?:own )?(?:house|home|place)|"
+                   r"sold (?:my|their|our|the) (?:house|flat|apartment|car))\b", re.I)
+# The ending is the statement's own verb, said of the user or of something of theirs ("The
+# user has stopped consulting", "The user's book club has stopped meeting"), not a clause
+# inside it ("Since the user graduated in 2012 ...").
+_END_MAIN = re.compile(r"^\s*(?:the user|i)(?:'s\s+[\w\- ]{1,30}?)?\s+(?:(?:has|had|have|is|are|"
+                       r"was|just|recently|finally|officially|also|now)\s+)*(?:stopped|quit|"
+                       r"gave up|given up|left|moved out|cancel(?:l)?ed|ended|no longer|retired|"
+                       r"graduated|bought|sold)\b", re.I)
+# A statement that also starts something is an update the slot already resolves.
+_STARTS = re.compile(r"\b(?:joined|signed up|started|switched to|now goes to|took up|"
+                     r"enrolled|began|now (?:at|with|attends|works|lives))\b", re.I)
+_RESIDENCE_END = re.compile(r"\b(?:moved out|moved (?:to|into|away)|bought (?:a|my|their|our) "
+                            r"(?:own )?(?:house|home|place)|sold (?:my|their|our|the) "
+                            r"(?:house|flat|apartment)|ended (?:my|the|their) lease)\b", re.I)
+# What a home brings with it: these slots rest on where the user lives.
+_RESIDENCE_DEPENDENT = {"flat", "apartment", "landlord", "landlady", "property", "letting",
+                        "flatmate", "roommate", "housemate", "lease", "rent", "concierge"}
+# People and arrangements that exist only through an activity: "the Spanish tutor" rests on
+# the Spanish lessons, "the consulting client" on the consulting.
+_ROLES = {"tutor", "teacher", "coach", "instructor", "trainer", "client", "mentor", "therapist",
+          "partner", "teammate", "classmate", "landlord", "landlady", "manager", "sponsor"}
+_END_STOP = {"stopped", "stop", "quit", "gave", "given", "left", "moved", "cancelled",
+             "canceled", "ended", "longer", "anymore", "retired", "graduated", "bought",
+             "sold", "own", "altogether", "completely", "now", "going", "doing", "taking",
+             "user", "their", "they", "there", "anything", "something", "out", "up",
+             "off", "away", "back", "taken", "take", "full", "time"}
+
+
+def _maintain(slots: dict, rows: list[dict]) -> int:
+    """Close the user's slots that a later statement of theirs ends: by naming the same
+    attribute ("stopped Spanish lessons" ends the Spanish tutor) or by ending what it rests
+    on (moving out ends the flat's property manager). A slot restated after the ending stays
+    open; an ending that names a value of the slot is an update, not an ending. Returns how
+    many slots it closed."""
+    ends = []
+    for r in rows:
+        text = r.get("text") or ""
+        origin = r.get("origin") or r.get("speaker") or "user"
+        if (origin != "user" or not _END_MAIN.search(text) or not _ENDS.search(text)
+                or _OTHER_OWNER.search(text)):
+            continue
+        home = bool(_RESIDENCE_END.search(text))
+        if _STARTS.search(text) and not home:
+            continue
+        if text.rstrip().endswith("?") or re.search(r"\b(?:if|would|might|plan|thinking)\b",
+                                                    text, re.I):
+            continue
+        m = _END_MAIN.search(text)
+        head = re.split(r"[,.;]| and | so | but ", text[m.end():], maxsplit=1)[0]
+        whose = re.match(r"^\s*(?:the user|i)'s\s+([\w\- ]{1,30}?)\s+(?:has|had|have|is|are|was)\b",
+                         text, re.I)
+        obj = (_words(head) | (_words(whose.group(1)) if whose else set())) \
+            - {_stem(w) for w in _END_STOP} - _FRAME_STEMS
+        ends.append({"fid": r["fid"], "text": text, "date": (r.get("mentioned_at") or "")[:10],
+                     "obj": obj,
+                     "src": list(r.get("source_turn_ids") or []), "pos": r.get("pos"),
+                     "words": _words(text) - {_stem(w) for w in _END_STOP} - _FRAME_STEMS,
+                     "home": home})
+    closed = 0
+    for sl in slots.values():         # the slot's own latest entry ends it ("left the club")
+        if sl["entity"] != "user" or sl.get("current") is None or len(sl["versions"]) < 2:
+            continue
+        v = sl["versions"][-1]
+        t = v["text"] or ""
+        if (v["origin"] == "user" and _END_MAIN.search(t) and _ENDS.search(t)
+                and not _STARTS.search(t) and not _OTHER_OWNER.search(t)):
+            for w in sl["versions"][:-1]:
+                if w.get("valid_to") is None:
+                    w["valid_to"] = v["date"]
+            v["status"], v["ended_by"] = "withdrawn", "ends"
+            sl["current"], sl["state"] = None, "withdrawn"
+            closed += 1
+    cand = {}
+    for sid, sl in slots.items():
+        if sl["entity"] != "user" or sl.get("current") is None:
+            continue
+        live = [v for v in sl["versions"] if v["status"] not in ("withdrawn", "other-person",
+                                                                 "outside-claim")]
+        if not live:
+            continue
+        stop = {_stem(w) for w in _END_STOP} | _FRAME_STEMS
+        about = ((_words(sl["key"].replace(BLANK, " ")) - stop)       # the key's own words
+                 | (_words(live[-1]["text"] or "") - _words(" ".join(v["value"] for v in live))
+                    - stop))
+        cand[sid] = {"live": live, "last": max(v["date"] for v in live), "about": about,
+                     "values": {norm_value(v["value"]) for v in live},
+                     "fids": {v["fid"] for v in sl["versions"]},
+                     "home": bool(_RESIDENCE_DEPENDENT & (about | _words(sl["key"])))}
+    spent: set[str] = set()      # turns whose ending already closed an earlier value
+    for sl in slots.values():
+        for i, v in enumerate(sl["versions"]):
+            if v["status"] == "withdrawn" and any(
+                    w["status"] not in ("withdrawn", "other-person") for w in sl["versions"][:i]):
+                spent |= set(v["src"])
+    for e in sorted(ends, key=lambda e: e["date"]):
+        targets: dict[str, str] = {}
+        for sid, c in cand.items():           # roles that rest on what ended
+            kw = _words(slots[sid]["key"].replace(BLANK, " "))
+            if (slots[sid].get("current") is not None and e["date"] > c["last"]
+                    and e["fid"] not in c["fids"] and kw & _ROLES and (kw - _ROLES) & e["obj"]):
+                targets[sid] = "rests on"
+        scores = {}
+        if not spent & set(e["src"]):         # not the re-read copy of an ending already used
+            for sid, c in cand.items():
+                if (slots[sid].get("current") is None or e["date"] <= c["last"]
+                        or e["fid"] in c["fids"]):
+                    continue
+                if any(val and val in norm_value(e["text"]) for val in c["values"]):
+                    continue                   # names a value: an update, not an ending
+                shared = c["about"] & e["words"]
+                hit = c["about"] & e["obj"]    # what the ending is about: "consulting"
+                if hit and len(shared) >= 0.5 * min(len(c["about"]), len(e["words"])):
+                    scores[sid] = (len(hit), len(shared) / len(c["about"]))
+        best = max(scores.values(), default=None)
+        targets.update({sid: "ends" for sid, sc in scores.items() if sc == best})
+        if e["home"]:                          # what rests on the home the user left
+            for sid, c in cand.items():
+                if (c["home"] and sid not in targets and slots[sid].get("current") is not None
+                        and e["date"] > c["last"] and e["fid"] not in c["fids"]):
+                    targets[sid] = "rests on"
+        for sid, why in targets.items():
+            sl = slots[sid]
+            for v in cand[sid]["live"]:
+                if v["valid_to"] is None:
+                    v["valid_to"] = e["date"]
+                    v["status"] = "replaced" if v["status"] in ("current", "unresolved") \
+                        else v["status"]
+            sl["versions"].append({"fid": e["fid"], "value": "", "date": e["date"],
+                                   "origin": "user", "src": e["src"], "text": e["text"],
+                                   "pos": e["pos"], "raw": False, "key": sl["key"],
+                                   "status": "withdrawn", "valid_to": None, "ended_by": why})
+            sl["current"], sl["state"] = None, "withdrawn"
+            closed += 1
+        if targets:
+            spent |= set(e["src"])
+    return closed
