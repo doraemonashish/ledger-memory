@@ -36,7 +36,7 @@ import numpy as np
 
 from .subjects import RELATIONS, fact_subject
 
-GRAPH_VERSION = 8
+GRAPH_VERSION = 9
 BLANK = "___"
 
 # A value is what follows the last of these words, or the last number or capitalised span.
@@ -117,6 +117,8 @@ class GraphConfig:
     tau: float = 0.88            # cosine between cloze keys for one slot
     veto_tau: float = 0.45       # an update link between keys less similar than this is vetoed
     max_value_words: int = 8
+    whole_slot: bool = True      # a key joins a slot by its closeness to the whole slot
+    word_agree: float = 0.5      # and shares this share of its attribute words (Jaccard)
 
     @classmethod
     def for_embedder(cls, name: str, tau: float | None = None,
@@ -200,6 +202,23 @@ _KEY_STOP = {"the", "a", "an", "user", "user's", "users", "assistant", "assistan
              "are", "was", "were", "has", "have", "been", "became", "becomes", "remains", "in",
              "at", "to", "with", "from", "for", "named", "called", "as", "by", "on", "into",
              "onto", "of", "s"}
+
+
+# Words of a key's frame rather than of its attribute ("The user is interested in ___").
+FRAME_WORDS = {"interested", "interest", "looking", "look", "want", "wants", "plan", "plans",
+               "considering", "consider", "think", "thinks", "explained", "explain",
+               "suggested", "suggest", "provided", "provide", "mentioned", "mention", "asked",
+               "ask", "stated", "state", "recommended", "recommend", "gave", "give", "listed",
+               "that", "this", "about", "their", "they", "them", "and", "or", "currently", "now"}
+
+
+def _agree(a: set[str], b: set[str], need: float) -> bool:
+    """Two keys name one attribute: their attribute words mostly agree (Jaccard), as two
+    wordings of one attribute do and "an acute triangle has all angles less than ___" and
+    "a right triangle has one angle exactly ___" do not."""
+    if need <= 0 or not a or not b:
+        return True
+    return len(a & b) >= need * len(a | b)
 
 
 def _key_content(key: str, entity: str) -> set[str]:
@@ -597,6 +616,7 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
     for it, v in zip(items, vecs):
         it["_vec"] = v
         it["_anchors"] = anchors(it["key"])
+        it["_words"] = {_stem(w) for w in _key_content(it["key"], it["entity"])} - _FRAME_STEMS
 
     # Vetoes first: a stored update link across entities, or between unrelated keys, is not
     # an update (and does not join two facts into one slot).
@@ -637,6 +657,11 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
         else:
             state_idx.append(i)
     parent = {i: i for i in state_idx}
+    # Sum of each slot's key vectors: a key joins a slot by its cosine to the slot's mean,
+    # not to its nearest member. Joined one nearest member at a time, generic frames ("The
+    # user is interested in ___", "The assistant explained ___") chain into slots of dozens
+    # of unrelated facts, each key close to the last.
+    csum = {i: items[i]["_vec"].astype(np.float64) for i in state_idx}
 
     def find(i):
         while parent[i] != i:
@@ -644,10 +669,20 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
             i = parent[i]
         return i
 
-    def union(a, b):
+    def mean_cos(ra, rb) -> float:
+        a, b = csum[ra], csum[rb]
+        return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
+
+    def union(a, b, need: float | None = None) -> bool:
         ra, rb = find(a), find(b)
-        if ra != rb:
-            parent[max(ra, rb)] = min(ra, rb)
+        if ra == rb:
+            return True
+        if need is not None and cfg.whole_slot and mean_cos(ra, rb) < need:
+            return False
+        keep, gone = min(ra, rb), max(ra, rb)
+        parent[gone] = keep
+        csum[keep] = csum[keep] + csum[gone]
+        return True
 
     groups: dict[tuple, list[int]] = {}
     for i in state_idx:
@@ -658,18 +693,34 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
             continue
         m = np.vstack([items[i]["_vec"] for i in idx])
         sims = m @ m.T
-        for a in range(len(idx)):
-            best = int(np.argmax(np.where(np.arange(len(idx)) < a, sims[a], -9.0))) if a else -1
-            if a and sims[a, best] >= cfg.tau:
-                union(idx[best], idx[a])
+        for a in range(1, len(idx)):
+            # close keys that also name the same attribute: under an embedding model "an
+            # acute triangle has all angles less than ___" and "a right triangle has one
+            # angle exactly ___" are as close as two wordings of one attribute
+            near = [b for b in np.argsort(-sims[a, :a]) if sims[a, b] >= cfg.tau
+                    and _agree(items[idx[a]]["_words"], items[idx[b]]["_words"],
+                               cfg.word_agree)][:3]
+            for b in near:                          # the nearest key whose slot it fits
+                if union(idx[b], idx[a], cfg.tau):
+                    break
     linked: set[int] = set()
     pos = {items[i]["fid"]: i for i in state_idx}
     for i in state_idx:
         it = items[i]
         sup = it["superseded_by"]
         if sup in pos and it["fid"] not in vetoed and items[pos[sup]]["family"] == it["family"]:
-            union(i, pos[sup])
-            linked.update((i, pos[sup]))
+            # the linker's word joins two slots only if the slots, not just the two keys,
+            # are about one thing, and one value replaces another: a one-value key, or the
+            # newer statement says it changed ("now", "switched"). "Interested in X" and
+            # "interested in Y" are two interests, not an update.
+            new = items[pos[sup]]
+            one_value = (functional(it["key"]) or functional(new["key"]) or new["update_cue"])
+            if (one_value or not cfg.whole_slot) and union(i, pos[sup], cfg.veto_tau):
+                linked.update((i, pos[sup]))
+            else:
+                vetoes.append({"fid": it["fid"], "superseded_by": sup,
+                               "why": "unrelated attributes"})
+                vetoed.add(it["fid"])
 
     comps: dict[int, list[int]] = {}
     for i in state_idx:
@@ -1029,6 +1080,9 @@ _SAME = {"birthplace": "born", "birth": "born", "death": "died", "die": "died",
 def _stem(w: str) -> str:
     w = _SAME.get(w, w)
     return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+
+_FRAME_STEMS = {_stem(w) for w in FRAME_WORDS}
 
 
 def _words(text: str) -> set[str]:

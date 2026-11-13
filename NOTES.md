@@ -446,3 +446,14 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   (no single-link chaining); needs every store to sleep again, so later.
 - The e2e run with Ollama: about four minutes per reader call (8-9k tokens of prompt), so
   the 50 questions take most of a night. LS answers from the graph take no time.
+
+## 2026-11-14 (early)
+
+- Got e5 running in the cloud (the model copied from the laptop's cache), so build-set
+  calibration no longer needs the laptop.
+- Mean-key joining alone changed nothing: the big slots were not drift, their keys really
+  are 0.95 apart under e5. Word agreement between keys is what splits them. Then the
+  extractor's links rebuilt some (snacking habits, classics literature, a TV and yoga
+  studios in one slot); links now need a one-value key or an explicit change.
+- Chased two single questions for a while (yoga, vet clinic) with stricter link rules; each
+  fix broke a different chain. Went back to judging variants on the whole build grid.

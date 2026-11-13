@@ -600,3 +600,41 @@ def test_only_a_small_slot_the_question_is_about_is_a_timeline():
     assert not _timeline_fits(frame, "What am I interested in?", None)     # frame words only
     assert not _timeline_fits(slot("The user's gym is ___", ["A", "B"], functional=False),
                               "Which gym do I go to?", None)
+
+
+def _same_vec(keys):
+    """Every key equally close: only the word and link rules can tell them apart."""
+    return np.ones((len(keys), 4), dtype=np.float32) / 2.0
+
+
+def _slot_of(g, fid):
+    return next(sid for sid, s in g["slots"].items() if any(v["fid"] == fid for v in s["versions"]))
+
+
+def test_close_keys_join_only_when_they_name_the_same_attribute():
+    rows = [fact("a", "The assistant stated that an acute triangle has all angles less than 90.",
+                 "2024-03-03", ["s1:t1"], kind="assistant_info", origin="assistant"),
+            fact("b", "The assistant stated that a right triangle has one angle exactly 90.",
+                 "2024-03-03", ["s1:t3"], kind="assistant_info", origin="assistant"),
+            fact("c", "The assistant stated that an acute triangle has all angles less than 80.",
+                 "2024-03-04", ["s2:t1"], kind="assistant_info", origin="assistant")]
+    g = G.build_graph(rows, {}, _same_vec, G.GraphConfig(tau=0.9, veto_tau=0.5), "same")
+    assert _slot_of(g, "a") == _slot_of(g, "c") != _slot_of(g, "b")
+    old = G.build_graph(rows, {}, _same_vec, G.GraphConfig(tau=0.9, veto_tau=0.5,
+                                                           whole_slot=False, word_agree=0), "same")
+    assert _slot_of(old, "a") == _slot_of(old, "b")            # what single links did
+
+
+def test_a_stored_link_joins_facts_only_when_one_value_replaces_another():
+    rows = [fact("a", "The user is interested in investing in index funds.", "2023-04-01",
+                 ["s1:t0"], sup="b"),
+            fact("b", "The user is interested in creating content for YouTube.", "2023-04-15",
+                 ["s2:t0"]),
+            fact("c", "The user goes to Lotus Yoga studio.", "2023-05-01", ["s3:t0"], sup="d"),
+            fact("d", "The user switched yoga studios and now goes to Peak Yoga.", "2023-06-01",
+                 ["s4:t0"])]
+    g = G.build_graph(rows, {}, _same_vec, G.GraphConfig(tau=0.99, veto_tau=0.5,
+                                                          word_agree=0.9), "same")
+    assert _slot_of(g, "a") != _slot_of(g, "b")                 # two interests, not an update
+    assert {"fid": "a", "superseded_by": "b", "why": "unrelated attributes"} in g["vetoes"]
+    assert _slot_of(g, "c") == _slot_of(g, "d")                 # "switched ... now": an update

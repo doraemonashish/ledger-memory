@@ -832,11 +832,6 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
     return hit
 
 
-# Words of a key's frame rather than of its attribute ("The user is interested in ___").
-_FRAME_WORDS = {"interested", "interest", "looking", "look", "want", "wants", "plan", "plans",
-                "considering", "consider", "think", "thinks", "explained", "explain",
-                "suggested", "suggest", "provided", "provide", "mentioned", "mention", "asked",
-                "ask", "stated", "state", "recommended", "recommend", "gave", "give", "listed"}
 MAX_TIMELINE_VERSIONS = 6
 
 
@@ -845,14 +840,14 @@ def _timeline_fits(slot: dict, question: str, cutoff: str | None) -> bool:
     is about: a one-value slot of two to six versions whose key shares a word with the
     question beyond its frame. Larger slots are keys that look alike, not one attribute
     changing ("The user is interested in ___"), and their facts are shown one by one."""
-    from .graph import _stem, _words
+    from .graph import FRAME_WORDS, _stem, _words
     if not slot.get("functional"):
         return False
     vs = [v for v in slot["versions"] if v["status"] != "repeat"
           and (not cutoff or v["date"] <= cutoff)]
     if not 2 <= len(vs) <= MAX_TIMELINE_VERSIONS:
         return False
-    key = _words(slot["key"].replace("___", " ")) - {_stem(w) for w in _FRAME_WORDS}
+    key = _words(slot["key"].replace("___", " ")) - {_stem(w) for w in FRAME_WORDS}
     return bool(key & _words(question))
 
 

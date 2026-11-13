@@ -192,7 +192,10 @@ if the held-out tests improve and almost nothing that passed breaks. State is st
 user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
 
 The sleep also re-reads the user's raw turns for statements of one value that the extractor
-missed, and orders every version by when it was said, down to the sentence.
+missed, and orders every version by when it was said, down to the sentence. A key joins a slot only if it
+is close to the slot's mean key and names the same attribute in its words, and a stored
+update link joins two slots only when one value replaces another; otherwise frames like
+"The user is interested in ___" chain dozens of unrelated facts into one slot.
 
 At answer time the adapter changes only the query vector; the graph adds timelines, link
 vetoes and a fast path for plain lookups and short chains ("my advisor's office") that

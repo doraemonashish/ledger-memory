@@ -1259,3 +1259,24 @@ slot of two to six versions whose key shares a word with the question beyond its
 every other fact is shown on its own line. Building slots that cannot chain (each new key
 close to the whole slot, not to one member) is the better fix, but it changes every sleep;
 it is left for after this round.
+
+**Slot building, revised (14 Nov; build sets only).** Slots used to grow one nearest key at
+a time: a key joined the slot of its closest earlier key if their cosine reached the slot
+threshold, and every stored update link that survived the veto joined two slots. Under e5,
+keys that share a frame and a topic ("The assistant stated that an acute triangle has all
+angles less than ___" and "... a right triangle has one angle exactly ___") are as close as
+two wordings of one attribute, and the extractor's links also join "interested in X" to
+"interested in Y". Now a key joins a slot only if it is close to the slot's mean key and
+shares at least half its attribute words (Jaccard) with the key it joins through; a stored
+link joins two slots only if one value replaces another (a one-value key, or the newer
+statement says it changed) and the two slots' mean keys are close; a link that does neither
+is vetoed. On seven stores (three BEAM histories, four stress histories) slots of more than
+ten facts went from 43 to 4, the largest from 178 facts to 45. The calibration (e5, run in
+the cloud from copies of the build stores) gives the same thresholds and a little more:
+34 of 102 build questions answered from the graph, all 34 right (33 of 33 before; chains 8
+of 12, was 7), and no wrong answer anywhere on the stress grid, where the old graph had
+one at slot threshold 0.90; at the loosest slot threshold the graph answers twice as many
+stress questions as before (38% against 19%). Two variants were tried and dropped: an
+overlap measure on the shorter key, and requiring linked statements to share words; both
+split real update chains (a key the user's own wording replaced, "The user goes to ___ now",
+keeps none of the attribute's words) and gave wrong vet-clinic answers.
