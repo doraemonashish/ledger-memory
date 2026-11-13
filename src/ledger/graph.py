@@ -653,7 +653,8 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
     state_idx = []
     for i, it in enumerate(items):
         if it["family"] == "event":
-            events.append({k: it[k] for k in ("fid", "entity", "key", "value", "date", "src")})
+            events.append({k: it[k] for k in ("fid", "entity", "key", "value", "date", "src",
+                                              "text", "origin")})
         else:
             state_idx.append(i)
     parent = {i: i for i in state_idx}
@@ -1214,3 +1215,93 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
             "entity": ent, "asof": asof_day,
             "path": [{"slot": s["slot"], "key": s["key"], "value": w["value"], "fid": w["fid"],
                       "date": w["date"]} for s, w in path]}
+
+
+# ---- counting occasions -------------------------------------------------------------------
+# "How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?"
+# Each occasion is told in its own session, and the extractor often links each to the next
+# as if it replaced it, so a reader shown the latest version counts one. The graph counts
+# the sessions in which the user said it happened.
+_COUNT_Q = re.compile(r"^\s*how many\s+(?P<what>.+?)\s+(?:have|did|had)\s+i\b", re.I)
+_NOT_OCCASIONS = re.compile(r"\b(?:different|distinct|kinds?|types?|days?|weeks?|months?|years?|"
+                            r"hours?|minutes?|people|friends|kids|children|pets|books|items)\b",
+                            re.I)
+_NOT_HAPPENED = re.compile(r"\b(?:will|going to|plan(?:s|ning)? to|next|tomorrow|want(?:s)? to|"
+                           r"hope|might|would|could|if|not|n't|never|cancel(?:l)?ed|skipped|"
+                           r"missed|postponed)\b", re.I)
+_HAPPENED = re.compile(r"\b(?:went|had|attended|did|covered|volunteered|took|finished|"
+                       r"completed|back from|was at|been to|today|this (?:morning|evening|"
+                       r"afternoon|week)|tonight|again|another|yesterday)\b", re.I)
+_TIME_LIMIT = re.compile(r"\b(?:before|after|since|until|by|during|between|last|this|past|"
+                         r"january|february|march|april|may|june|july|august|september|"
+                         r"october|november|december|week|month|year|\d)", re.I)
+_COUNT_STOP = {"told", "tell", "times", "time", "you", "went", "did", "done", "attend",
+               "attended", "go", "goes"}
+
+
+_PAST = {"won": "win", "went": "go", "took": "take", "did": "do", "had": "have", "ran": "run",
+         "came": "come", "got": "get", "met": "meet", "saw": "see", "ate": "eat", "flew": "fly",
+         "drove": "drive", "gave": "give", "made": "make", "taught": "teach", "swam": "swim",
+         "rode": "ride", "sang": "sing", "wrote": "write", "read": "read", "led": "lead",
+         "caught": "catch", "bought": "buy", "brought": "bring", "spent": "spend"}
+
+
+def _kin(a: str, b: str) -> bool:
+    """Two forms of one word ("volunteer", "volunteered"): equal, or one starts the other
+    and the shared part is at least five letters."""
+    return a == b or (min(len(a), len(b)) >= 5 and (a.startswith(b) or b.startswith(a)))
+
+
+def count_lookup(graph: dict, question: str, turns: list[dict]) -> dict | None:
+    """The number of sessions in which the user said a counted occasion happened, or None.
+    An occasion is a statement that names every name in the question ("Mudlark") and most of
+    its other words, said by the user of themself, as done (not planned, missed or someone
+    else's). Stated facts and the user's own turns are both read, so an occasion the
+    extractor missed still counts; occasions are one per session. Declines on "how many
+    different/kinds of" (values, not occasions) and when nothing matches."""
+    m = _COUNT_Q.search(question or "")
+    if not m or _NOT_OCCASIONS.search(m.group("what")):
+        return None
+    if _TIME_LIMIT.search(question[m.end():]) or _TIME_LIMIT.search(m.group("what")):
+        return None                    # "... by July", "... last month": counts in a window
+    what = m.group("what")
+    names = {w.lower() for w in _ANCHOR.findall(what) if not w[:1].isdigit()}
+    words = _words(what) - {_stem(w) for w in _COUNT_STOP} - {_stem(n) for n in names}
+    if not names or len(words) < 2:
+        return None                    # "how many classes": too vague to count by words
+
+    def matches(text: str) -> bool:
+        low = (text or "").lower()
+        if not all(n in low for n in names):
+            return False
+        have = {_PAST.get(h, h) for h in _words(text)}
+        hit = sum(1 for w in words if any(_kin(w, h) for h in have))
+        return hit >= 0.5 * len(words)      # the names already pin it down
+
+    found: dict[str, dict] = {}      # session -> evidence
+    pool = list(graph.get("events", []))
+    for s in graph.get("slots", {}).values():
+        if s.get("entity") == "user":
+            pool += s["versions"]
+    for v in pool:
+        if v.get("entity", "user") != "user" or v.get("origin", "user") != "user":
+            continue
+        if v.get("owner") == "other" or not matches(v.get("text", "")):
+            continue
+        if _NOT_HAPPENED.search(v.get("text", "")):
+            continue
+        for t in v["src"]:
+            found.setdefault(t.split(":")[0], {"src": t, "date": v["date"], "text": v["text"]})
+    for t in turns:                  # the user's own words, sentence by sentence
+        for sent in _SENT.split(t["text"] or ""):
+            if (matches(sent) and _HAPPENED.search(sent) and not _NOT_HAPPENED.search(sent)
+                    and not sent.rstrip().endswith("?") and not _OTHER_OWNER.search(sent)
+                    and not _SECOND.search(sent)):
+                found.setdefault(t["tid"].split(":")[0], {"src": t["tid"],
+                                                          "date": (t["date"] or "")[:10],
+                                                          "text": sent.strip()})
+    if not found:
+        return None
+    ev = sorted(found.values(), key=lambda e: e["date"])
+    return {"count": len(ev), "occasions": ev, "src": [e["src"] for e in ev],
+            "first": ev[0]["date"], "last": ev[-1]["date"]}

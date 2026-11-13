@@ -638,3 +638,25 @@ def test_a_stored_link_joins_facts_only_when_one_value_replaces_another():
     assert _slot_of(g, "a") != _slot_of(g, "b")                 # two interests, not an update
     assert {"fid": "a", "superseded_by": "b", "why": "unrelated attributes"} in g["vetoes"]
     assert _slot_of(g, "c") == _slot_of(g, "d")                 # "switched ... now": an update
+
+
+def test_count_answers_count_sessions_where_the_user_said_it_happened():
+    turns = [{"tid": "s1:t0", "date": "2023-07-01",
+              "text": "I went to a wheel-throwing class at the Mudlark pottery studio today."},
+             {"tid": "s2:t0", "date": "2023-07-08",
+              "text": "Had a wheel-throwing class at the Mudlark pottery studio this evening."},
+             {"tid": "s2:t2", "date": "2023-07-08",
+              "text": "Another wheel-throwing class at Mudlark pottery studio, as I said."},
+             {"tid": "s3:t0", "date": "2023-07-10",
+              "text": "I might go to a wheel-throwing class at Mudlark pottery studio next week."},
+             {"tid": "s4:t0", "date": "2023-07-11",
+              "text": "My sister went to a wheel-throwing class at the Mudlark pottery studio."}]
+    g = {"events": [{"fid": "f9", "entity": "user", "origin": "user", "date": "2023-07-15",
+                     "src": ["s5:t0"], "text": "The user attended a wheel-throwing class at the "
+                                               "Mudlark pottery studio."}], "slots": {}}
+    q = "How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?"
+    hit = G.count_lookup(g, q, turns)
+    assert hit["count"] == 3 and hit["src"] == ["s1:t0", "s2:t0", "s5:t0"]
+    assert G.count_lookup(g, q.replace("went to?", "went to before July?"), turns) is None
+    assert G.count_lookup(g, "How many different pottery studios have I been to?", turns) is None
+    assert G.count_lookup(g, "How many classes have I told you about?", turns) is None   # vague

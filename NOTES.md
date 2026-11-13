@@ -457,3 +457,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   studios in one slot); links now need a one-value key or an explicit change.
 - Chased two single questions for a while (yoga, vet clinic) with stricter link rules; each
   fix broke a different chain. Went back to judging variants on the whole build grid.
+- Counting: the extractor's links make every pottery class "replace" the previous one, so
+  the reader sees one. Counting sessions from facts plus the user's own sentences gets the
+  build six right; development count questions went from 18/24 to 24/24 after two generic
+  fixes (looser word share when a name matches, irregular past tenses).

@@ -674,7 +674,8 @@ class Ledger:
             return None
         day = hit["asof"]
         when = f"on {fmt_day(day)}" if day else "most recently"
-        text = f"{hit['surface']} ({when}; stated {fmt_day(hit['date'])})"
+        text = (hit["surface"] if hit.get("count") is not None
+                else f"{hit['surface']} ({when}; stated {fmt_day(hit['date'])})")
         claim = Claim(text=hit["statement"], cites=list(hit["src"]), verdict="supported")
         return Answer(text=text, claims=[claim], abstain=False, context_ids=sorted(hit["src"]),
                       context_tokens=0, usage=usage, latency_ms=(time.time() - t0) * 1000,
@@ -817,7 +818,16 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
     for a plain lookup, or None. A question about now is declined when one of the best
     keyword-matched rounds, dated after the value was stated, discusses the same attribute
     without naming the value: the memory may have missed a newer statement."""
-    from .graph import fast_lookup, newer_mention
+    from .graph import count_lookup, fast_lookup, newer_mention
+    counted = count_lookup(graph, question, _user_turns(store, ns, question_date))
+    if counted is not None:
+        n, first, last = counted["count"], counted["first"], counted["last"]
+        span = (f"{_month(first)}" if _month(first) == _month(last)
+                else f"between {_month(first)} and {_month(last)}")
+        return {"value": str(n), "surface": f"{n} {'time' if n == 1 else 'times'} ({span})",
+                "statement": "; ".join(f"{e['date']}: {e['text']}" for e in counted["occasions"]),
+                "src": counted["src"], "date": last, "asof": None, "path": [], "count": n,
+                "sim": 1.0, "margin": 1.0, "entity": "user", "slot": None, "fid": None}
     named = dates_in(question, question_date)
     day = named[0] if len(named) == 1 else None
     hit = fast_lookup(graph, question, qvec, embed_q, day, tau, margin)
@@ -830,6 +840,25 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
             if newer_mention(step["key"], step["value"], step["date"], rows):
                 return None
     return hit
+
+
+def _user_turns(store: Store, ns: str, until: str | None) -> list[dict]:
+    """The user's turns said before a question (for counting what they told)."""
+    q = ("SELECT t.tid, t.content, COALESCE(t.ts, s.started_at) AS ts FROM turns t "
+         "JOIN sessions s ON s.ns = t.ns AND s.sid = t.sid WHERE t.ns = ? AND t.role = 'user'")
+    rows = [{"tid": r["tid"], "text": r["content"], "date": r["ts"] or ""}
+            for r in store.db.execute(q, (ns,))]
+    return [r for r in rows if not until or r["date"][:10] <= until[:10]]
+
+
+def _month(day: str) -> str:
+    """"2023-08-11" -> "August 2023": no day of the month, so the only small number in a
+    count answer is the count."""
+    import calendar
+    try:
+        return f"{calendar.month_name[int(day[5:7])]} {day[:4]}"
+    except (ValueError, IndexError):
+        return day[:4]
 
 
 MAX_TIMELINE_VERSIONS = 6

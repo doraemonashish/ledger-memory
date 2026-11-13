@@ -201,7 +201,9 @@ At answer time the adapter changes only the query vector; the graph adds timelin
 vetoes and a fast path for plain lookups and short chains ("my advisor's office") that
 declines whenever it could be wrong (an unclear match, a word of the question no step
 explains, a value the user did not state of themself or withdrew, a later sentence about
-the same attribute). The design choice behind all of it: the language model is the scarce
+the same attribute). It also counts occasions ("how many classes at Mudlark have I told you
+about") as the sessions in which the user said one happened, which a reader shown linked
+"updates" cannot. The design choice behind all of it: the language model is the scarce
 resource (locally a minute or two per call), embeddings and CPU are not, so self-improvement
 has to work without the model, and has to prove itself on its own exam before it is used.
 

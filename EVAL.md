@@ -1280,3 +1280,18 @@ stress questions as before (38% against 19%). Two variants were tried and droppe
 overlap measure on the shorter key, and requiring linked statements to share words; both
 split real update chains (a key the user's own wording replaced, "The user goes to ___ now",
 keeps none of the attribute's words) and gave wrong vet-clinic answers.
+
+**Counting from the graph (14 Nov; build sets for the decision, development data only to
+look at misses).** Stress count questions ("How many wheel-throwing classes at the Mudlark
+pottery studio have I told you I went to?") have each occasion in its own session, and the
+extractor links each occasion to the next as if it replaced it, so L+ shows one current
+fact and its reader counts one. The graph now counts: the sessions in which the user said
+the occasion happened, from the stored facts and from the user's own sentences, matching
+every name in the question and half of its other words, and skipping plans, misses,
+questions and other people's occasions. It declines without a name in the question, for
+"how many different/kinds of", and when the question limits the time ("by July", "last
+month"). Build: 6 of 6 count questions right; the calibration now answers 40 of 102 build
+questions from the graph, all right, with the same thresholds. Development (stress test, no
+model): 18 of 24 at first, every miss an undercount ("I took the sleeper train to Altamira
+for work again" never says "trip"; "won" against "win"); with half the words required when
+the question names something, and irregular past tenses mapped, 24 of 24.
