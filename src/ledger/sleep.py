@@ -43,6 +43,8 @@ class SleepSpec:
     max_regress: float = 0.01        # share of previously passing tests allowed to fail
     min_held_out: int = 10           # fewer held-out tests than this: the gate cannot judge,
                                      # so it rejects
+    min_rounds: int = 50             # a shorter history fits the context almost whole:
+                                     # no adapter is trained
     tau: float | None = None         # None: the embedding model's default (graph.TAUS)
     veto_tau: float | None = None
     adapter_cfg: dict = field(default_factory=dict)
@@ -85,9 +87,17 @@ def proj_key(proj: str, embedder_name: str) -> str:
     return f"{proj}@{embedder_name}"
 
 
+# Bumped whenever a change to the graph, the exam or the training changes what a sleep
+# produces: a store that slept under an older version sleeps again, and systems that sleep
+# get a new config hash (memeval.run), so their answers are not reused.
+SLEEP_VERSION = 2
+
+
 def needs_sleep(store: Store, ns: str, proj: str, embedder_name: str) -> bool:
     rows = store.sleeps(ns, proj_key(proj, embedder_name))
-    return not rows or rows[-1]["sessions"] != store.session_count(ns)
+    if not rows or rows[-1]["sessions"] != store.session_count(ns):
+        return True
+    return json.loads(rows[-1]["report"]).get("version", 1) != SLEEP_VERSION
 
 
 def sleep(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
@@ -110,13 +120,19 @@ def sleep(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
     q_before = old.apply(qbase) if old is not None and len(tests) else qbase
     before = run_exam(index, tests, q_before)
     report: dict = {"ns": ns, "proj": spec.proj, "embedder": embedder.name,
+                    "version": SLEEP_VERSION,
                     "spec": asdict(spec), "taus": {"slot": graph["tau"], "veto": graph["veto_tau"]},
                     "graph": graph["stats"], "exam_before": summarize(before, tests),
                     "had_adapter": old is not None}
     committed, blob, after = False, None, None
-    if spec.adapter and (tests or spec.ict):
+    n_rounds = store.db.execute("SELECT COUNT(*) FROM rounds WHERE ns=?", (ns,)).fetchone()[0]
+    report["rounds"] = n_rounds
+    if spec.adapter and n_rounds < spec.min_rounds:
+        report["train"] = {"skipped": f"{n_rounds} rounds, fewer than {spec.min_rounds}: "
+                                      "too little to learn from"}
+    elif spec.adapter and (tests or spec.ict):
         acfg = AdapterConfig(**spec.adapter_cfg)
-        Q, P, N, kinds = [], [], [], {"graph": 0, "hard": 0, "ict": 0}
+        Q, P, N, groups, kinds = [], [], [], [], {"graph": 0, "hard": 0, "ict": 0}
         study = ([] if spec.negatives == "ict"
                  else [(i, t) for i, t in enumerate(tests) if not t.held_out])
         for i, t in study:
@@ -134,6 +150,7 @@ def sleep(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
             Q.append(qbase[i])
             P.append(_unit(pv.mean(0)))
             N.append(index.vecs(neg_rounds + hard))
+            groups.append(frozenset(pos))
         pairs = ict_pairs(index, store, ns, spec.ict, seed)
         if pairs:
             qv = embedder.embed([p["query"] for p in pairs], kind="query")
@@ -144,9 +161,11 @@ def sleep(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
                 Q.append(q)
                 P.append(v)
                 N.append(index.vecs(hard))
+                groups.append(frozenset([p["rid"]]))
                 kinds["ict"] += 1
         if Q:
-            new, stats = train_adapter(np.vstack(Q), np.vstack(P), N, acfg, seed=seed)
+            new, stats = train_adapter(np.vstack(Q), np.vstack(P), N, acfg, seed=seed,
+                                       groups=groups)
             new.meta.update({"embedder": embedder.name, "ns": ns, "proj": spec.proj})
             after = run_exam(index, tests, new.apply(qbase)) if tests else None
             report["train"] = {**stats, "negatives": kinds}
@@ -248,8 +267,11 @@ def format_report(r: dict) -> str:
                  f"hit@10 {eb.get('hit10_held_out')}")
     if "train" in r:
         t = r["train"]
-        lines.append(f"  study: {t['examples']} pairs ({t['negatives']}), loss "
-                     f"{t['loss_first']} -> {t['loss_last']}")
+        if t.get("skipped"):
+            lines.append(f"  study: skipped, {t['skipped']}")
+        else:
+            lines.append(f"  study: {t['examples']} pairs ({t['negatives']}), loss "
+                         f"{t['loss_first']} -> {t['loss_last']}")
     if "exam_after" in r:
         ea, gt = r["exam_after"], r["gate"]
         gain = "" if gt["held_out_gain"] is None else f" ({gt['held_out_gain']:+.4f})"

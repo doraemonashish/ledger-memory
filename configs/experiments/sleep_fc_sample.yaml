@@ -15,5 +15,5 @@ systems_from: sleep_systems.yaml
 systems_only: [B4, L+, LS]
 reference: L+
 predictions:
-  - {text: "LS at least 15 points above hybrid retrieval (the fast path answers from the latest version)", a: LS, b: B4, op: ">=", value: 15}
+  - {text: "LS at least level with hybrid retrieval", a: LS, b: B4, op: ">=", value: 0}
   - {text: "LS at least level with L+", a: LS, b: L+, op: ">=", value: 0}

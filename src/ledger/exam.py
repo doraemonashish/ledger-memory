@@ -39,14 +39,17 @@ class Test:
 
     @property
     def held_out(self) -> bool:
-        key = self.slot or self.tid
-        return int(hashlib.sha256(key.encode()).hexdigest(), 16) % 5 == 0
+        return int(hashlib.sha256(self.tid.encode()).hexdigest(), 16) % 5 == 0
 
 
 def make_tests(graph: dict, key_vecs: dict[str, np.ndarray] | None = None,
                max_tests: int = 400, neg_sim: float = 0.8) -> list[Test]:
-    """One test per slot version (current versions first when capping), with counterfactual
-    negatives from the graph:
+    """One test per slot: the slot's question, with the turns of every version the user
+    holds as evidence. (One test per version would ask the same question with different
+    answers, and teach the adapter to push each version's turns away from its own question.)
+    The test is named after the slot's first version, so it keeps its name, and its side of
+    the study/held-out split, from one sleep to the next. Counterfactual negatives from the
+    graph:
       entity: the same attribute held by another person (a look-alike),
       source: a value for the same attribute claimed by pasted content or the assistant,
       modality: for a plan, the reported event; for a state, a plan about the same thing.
@@ -71,23 +74,23 @@ def make_tests(graph: dict, key_vecs: dict[str, np.ndarray] | None = None,
                         look.append((axis, [t for v in o["versions"] for t in v["src"]]))
         outside = [t for v in s["versions"] if v["status"] in ("outside-claim", "other-person")
                    for t in v["src"]]
-        for v in s["versions"]:
-            if v["status"] in ("outside-claim", "other-person", "repeat"):
-                continue
-            neg, axes = [], []
-            for axis, turns in look:
-                neg += turns
-                axes += [axis] * len(turns)
-            if outside:
-                neg += outside
-                axes += ["source"] * len(outside)
-            pos = set(v["src"])
-            keep = [(t, a) for t, a in zip(neg, axes) if t not in pos]
-            tests.append(Test(tid=v["fid"], query=s["question"], pos_turns=list(v["src"]),
-                              slot=sid, entity=s["entity"],
-                              status="current" if v["fid"] == s.get("current") else "past",
-                              neg_turns=[t for t, _ in keep], neg_axes=[a for _, a in keep]))
-    tests.sort(key=lambda t: (t.status != "current", t.tid))
+        live = [v for v in s["versions"]
+                if v["status"] not in ("outside-claim", "other-person", "repeat")]
+        if not live:
+            continue
+        neg, axes = [], []
+        for axis, turns in look:
+            neg += turns
+            axes += [axis] * len(turns)
+        if outside:
+            neg += outside
+            axes += ["source"] * len(outside)
+        pos = list(dict.fromkeys(t for v in live for t in v["src"]))
+        keep = [(t, a) for t, a in zip(neg, axes) if t not in set(pos)]
+        tests.append(Test(tid=live[0]["fid"], query=s["question"], pos_turns=pos, slot=sid,
+                          entity=s["entity"], status="current",
+                          neg_turns=[t for t, _ in keep], neg_axes=[a for _, a in keep]))
+    tests.sort(key=lambda t: t.tid)
     return tests[:max_tests]
 
 

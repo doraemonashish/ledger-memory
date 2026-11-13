@@ -1028,23 +1028,28 @@ under it. Only the plumbing has been run so far (below).
    filed as the user's but every sentence of the source turn that names it also names a
    relative or friend ("My neighbour Farah goes to Quiet Lotus"). That last check is the
    extraction slip DESIGN section 6 describes, caught against the turn instead of the fact.
-2. **Exam.** Every version of every slot becomes a retrieval test: its question form ("What
-   is my Spanish tutor?") is the query and the turns the fact came from are the evidence,
-   ranked by the same hybrid retrieval over raw rounds that hybrid retrieval uses. Tests are
-   split by slot, 80% study and 20% held out.
+2. **Exam.** Every slot becomes a retrieval test: its question form ("What is my Spanish
+   tutor?") is the query and the turns of every version the user holds are the evidence,
+   ranked by the same hybrid retrieval over raw rounds that hybrid retrieval uses. (One test
+   per version would ask one question with different answers; on the FactConsolidation
+   build set that taught the adapter to push each version's round away from its own
+   question.) Tests are split 80% study and 20% held out, by the slot's first fact.
 3. **Study.** A low-rank residual adapter on the query side only, q' = normalize(q + B·A·q),
    starting as the identity, is trained per user with InfoNCE on the study tests. Its
    negatives are the near-misses the graph knows about: the same attribute of someone else,
    the pasted or assistant value of the same attribute, a plan when the event is asked; plus
-   the best-ranked wrong rounds and 150 inverse-cloze pairs from the user's own turns. Stored
-   vectors never change. Numpy on the CPU, seconds per user.
+   the best-ranked wrong rounds and 150 inverse-cloze pairs from the user's own turns. A
+   round that answers a question is never used as a negative for it, also not as another
+   example's positive in the same batch (long rounds answer many questions). Stored vectors
+   never change. Numpy on the CPU, seconds per user. A history of fewer than 50 rounds fits
+   the context almost whole, so no adapter is trained for it.
 4. **Gate.** The adapter is kept only if held-out MRR rises by at least 0.005 and at most 1%
    of the tests that passed before (at least one) stop passing; with fewer than 10 held-out
    tests there is no verdict and nothing is kept. Every sleep is recorded with its report.
 
 When answering, the kept adapter changes the query vector for dense retrieval, slots with
 more than one version are rendered as one timeline line, vetoed links are not followed, and
-a plain lookup ("who is my tutor now", "which studio did I go to on 3 May") may be answered
+(only where calibration allows it; with e5 it does not, see below) a plain lookup ("who is my tutor now", "which studio did I go to on 3 May") may be answered
 from the graph with its citation, without the reader: only from a one-value slot that
 clearly matches the question, whose value appears in a sentence the user said of themself,
 and, for questions about now, only if none of the ten best keyword-matched rounds dated
@@ -1052,7 +1057,9 @@ after the value discusses the same attribute without naming it (the extractor ma
 missed a newer statement).
 
 Sleep state is kept per user, per projection (one per system that sleeps differently) and
-per embedding model, so two systems or two models never share an adapter. All switches are
+per embedding model, so two systems or two models never share an adapter. A change to what
+a sleep produces bumps `SLEEP_VERSION`: stores sleep again and sleeping systems get new
+config hashes, so no answer from older sleep code is reused. All switches are
 off by default; recorded hashes do not change (`tests/test_sleep.py`).
 
 **Constraints.** No API chat model: the only reader for end-to-end runs is qwen2.5:7b through
@@ -1106,8 +1113,8 @@ or the fast path stays off. The held-out and fresh configs need the tag `sleep-f
    evidence recall on all three benchmarks and at least level on stress fresh2.
 
 **Predictions** (to be finalised before the tag): the adapter adds 1 to 4 points of evidence
-recall, most on look-alikes; B4+A ≥ B4; FactConsolidation single-hop LS ≥ B4 + 15 (the graph
-answers from the latest version); stress fresh2 LS ≥ L+; the gate rejects at least one sleep
+recall, most on look-alikes; B4+A ≥ B4; FactConsolidation single-hop LS ≥ L+ (the timelines
+put the latest version first); stress fresh2 LS ≥ L+; the gate rejects at least one sleep
 that would have regressed held-out tests.
 
 **Local budget** (scale to the measured seconds per call): stress development end to end
@@ -1124,7 +1131,19 @@ replaced seven times, worded five different ways) land in one slot, joined by th
 links. A neighbour's yoga studio that the extractor had filed as the user's is marked as
 said of someone else, so the user's own studio stays current. With the stand-in embedder
 the fast path answered 40 of 100 FactConsolidation single-hop questions, 37 of them right;
-the three wrong ones are newer facts the extractor never stored. The gate kept 7 of 12
-adapters; it rejected two whose held-out gain was below 0.005 and three on small stores
-with too few held-out tests for a verdict. With the stand-in, a sleep takes one to two
+the three wrong ones are newer facts the extractor never stored. The gate kept 8 of 12
+adapters; the other four histories are too short to train on (three small local stores and
+FactConsolidation's 14 rounds). With the stand-in, a sleep takes one to two
 seconds per history; a real embedding model adds the time to embed about 1,500 short texts.
+
+**Build sets with e5 (13 Nov; build data only, used to fix the mechanism).**
+`scripts/sleep_calibrate.py` found no slot, fast-path and margin setting with at least 90%
+rule-scored precision on five or more answers, so by the rule above the fast path is off
+in every `sleep_*` system (`mem ask --sleep` still offers it). On FactConsolidation every
+trained adapter lowered held-out MRR (0.737 to between 0.61 and 0.68) and the gate rejected
+each one; the cause was the exam (one test per version, one question with several answers)
+and in-batch negatives taken from the same long rounds, both fixed above. On the BEAM build
+conversation the full adapter gained 0.002 held-out MRR but broke two passing tests and was
+rejected; the variant without graph negatives gained 0.006 and was kept. These runs are
+repeated with the fixed code (`SLEEP_VERSION` 2) before any development run.
+

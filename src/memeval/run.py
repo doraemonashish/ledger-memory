@@ -231,7 +231,10 @@ def main(argv: list[str] | None = None) -> Path:
     base_hash = {"prompt_version": P.PROMPT_VERSION, "embedder": embedder.name,
                  "reader": profile.role("reader").model,
                  "extractor": profile.role("extractor").model, "ledger": ledger_hash_view(lcfg)}
-    sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params]})
+    from ledger.sleep import SLEEP_VERSION
+    sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params],
+                                     **({"sleep_version": SLEEP_VERSION}
+                                        if s.params.get("sleep") else {})})
                 for s in systems}
     (run_dir / "run.json").write_text(json.dumps({
         "name": name, "config": cfg, "git_sha": git_sha(), "frozen": frozen(tag or "v-frozen"),

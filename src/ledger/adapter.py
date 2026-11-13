@@ -75,9 +75,13 @@ class Adapter:
 
 def train_adapter(Q: np.ndarray, P: np.ndarray, negs: list[np.ndarray],
                   cfg: AdapterConfig | None = None, seed: int = 0,
-                  init: Adapter | None = None) -> tuple[Adapter, dict]:
+                  init: Adapter | None = None,
+                  groups: list[frozenset] | None = None) -> tuple[Adapter, dict]:
     """Q, P: n x d query and positive vectors (normalised). negs[i]: m_i x d negatives for
-    example i (may be empty). Returns the adapter and training statistics."""
+    example i (may be empty). groups[i]: the rounds example i's positive comes from; another
+    example's positive is used as an in-batch negative only if it shares none of them and
+    is not nearly the same vector (many facts can come from one long round, and a round
+    must never be a negative for a question it answers). Returns the adapter and stats."""
     cfg = cfg or AdapterConfig()
     n, d = Q.shape
     ad = init or Adapter.identity(d, cfg.rank, seed)
@@ -95,7 +99,9 @@ def train_adapter(Q: np.ndarray, P: np.ndarray, negs: list[np.ndarray],
         loss = 0.0
         for i in idx:
             q = Q[i]
-            cands = [P[i]] + [P[j] for j in idx if j != i]
+            cands = [P[i]] + [P[j] for j in idx if j != i
+                              and not (groups is not None and groups[i] & groups[j])
+                              and float(P[i] @ P[j]) < 0.98]
             if len(negs[i]):
                 cands += list(negs[i])
             C = np.asarray(cands, dtype=np.float32)

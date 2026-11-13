@@ -237,6 +237,33 @@ def test_gate_rejects_a_planted_regression_and_too_few_held_out_tests():
     assert not ok and "no verdict" in gate["note"]
 
 
+def test_one_exam_test_per_slot_with_every_version_as_evidence(graph):
+    tests = {t.slot: t for t in make_tests(graph)}
+    assert len(tests) == len(make_tests(graph))
+    yoga = tests[slot_of(graph, "goes to ___ studio")["slot"]]
+    assert yoga.query == "Which studio do I go to?"
+    assert yoga.pos_turns == ["s1:0", "s3:0"]          # both of the user's studios
+    assert "s3:6" in yoga.neg_turns                     # the neighbour's studio is a negative
+
+
+def test_shared_rounds_are_never_in_batch_negatives():
+    rng = np.random.default_rng(3)
+    d = 32
+    P = rng.normal(size=(2, d)).astype(np.float32)
+    P /= np.linalg.norm(P, axis=1, keepdims=True)
+    near = P[0] + 0.06 * rng.normal(size=d).astype(np.float32)
+    near /= np.linalg.norm(near)                        # the same round, seen through another
+    P = np.vstack([P[0], near, P[1]])                   # question: close, not identical
+    Q = P + 0.05 * rng.normal(size=P.shape).astype(np.float32)
+    Q /= np.linalg.norm(Q, axis=1, keepdims=True)
+    cfg = AdapterConfig(rank=4, steps=50, batch=3, lr=5e-3)
+    empty = [np.zeros((0, d), np.float32)] * 3
+    _, masked = train_adapter(Q, P, empty, cfg, groups=[frozenset("a"), frozenset("a"),
+                                                        frozenset("b")])
+    _, naive = train_adapter(Q, P, empty, cfg)
+    assert masked["loss_first"] < naive["loss_first"]  # no contradiction left to fight
+
+
 def test_exam_is_deterministic(stub_ledger, demo_sessions):
     led, store, _ = stub_ledger
     led.ingest("asha", demo_sessions)
@@ -256,7 +283,7 @@ def test_sleep_state_per_user_projection_and_model(stub_ledger, demo_sessions):
     led.ingest("ravi", demo_sessions[1:])
     emb = led.embedder.name
     assert needs_sleep(store, "asha", "p", emb)
-    rep = sleep(store, "asha", led.embedder, SleepSpec(proj="p", gate=False))
+    rep = sleep(store, "asha", led.embedder, SleepSpec(proj="p", gate=False, min_rounds=0))
     assert rep["committed"] and rep["sleep_no"] == 1
     assert not needs_sleep(store, "asha", "p", emb)
     st = load_state(store, "asha", "p", emb)
@@ -272,10 +299,18 @@ def test_sleep_state_per_user_projection_and_model(stub_ledger, demo_sessions):
                                         [Turn("user", "I now live in Mysore."),
                                          Turn("assistant", "Noted.")]))])
     assert needs_sleep(store, "asha", "p", emb)
-    rep2 = sleep(store, "asha", led.embedder, SleepSpec(proj="p", min_held_out=10**6))
+    rep2 = sleep(store, "asha", led.embedder, SleepSpec(proj="p", min_held_out=10**6,
+                                                         min_rounds=0))
     assert not rep2["committed"]
     st2 = load_state(store, "asha", "p", emb)
     assert st2.sleep_no == 2 and st2.adapter is not None          # sleep 1's adapter
+    import ledger.sleep as sleepmod
+    old_version = sleepmod.SLEEP_VERSION
+    sleepmod.SLEEP_VERSION = old_version + 1           # newer code: everyone sleeps again
+    try:
+        assert sleepmod.needs_sleep(store, "asha", "p", emb)
+    finally:
+        sleepmod.SLEEP_VERSION = old_version
     store.forget("asha")
     assert not store.sleeps("asha", proj_key("p", emb))
     assert load_state(store, "asha", "p", emb).graph is None
@@ -284,7 +319,7 @@ def test_sleep_state_per_user_projection_and_model(stub_ledger, demo_sessions):
 def test_answer_reads_the_sleep_state(stub_ledger, demo_sessions):
     led, store, _ = stub_ledger
     led.ingest("asha", demo_sessions)
-    sleep(store, "asha", led.embedder, SleepSpec(proj="main", gate=False))
+    sleep(store, "asha", led.embedder, SleepSpec(proj="main", gate=False, min_rounds=0))
     cfg = replace(led.cfg, sleep_proj="main", slot_timelines=True, graph_vetoes=True,
                   use_query_analysis=False)
     a = led.answer("asha", "Where do I live?", "2026-12-01T10:00", config=cfg,
@@ -401,7 +436,8 @@ def test_cli_sleep_graph_exam_and_ask(tmp_path, monkeypatch):
     demo = [os.path.join(ROOT, "demo", n) for n in ("asha_s1.json", "asha_s2.json")]
     assert r.invoke(app, ["ingest", *demo, "--user", "asha", "--profile", "stub"]).exit_code == 0
     out = r.invoke(app, ["sleep", "--user", "asha", "--profile", "stub", "--no-gate"])
-    assert out.exit_code == 0 and "sleep asha #1" in out.output and "kept" in out.output
+    assert out.exit_code == 0 and "sleep asha #1" in out.output
+    assert "too little to learn from" in out.output        # two short sessions
     again = r.invoke(app, ["sleep", "--user", "asha", "--profile", "stub"])
     assert "nothing new" in again.output
     g = r.invoke(app, ["graph", "--user", "asha", "--profile", "stub"])

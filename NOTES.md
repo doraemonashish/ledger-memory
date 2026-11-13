@@ -385,4 +385,12 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   without naming the value: 37 of 40 answered right with the stand-in embedder.
 - Next: calibrate the thresholds on the build sets with e5 on the laptop, then the
   context-only development runs.
+- Build sets with e5 on the laptop: no fast-path setting reached 90% precision, so it is off
+  for the experiments. FactConsolidation: every adapter made the exam worse and the gate
+  threw each one out, which is the gate doing its job, but the cause was mine. Each version
+  of a slot was its own test with the same question, so the adapter was told that "the
+  capital of the UK" should find round 3 and should not find round 3. And with 14 long
+  rounds, other questions' positives were often the very round being asked for, used as
+  in-batch negatives. Now one test per slot with every version as evidence, shared rounds
+  masked out of the batch, and no adapter for histories under 50 rounds.
 
