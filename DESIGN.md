@@ -179,6 +179,25 @@ blunt for a strong reader; its confidence should flag, not delete.
   and preferences into a small profile that is always in the context, outside the budget
   given to retrieval.
 
+## 7. Sleep (in development, EVAL.md section 15)
+
+Between conversations, `ledger.sleep` reads what the day wrote and changes nothing in it. It
+builds a temporal graph (`graph.py`): cloze keys from the stored facts, entities, slots
+joined by key similarity and by the linker's own unvetoed links, versions with how each
+change happened, and a check of each value against the sentence of the turn it came from
+(a value the turn says of a relative is not the user's). It turns every version into a
+retrieval test (`exam.py`), trains a query-side adapter for this user on the study tests
+with the graph's near-misses as negatives (`adapter.py`, numpy), and keeps the adapter only
+if the held-out tests improve and almost nothing that passed breaks. State is stored per
+user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
+
+At answer time the adapter changes only the query vector; the graph adds timelines, link
+vetoes and a fast path for plain lookups that declines whenever it could be wrong (an
+unclear match, a value the user did not state of themself, a later round about the same
+attribute). The design choice behind all of it: the language model is the scarce resource
+(locally a minute or two per call), embeddings and CPU are not, so self-improvement has to
+work without the model, and has to prove itself on its own exam before it is used.
+
 ## Related systems and sources
 
 Ledger is closest to Zep/Graphiti (Rasmussen et al., 2025), which keeps raw episodes and

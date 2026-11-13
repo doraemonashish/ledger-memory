@@ -1007,3 +1007,124 @@ stress questions (pairs 04 to 07 of each family of `large.json`, 24 unused histo
 points above L+ on BEAM and not more than 2 points behind L+ on the stress questions, and on
 the LongMemEval-S development guard it loses no more than one question net to L+. Its
 comparison with hybrid retrieval is reported with the paired test either way.
+
+## 15. Ledger Sleeps: a memory that improves its own retrieval between conversations (development in progress)
+
+Written before any run on real data with a real embedding model; results will be added
+under it. Only the plumbing has been run so far (below).
+
+**Idea.** Between conversations Ledger sleeps. One pass, with no call to a language model:
+
+1. **Graph.** Every stored fact becomes a cloze key with its value masked ("The user's
+   Spanish tutor is ___") and an entity (the user, a relative, a named person or thing, the
+   assistant). Facts join one slot when their keys are close or when Ledger's linker
+   already recorded one as replacing the other (and that link is not vetoed: across two
+   people, or between unrelated keys). Only keys that hold one value at a time ("The user's
+   dentist is ___", "The user lives in ___", "The capital of Australia is ___") get update
+   semantics; open-ended ones ("The user plans to visit ___") list their values instead.
+   Each change is classified by provenance and time: update, correction (a retraction cue
+   in the turn), outside claim (pasted text or the assistant), unresolved (two statements
+   of the user on the same day with no cue), and *said of someone else*: the value was
+   filed as the user's but every sentence of the source turn that names it also names a
+   relative or friend ("My neighbour Farah goes to Quiet Lotus"). That last check is the
+   extraction slip DESIGN section 6 describes, caught against the turn instead of the fact.
+2. **Exam.** Every version of every slot becomes a retrieval test: its question form ("What
+   is my Spanish tutor?") is the query and the turns the fact came from are the evidence,
+   ranked by the same hybrid retrieval over raw rounds that hybrid retrieval uses. Tests are
+   split by slot, 80% study and 20% held out.
+3. **Study.** A low-rank residual adapter on the query side only, q' = normalize(q + B·A·q),
+   starting as the identity, is trained per user with InfoNCE on the study tests. Its
+   negatives are the near-misses the graph knows about: the same attribute of someone else,
+   the pasted or assistant value of the same attribute, a plan when the event is asked; plus
+   the best-ranked wrong rounds and 150 inverse-cloze pairs from the user's own turns. Stored
+   vectors never change. Numpy on the CPU, seconds per user.
+4. **Gate.** The adapter is kept only if held-out MRR rises by at least 0.005 and at most 1%
+   of the tests that passed before (at least one) stop passing; with fewer than 10 held-out
+   tests there is no verdict and nothing is kept. Every sleep is recorded with its report.
+
+When answering, the kept adapter changes the query vector for dense retrieval, slots with
+more than one version are rendered as one timeline line, vetoed links are not followed, and
+a plain lookup ("who is my tutor now", "which studio did I go to on 3 May") may be answered
+from the graph with its citation, without the reader: only from a one-value slot that
+clearly matches the question, whose value appears in a sentence the user said of themself,
+and, for questions about now, only if none of the ten best keyword-matched rounds dated
+after the value discusses the same attribute without naming it (the extractor may have
+missed a newer statement).
+
+Sleep state is kept per user, per projection (one per system that sleeps differently) and
+per embedding model, so two systems or two models never share an adapter. All switches are
+off by default; recorded hashes do not change (`tests/test_sleep.py`).
+
+**Constraints.** No API chat model: the only reader for end-to-end runs is qwen2.5:7b through
+Ollama on my laptop, for at most two days in total (earlier local runs averaged about 105 s
+per call). Embeddings are e5-small locally, or an API embedding model if credits come
+(`LEDGER_EMBEDDER=openai:text-embedding-3-large@1024`). So most measurements need no model
+at all.
+
+**Systems** (`configs/experiments/sleep_systems.yaml`): B4 (hybrid retrieval); B4+A (B4 with
+the adapter LS's sleep kept, to see whether the adapter helps any retriever); L+ (Ledger as
+`mem` runs it); L+A (L+ with the adapter only); LS (Ledger Sleeps: adapter, timelines,
+vetoes, fast path); and four ablations of LS: without the adapter (LS-noA), with no graph
+counterfactuals among the negatives (LS-hard), with inverse-cloze pairs only (LS-ict), and
+keeping every adapter whatever the exam says (LS-ungated).
+
+**Metrics.** Context-only runs (`context_only: true`: the context is built exactly as for
+answering and the reader is skipped; no model call, enforced) on stores earlier runs built
+(`existing_stores_only`: no extraction): the share of labelled evidence turns in the 8k
+context, all evidence in context, evidence sessions, and the rank of the first retrieved unit
+holding evidence (MRR and hit@10 over the top 50), with paired bootstrap intervals and
+sign-flip tests against L+ (`memeval/context_report.py`). The sleeps' own exam, gate
+decisions and regressions. End to end with the local reader only on sets scored by rule:
+the stress questions and FactConsolidation single-hop. LongMemEval and BEAM accuracy are not
+reported locally; they need a strong judge.
+
+**Data roles.**
+
+| Role | Sets | Config |
+|---|---|---|
+| Build: thresholds only (`scripts/sleep_calibrate.py`) | stress build, FactConsolidation build, BEAM build conversation | `sleep_build_*` |
+| Development (context only) | LongMemEval-S dev2, stress test, BEAM test | `sleep_dev_*` |
+| Development (end to end, local reader) | the 50 chosen stress questions | `sleep_dev_stress_e2e` |
+| Held out for this mechanism (context only) | LongMemEval-S test and test2 (used before, never for this), BEAM fresh2 (no facts: B4 against B4+A, adapter from inverse-cloze pairs, ungated) | `sleep_heldout_*` |
+| Fresh, end to end, run once | stress fresh2 (84 questions no result has used) | `sleep_fresh_stress` |
+| Boundary check, end to end | FactConsolidation fc_test single-hop (100; used before) | `sleep_fc_sample` |
+
+The slot, fast-path and margin thresholds are fixed by the calibration script on the build
+sets only: the most fast-path coverage at ≥ 90% rule-scored precision (at least 5 answers),
+or the fast path stays off. The held-out and fresh configs need the tag `sleep-frozen`.
+
+**Decision rules** (frozen with the tag).
+
+1. *Sleep training helps*: LS against LS-noA, and B4+A against B4, on held-out evidence turns
+   in context and MRR; credited only if the 95% interval of the paired difference excludes 0.
+2. *Counterfactual negatives matter*: LS against LS-ict and LS-hard on the stress look-alike
+   family and on LongMemEval questions about someone other than the user.
+3. *The gate matters*: LS-ungated's regressions and evidence recall against LS.
+4. *Competitive*: LS against B4 and L+ on stress fresh2 end to end, and on the
+   FactConsolidation sample.
+5. *Adoption*: LS becomes the default only if it is at least level with L+ on held-out
+   evidence recall on all three benchmarks and at least level on stress fresh2.
+
+**Predictions** (to be finalised before the tag): the adapter adds 1 to 4 points of evidence
+recall, most on look-alikes; B4+A ≥ B4; FactConsolidation single-hop LS ≥ B4 + 15 (the graph
+answers from the latest version); stress fresh2 LS ≥ L+; the gate rejects at least one sleep
+that would have regressed held-out tests.
+
+**Local budget** (scale to the measured seconds per call): stress development end to end
+about 150 calls, stress fresh2 about 250, FactConsolidation sample about 300; under 20 hours
+at 100 s a call. Stress fresh2's appended sessions are extracted once beforehand with the
+original config (`stress_fresh2.yaml --ingest-only`, gpt-4o-mini, about $0.50), or locally
+with `sleep_fresh_stress_local.yaml` (about 500 extraction calls, roughly 14 more hours).
+
+**Plumbing check so far** (no result; a hash stand-in for the embedding model, on copies of
+12 real stores). The graph reads 79-91% of the stored facts. One-value slots are few on
+real conversations (1 to 9 per LongMemEval, stress or BEAM history) and many on
+FactConsolidation (171 of 220 slots, 57 updates). The eight versions of a stress chain (a Spanish tutor
+replaced seven times, worded five different ways) land in one slot, joined by the stored
+links. A neighbour's yoga studio that the extractor had filed as the user's is marked as
+said of someone else, so the user's own studio stays current. With the stand-in embedder
+the fast path answered 40 of 100 FactConsolidation single-hop questions, 37 of them right;
+the three wrong ones are newer facts the extractor never stored. The gate kept 7 of 12
+adapters; it rejected two whose held-out gain was below 0.005 and three on small stores
+with too few held-out tests for a verdict. With the stand-in, a sleep takes one to two
+seconds per history; a real embedding model adds the time to embed about 1,500 short texts.

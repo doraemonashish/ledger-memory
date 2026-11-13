@@ -5,7 +5,7 @@ RUNS = $(wildcard runs/*/run.json)
 # scenario report for keep-plan: a fresh `make scenarios` run if there is one, else the committed one
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
-.PHONY: next-dev next-test general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
+.PHONY: sleep-calibrate sleep-build sleep-dev sleep-dev-e2e sleep-freeze sleep-heldout sleep-fresh next-dev next-test general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
 .PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
@@ -186,3 +186,34 @@ results:          ## rebuild every table and plot from runs/ with the network of
 
 clean:
 	rm -rf out stores/fixture cache/fixture_cache.db
+
+# --- Ledger Sleeps (EVAL.md section 15). Context-only runs make no model call; set
+# LEDGER_EMBEDDER for an API embedding model (run names then carry it).
+sleep-calibrate:  ## thresholds from the build sets only ($0, no model call)
+	uv run python scripts/sleep_calibrate.py
+
+sleep-build:      ## context-only plumbing runs on the build sets ($0)
+	uv run python -m memeval.run configs/experiments/sleep_build_stress.yaml
+	uv run python -m memeval.run configs/experiments/sleep_build_fc.yaml
+	uv run python -m memeval.run configs/experiments/sleep_build_beam.yaml
+
+sleep-dev:        ## context-only development runs ($0)
+	uv run python -m memeval.run configs/experiments/sleep_dev_stress.yaml
+	uv run python -m memeval.run configs/experiments/sleep_dev_beam.yaml
+	uv run python -m memeval.run configs/experiments/sleep_dev_lme.yaml
+
+sleep-dev-e2e:    ## 50 chosen stress questions end to end with the local reader (Ollama)
+	uv run python -m memeval.run configs/experiments/sleep_dev_stress_e2e.yaml
+
+sleep-freeze:     ## freeze the mechanism before any held-out or fresh run
+	git tag sleep-frozen
+
+sleep-heldout:    ## context-only held-out runs (needs the tag sleep-frozen; $0)
+	uv run python -m memeval.run configs/experiments/sleep_heldout_lme_test.yaml
+	uv run python -m memeval.run configs/experiments/sleep_heldout_lme_test2.yaml
+	uv run python -m memeval.run configs/experiments/sleep_heldout_beam.yaml
+
+sleep-fresh:      ## the fresh end-to-end runs with the local reader (needs sleep-frozen)
+	uv run python -m memeval.run configs/experiments/sleep_fresh_stress.yaml
+	uv run python -m memeval.run configs/experiments/sleep_fc_sample.yaml
+

@@ -72,6 +72,13 @@ Both are on by default now (`configs/ledger.yaml`). The version evaluated in the
 before is `configs/experiments/keep.yaml`, and the branch `longmemeval-final` keeps the code
 as it was before the fixes.
 
+**In development: Ledger Sleeps** (EVAL.md section 15). Between conversations the memory
+builds a graph of who holds which value when, turns every value into a retrieval test,
+trains a small per-user adapter for its own retriever on what the graph knows are
+near-misses (someone else's version of the same fact, a pasted value), and keeps the
+adapter only if a held-out part of that exam improves. No language model is called. The
+protocol and decision rules are written; no results yet.
+
 ## What worked and what didn't
 
 | Tried | Result |
@@ -154,6 +161,13 @@ uv run mem facts --user asha --all           # extracted facts, current and supe
 uv run mem history s1:f0 --user asha         # every version of one fact
 uv run mem stats --user asha
 uv run mem forget --user asha                # erase everything stored for a user
+
+# Sleep (EVAL.md section 15; no model call)
+uv run mem sleep --user asha                 # graph, exam, adapter, gate; prints the report
+uv run mem graph --user asha                 # each attribute's versions and how they changed
+uv run mem exam --user asha                  # the self-exam and the tests that still fail
+uv run mem ask "Where do I live now?" --user asha --sleep   # answer from the sleep state
+uv run mem chat --user asha --sleep          # and sleep again after the session is saved
 ```
 
 A session file is `{"date": "2026-10-03T19:10", "turns": [{"role": "user", "content": "..."}, ...]}`
@@ -241,7 +255,8 @@ larger sets would cost about $17 more. The two fixes in section 13 cost about $1
 ## Repository map
 
 ```text
-src/ledger/     the memory: store, ingest, retrieval, reader, verifier, CLI
+src/ledger/     the memory: store, ingest, retrieval, reader, verifier, CLI; sleep (graph.py,
+                exam.py, adapter.py, sleep.py)
 src/memeval/    the harness: data, systems (B0-B6, oracle, Ledger), judge, metrics, stats, report
 configs/        model profiles and experiment configs
 scripts/        data download, splits, preflight, cost estimate, scenario checks, keep-or-drop

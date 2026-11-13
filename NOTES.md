@@ -361,3 +361,28 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   previous round used whole build sets and, for LongMemEval dev2, the cheaper judge.
 - Kept two more untouched sets for the fresh test: the 9 remaining BEAM 100K conversations
   and stress pairs 04-07.
+
+## 2026-11-13
+
+- Goal for this round: something new rather than another point over a baseline. Budget:
+  no API chat model (only Ollama on the laptop, at most two days of running), possibly
+  embedding credits. So the new work had to improve the memory without calling a model.
+- Built Ledger Sleeps (EVAL section 15): graph, self-exam, per-user retriever adapter,
+  exam gate, and the read path (adapter, timelines, vetoes, fast path). Context-only runs
+  measure retrieval with no model call; the harness refuses any call in that mode.
+- First version on real stores (copies, hash stand-in embedder) showed the graph treating
+  "The user is interested in ___" as one attribute whose new values replace old ones. Most
+  facts in real conversations are not one-value attributes. Now only keys that hold one
+  value at a time get updates; the rest list their values.
+- The Spanish-tutor chain (eight tutors, five wordings) split into five slots by key
+  similarity. Ledger's linker had already joined them, so slots now also follow its
+  unvetoed links: one slot, eight versions, right on "now" and on a named date.
+- A look-alike store showed the extractor filing "My neighbour Farah goes to Quiet Lotus" as
+  the user's studio. The graph now checks each user value against the sentences of its
+  source turn and marks it as said of someone else; the user's own studio stays current.
+- On FactConsolidation the fast path answered with an old value where the extractor never
+  stored the newer one. It now declines when a later round discusses the same attribute
+  without naming the value: 37 of 40 answered right with the stand-in embedder.
+- Next: calibrate the thresholds on the build sets with e5 on the laptop, then the
+  context-only development runs.
+
