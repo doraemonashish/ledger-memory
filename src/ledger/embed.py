@@ -2,7 +2,8 @@
 
 - e5:     intfloat/e5-small-v2 via sentence-transformers (local, free, the default
           for real runs). Uses the "query: " / "passage: " prefixes E5 expects.
-- openai: text-embedding-3-small.
+- openai: an OpenAI-compatible embeddings API (text-embedding-3-small by default; any
+          model with "openai:<model>[@<size>]").
 - hash:   deterministic feature-hashing embedding with no model download, used by
           tests and in sandboxes without network access. Not for reported results.
 """
@@ -77,21 +78,37 @@ class E5Embedder:
 
 
 class OpenAIEmbedder:
-    name = "text-embedding-3-small"
-    dim = 1536
+    """An OpenAI-compatible embeddings API. `model` may carry a size, as in
+    "text-embedding-3-large@1024" (the API shortens the vector; storage drops with it).
+    LEDGER_EMBED_BASE_URL and LEDGER_EMBED_KEY_ENV point it at another provider that speaks
+    the same API; by default it uses OpenAI with OPENAI_API_KEY."""
 
-    def __init__(self) -> None:
+    KNOWN_DIMS = {"text-embedding-3-small": 1536, "text-embedding-3-large": 3072,
+                  "text-embedding-ada-002": 1536}
+
+    def __init__(self, model: str = "text-embedding-3-small") -> None:
         from openai import OpenAI
 
-        self._client = OpenAI()
+        base, _, size = model.partition("@")
+        self.model = base
+        self.dimensions = int(size) if size else None
+        self.dim = self.dimensions or self.KNOWN_DIMS.get(base, 1536)
+        # The size is part of the name, so vectors of different sizes never mix in a store.
+        self.name = base if not size else f"{base}-{size}"
+        key_env = os.environ.get("LEDGER_EMBED_KEY_ENV", "OPENAI_API_KEY")
+        kwargs = {"api_key": os.environ.get(key_env)} if os.environ.get(key_env) else {}
+        if os.environ.get("LEDGER_EMBED_BASE_URL"):
+            kwargs["base_url"] = os.environ["LEDGER_EMBED_BASE_URL"]
+        self._client = OpenAI(**kwargs)
 
     def embed(self, texts: list[str], kind: str = "passage") -> np.ndarray:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
         out = []
+        extra = {"dimensions": self.dimensions} if self.dimensions else {}
         for i in range(0, len(texts), 256):
             batch = [truncate_tokens(t, 8000, marker="") or " " for t in texts[i:i + 256]]
-            resp = self._client.embeddings.create(model=self.name, input=batch)
+            resp = self._client.embeddings.create(model=self.model, input=batch, **extra)
             out.extend(d.embedding for d in resp.data)
         return _normalize(np.asarray(out, dtype=np.float32))
 
@@ -135,5 +152,11 @@ class CachedEmbedder:
 
 
 def make_embedder(name: str, llm: LLMClient | None = None):
-    inner = {"hash": HashEmbedder, "e5": E5Embedder, "openai": OpenAIEmbedder}[name]()
+    """name: "hash", "e5", "openai" (text-embedding-3-small) or "openai:<model>[@<size>]",
+    e.g. "openai:text-embedding-3-large@1024"."""
+    kind, _, model = name.partition(":")
+    if kind == "openai":
+        inner = OpenAIEmbedder(model or "text-embedding-3-small")
+    else:
+        inner = {"hash": HashEmbedder, "e5": E5Embedder}[name]()
     return CachedEmbedder(inner, llm)

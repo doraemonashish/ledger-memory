@@ -1,0 +1,23 @@
+# Ledger Sleeps (EVAL.md section 15), fresh end to end: stress fresh2 (84 questions, 72
+# stores on 24 histories no result has used). Every system answers with qwen2.5:7b through
+# Ollama. The stores come from stress_fresh2's own build, done once beforehand with
+#   uv run python -m memeval.run configs/experiments/stress_fresh2.yaml --ingest-only
+# (gpt-4o-mini extracts the appended sessions, as for every other store; about $0.50).
+# Without an API key, sleep_fresh_stress_local.yaml extracts them locally instead.
+# Run once, after the tag sleep-frozen.
+extends: stress_fresh2.yaml
+name: sleep_fresh_stress
+freeze_tag: sleep-frozen
+profile: local_sleep
+existing_stores_only: true
+seed_store_dir: null
+name_with_embedder: true
+question_workers: 1
+extract_workers: 1
+systems_from: sleep_systems.yaml
+systems_only: [B4, L+, LS]
+reference: L+
+predictions:
+  - {text: "LS at least level with L+", a: LS, b: L+, op: ">=", value: 0}
+  - {text: "LS at least level with hybrid retrieval", a: LS, b: B4, op: ">=", value: 0}
+  - {text: "Look-alikes: LS at least level with L+", a: LS, b: L+, where: {family: lookalike}, op: ">=", value: 0}

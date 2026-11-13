@@ -1,0 +1,16 @@
+# Ledger Sleeps (EVAL.md section 15), development end to end with the local reader: the
+# 50 chosen stress questions (data/dev_chosen.json). Every system answers with
+# qwen2.5:7b through Ollama, on the stores the stress test made (no extraction). Scored by
+# rule first; the local judge only where the rule cannot tell (the report shows how many).
+# About 150 model calls: time ten first (EVAL section 15) and scale.
+extends: stress_dev_next.yaml
+name: sleep_dev_stress_e2e
+profile: local_sleep
+existing_stores_only: true
+seed_store_dir: null
+name_with_embedder: true
+question_workers: 1
+extract_workers: 1
+systems_from: sleep_systems.yaml
+systems_only: [B4, L+, LS]
+reference: L+

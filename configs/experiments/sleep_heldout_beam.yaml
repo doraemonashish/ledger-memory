@@ -1,0 +1,18 @@
+# Ledger Sleeps (EVAL.md section 15), held out: the nine BEAM 100K conversations no run has
+# used (180 questions). No store holds their facts and extraction is out of reach locally,
+# so this set tests the adapter on plain hybrid retrieval only: B4 against B4+A. Without
+# facts there is no graph and no exam, so the adapter learns from inverse-cloze pairs and
+# is kept ungated (the sleep report says so). Embeddings only. Run once, after sleep-frozen.
+extends: beam_build.yaml
+name: sleep_heldout_beam
+split: beam_100k_fresh2
+freeze_tag: sleep-frozen
+store_dir: stores/sleep_beam_fresh2      # raw turns only; never mixed with other stores
+context_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+systems_only: [B4, B4+A]
+reference: B4
+predictions:
+  - {text: "B4+A at least level with B4 on evidence turns in context", a: B4+A, b: B4, op: ">=", value: 0}
+  - {text: "B4+A at least level with B4 on MRR", a: B4+A, b: B4, op: ">=", value: 0, metric: mrr}

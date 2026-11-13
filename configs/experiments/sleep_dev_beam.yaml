@@ -1,0 +1,11 @@
+# Ledger Sleeps (EVAL.md section 15), development: the eight BEAM test conversations (160
+# questions; used before, but never for this mechanism). Context only, on their stores.
+extends: beam_test.yaml
+name: sleep_dev_beam
+freeze_tag: null
+context_only: true
+existing_stores_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions: []

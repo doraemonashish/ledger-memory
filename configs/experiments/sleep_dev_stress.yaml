@@ -1,0 +1,12 @@
+# Ledger Sleeps (EVAL.md section 15), development: the stress test set (168 questions on 48
+# histories; used before, but never for this mechanism). Context only, on its stores.
+extends: stress_test.yaml
+name: sleep_dev_stress
+freeze_tag: null
+context_only: true
+existing_stores_only: true
+seed_store_dir: null
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions: []

@@ -46,6 +46,12 @@ CREATE TABLE IF NOT EXISTS digests (
 CREATE TABLE IF NOT EXISTS embeddings (
   ns TEXT, item_type TEXT, item_id TEXT, model TEXT, vec BLOB,
   PRIMARY KEY (ns, item_type, item_id, model));
+CREATE TABLE IF NOT EXISTS sleeps (
+  ns TEXT, proj TEXT, sleep_no INTEGER, created_at REAL, sessions INTEGER,
+  committed INTEGER, report TEXT, PRIMARY KEY (ns, proj, sleep_no));
+CREATE TABLE IF NOT EXISTS sleep_blobs (
+  ns TEXT, proj TEXT, sleep_no INTEGER, name TEXT, value BLOB,
+  PRIMARY KEY (ns, proj, sleep_no, name));
 CREATE TABLE IF NOT EXISTS answers (
   aid TEXT PRIMARY KEY, ns TEXT, created_at REAL, question TEXT, question_date TEXT,
   system TEXT, record TEXT);
@@ -195,7 +201,8 @@ class Store:
     def forget(self, ns: str) -> int:
         """Physically delete everything stored for a user (a user's erasure request)."""
         tables = ["sessions", "turns", "rounds", "facts", "fact_links", "digests", "embeddings",
-                  "answers", "rounds_fts", "rounds_raw_fts", "facts_fts", "turns_fts"]
+                  "answers", "rounds_fts", "rounds_raw_fts", "facts_fts", "turns_fts",
+                  "sleeps", "sleep_blobs"]
         with self._lock:
             n = self.db.execute("SELECT COUNT(*) FROM turns WHERE ns=?", (ns,)).fetchone()[0]
             self.db.execute("BEGIN IMMEDIATE")
@@ -204,6 +211,68 @@ class Store:
             self.db.execute("COMMIT")
             self._vec_cache.clear()
         return n
+
+    def put_embeddings(self, ns: str, rows: list[tuple[str, str, str, np.ndarray]]) -> None:
+        """Add vectors outside a session write (a new embedding model for stored items)."""
+        if not rows:
+            return
+        with self._lock:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                for item_type, item_id, model, vec in rows:
+                    self.db.execute("INSERT OR REPLACE INTO embeddings VALUES (?,?,?,?,?)",
+                                    (ns, item_type, item_id, model,
+                                     np.asarray(vec, dtype=np.float32).tobytes()))
+                self.db.execute("COMMIT")
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+            self._vec_cache.clear()
+
+    def embedded_ids(self, ns: str, item_type: str, model: str) -> set[str]:
+        return {r[0] for r in self.db.execute(
+            "SELECT item_id FROM embeddings WHERE ns=? AND item_type=? AND model=?",
+            (ns, item_type, model))}
+
+    # ------------------------------------------------------------------ sleeps
+    def write_sleep(self, ns: str, proj: str, report: dict, committed: bool,
+                    blobs: dict[str, bytes], sessions: int) -> int:
+        """Record one sleep (its report and, if committed, the state it produced)."""
+        with self._lock:
+            row = self.db.execute("SELECT MAX(sleep_no) FROM sleeps WHERE ns=? AND proj=?",
+                                  (ns, proj)).fetchone()
+            no = (row[0] or 0) + 1
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self.db.execute("INSERT INTO sleeps VALUES (?,?,?,?,?,?,?)",
+                                (ns, proj, no, time.time(), sessions, int(committed),
+                                 json.dumps(report, ensure_ascii=False, default=str)))
+                for name, value in blobs.items():
+                    self.db.execute("INSERT INTO sleep_blobs VALUES (?,?,?,?,?)",
+                                    (ns, proj, no, name, value))
+                self.db.execute("COMMIT")
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+        return no
+
+    def sleeps(self, ns: str, proj: str) -> list[sqlite3.Row]:
+        return self.db.execute("SELECT * FROM sleeps WHERE ns=? AND proj=? ORDER BY sleep_no",
+                               (ns, proj)).fetchall()
+
+    def sleep_blob(self, ns: str, proj: str, name: str, committed_only: bool = True,
+                   sleep_no: int | None = None) -> bytes | None:
+        """The named state of the latest committed sleep that wrote it (or of sleep_no)."""
+        if sleep_no is not None:
+            row = self.db.execute("SELECT value FROM sleep_blobs WHERE ns=? AND proj=? AND "
+                                  "sleep_no=? AND name=?", (ns, proj, sleep_no, name)).fetchone()
+            return row[0] if row else None
+        q = ("SELECT b.value FROM sleep_blobs b JOIN sleeps s ON s.ns=b.ns AND s.proj=b.proj "
+             "AND s.sleep_no=b.sleep_no WHERE b.ns=? AND b.proj=? AND b.name=?"
+             + (" AND s.committed=1" if committed_only else "")
+             + " ORDER BY b.sleep_no DESC LIMIT 1")
+        row = self.db.execute(q, (ns, proj, name)).fetchone()
+        return row[0] if row else None
 
     # ------------------------------------------------------------------- reads
     def has_source(self, ns: str, source_id: str) -> bool:

@@ -17,6 +17,8 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
+import numpy as np
+
 from . import prompts as P
 from .assemble import TurnRec, pack_units, render_excerpts
 from .embed import make_embedder
@@ -29,7 +31,7 @@ from .store import Store
 from .subjects import different_people
 from .temporal import dates_in, days_before, fmt_day, in_window, parse_date, resolve_fact_date
 from .tokens import count_tokens, truncate_tokens
-from .types import Answer, Session, Usage, turn_id
+from .types import Answer, Claim, Session, Usage, turn_id
 from .verify import uncited_names, verify
 
 # Anything the user states can update an earlier statement ("moved to Bengaluru" is an
@@ -39,6 +41,15 @@ KINDS = {"user_fact", "preference", "event", "plan", "assistant_info"}
 LINK_THRESHOLDS = {"e5-small-v2": 0.86, "text-embedding-3-small": 0.6, "hash-512": 0.5}
 # Minimum similarity for aligning a fact to a source turn when the extractor's ids fail.
 ALIGN_THRESHOLDS = {"e5-small-v2": 0.78, "text-embedding-3-small": 0.3, "hash-512": 0.15}
+
+
+def _threshold(table: dict, name: str, default: float) -> float:
+    """OpenAI's text-embedding-3 models (any size) share one similarity scale."""
+    if name in table:
+        return table[name]
+    if name.startswith("text-embedding-3"):
+        return table["text-embedding-3-small"]
+    return default
 _TERM = re.compile(r"[a-z0-9]+")
 _STOPW = set(["the", "a", "an", "of", "to", "in", "on", "and", "or", "is", "was", "were", "be", "been", "i", "you", "my", "your", "it", "that", "this", "for", "with", "at", "by", "from", "as", "are", "have", "has", "had", "do", "did", "user", "assistant", "users"])
 
@@ -84,6 +95,16 @@ class LedgerConfig:
     focus_long_turns: bool = False    # a long turn cut to fit keeps the passages that match
                                       # the question, not only its opening
     conflict_note: bool = False       # the reader reports contradicting records, with dates
+    # Sleep (EVAL.md section 15); all off by default. sleep_proj names the projection whose
+    # latest graph and kept adapter are used; the others need it.
+    sleep_proj: str = ""              # "" = no sleep state; else the adapter (if one was kept)
+                                      # reshapes the question's vector for dense retrieval
+    slot_timelines: bool = False      # facts in a graph slot are shown as one timeline
+    graph_vetoes: bool = False        # update links the graph vetoed are ignored
+    fast_path: bool = False           # a plain lookup the graph can answer skips the reader
+    fast_tau: float = 0.0             # question-to-slot similarity the fast path needs
+                                      # (0: the embedding model's default, graph.TAUS)
+    fast_margin: float = 0.05         # and its lead over the next slot
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -154,7 +175,7 @@ class Ledger:
         self.llm = llm
         self.cfg = config or LedgerConfig()
         self.embedder = embedder or make_embedder(llm.profile.embedder, llm)
-        self.link_threshold = LINK_THRESHOLDS.get(self.embedder.name, 0.8)
+        self.link_threshold = _threshold(LINK_THRESHOLDS, self.embedder.name, 0.8)
 
     # ================================================================== write
     def ingest(self, ns: str, sessions: list[tuple[str, Session]], extract: bool = True,
@@ -223,7 +244,7 @@ class Ledger:
                 method = "extractor"
                 if text and (not idx or not any(_terms(text) & _terms(turns[i]["content"])
                                                 for i in idx)):
-                    best = aligner.best(text, speaker, ALIGN_THRESHOLDS.get(self.embedder.name, 0.5))
+                    best = aligner.best(text, speaker, _threshold(ALIGN_THRESHOLDS, self.embedder.name, 0.5))
                     if best is not None:
                         method = "aligned" if not idx else "realigned"
                         idx = [best]
@@ -349,6 +370,27 @@ class Ledger:
                 st.same += 1
         return links, supersede
 
+    def ensure_embeddings(self, ns: str) -> int:
+        """Vectors from the current embedding model for every stored round, fact and
+        digest that lacks one (stores built with another model). No LLM call."""
+        model = self.embedder.name
+        rows: list[tuple[str, str, str, np.ndarray]] = []
+        rounds = self.store.rounds(ns)
+        facts = self.store.facts(ns)
+        digests = self.store.digests(ns)
+        for item_type, items, text_of, id_of in (
+                ("round_raw", rounds, lambda r: r["text"], lambda r: r["rid"]),
+                ("round_key", rounds, lambda r: r["key_text"] or r["text"], lambda r: r["rid"]),
+                ("fact", facts, lambda r: r["text"], lambda r: r["fid"]),
+                ("digest", digests, lambda r: r["text"], lambda r: r["sid"])):
+            have = self.store.embedded_ids(ns, item_type, model)
+            todo = [r for r in items if id_of(r) not in have]
+            if todo:
+                vecs = self.embedder.embed([text_of(r) for r in todo])
+                rows += [(item_type, id_of(r), model, v) for r, v in zip(todo, vecs)]
+        self.store.put_embeddings(ns, rows)
+        return len(rows)
+
     # =================================================================== read
     def analyze(self, question: str, question_date: str, usage: Usage) -> dict:
         user = (f"Question date: {fmt_day(question_date)}\nQuestion: {question}\n\n"
@@ -373,11 +415,13 @@ class Ledger:
     def answer(self, ns: str, question: str, question_date: str, *, budget: int | None = None,
                config: LedgerConfig | None = None, history: list[dict] | None = None,
                mode: str | None = None, save_trace: bool = False,
-               as_of: str | None = None, reader_note: str = "") -> Answer:
+               as_of: str | None = None, reader_note: str = "",
+               context_only: bool = False) -> Answer:
         """as_of: answer as memory stood at that date (later sessions, facts and updates are
         invisible, and the question is read as if asked then).
         reader_note: task instructions that come with the question (a benchmark's answer
-        rules); added to the reading instructions, never used for retrieval."""
+        rules); added to the reading instructions, never used for retrieval.
+        context_only: build the context and stop (no model call); for measuring retrieval."""
         cfg = config or self.cfg
         budget = budget or cfg.budget
         if as_of:
@@ -392,6 +436,19 @@ class Ledger:
         qvecs = self.embedder.embed(queries, kind="query")
         emb = self.embedder.name
         k_r = cfg.k_rounds * (2 if a["aggregate"] else 1)
+        state = None
+        if cfg.sleep_proj:
+            from .sleep import load_state
+            state = load_state(self.store, ns, cfg.sleep_proj, self.embedder.name)
+            raw_q = qvecs[0]                 # slot question forms are not adapted either
+            if state.adapter is not None:
+                qvecs = state.adapter.apply(qvecs)
+            if (cfg.fast_path and not context_only and state.graph and not cutoff
+                    and mode != "chat"):
+                fast = self._fast_answer(ns, state.graph, question, question_date, raw_q,
+                                         cfg, usage, t0)
+                if fast is not None:
+                    return fast
 
         # ---- rounds
         rtable, rtype = ("rounds", "round_key") if cfg.use_facts else ("rounds_raw", "round_raw")
@@ -444,6 +501,9 @@ class Ledger:
                                             tw.get("start"), tw.get("end")):
                     fscore[f] += 1 / 61
             frows = all_facts
+            if state is not None and state.graph and cfg.graph_vetoes:
+                vetoed = {v["fid"] for v in state.graph.get("vetoes", [])}
+                frows = {f: (_without_link(r) if f in vetoed else r) for f, r in all_facts.items()}
             # Facts point back to the rounds they came from.
             t2r = {tid: rid for rid, r in all_rounds.items() for tid in json.loads(r["turn_ids"])}
             for fid, sc in sorted(fscore.items(), key=lambda x: -x[1])[:20]:
@@ -471,10 +531,11 @@ class Ledger:
             named = dates_in(question, question_date)
             asof_day = named[0] if len(named) == 1 else None
         mem_text, mem_tokens, mem_src = "", 0, set()
+        graph = state.graph if (state is not None and cfg.slot_timelines) else None
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
                 ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref,
-                asof_day=asof_day)
+                asof_day=asof_day, graph=graph)
         sessions = self.store.session_map(ns)
         raw_units = []
         for rid in order[:k_r * 2]:
@@ -496,6 +557,16 @@ class Ledger:
         excerpts = render_excerpts(packed, caps, ref_date=ref, focus=focus)
         context = (mem_text + "\n\n" if mem_text else "") + excerpts
         context_ids = set(packed.turn_ids()) | mem_src
+        ranked_units = [json.loads(all_rounds[rid]["turn_ids"]) for rid in order[:50]]
+        if context_only:
+            return Answer(text="", claims=[], abstain=False, context_ids=sorted(context_ids),
+                          context_tokens=count_tokens(context), usage=usage,
+                          latency_ms=(time.time() - t0) * 1000,
+                          debug={"context_only": True, "ranked_units": ranked_units,
+                                 "excerpt_ids": packed.turn_ids(),
+                                 "memory_src_ids": sorted(mem_src),
+                                 "adapter": bool(state and state.adapter),
+                                 "sleep_no": state.sleep_no if state else None})
 
         def _read(ctx_text, ctx_ids, pk):
             return read(self.llm, question, question_date, ctx_text, ctx_ids,
@@ -528,7 +599,7 @@ class Ledger:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
                         int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref,
-                        asof_day=asof_day)
+                        asof_day=asof_day, graph=graph)
                 packed, caps = pack_units(units2, max(0, budget - mtok2), focus=focus)
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
                                                                              ref_date=ref,
@@ -564,7 +635,10 @@ class Ledger:
             debug={"analysis": a, "excerpt_ids": packed.turn_ids(), "memory_src_ids": sorted(mem_src),
                    "verify": vinfo, "draft": draft, "calc": rr.calc,
                    "provenance_retry": retry, "truncated_units": packed.truncated,
-                   "uncited": [] if abstain else uncited_names(text, claims, question)},
+                   "uncited": [] if abstain else uncited_names(text, claims, question),
+                   "ranked_units": ranked_units,
+                   **({"sleep_no": state.sleep_no, "adapter": state.adapter is not None}
+                      if state is not None else {})},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]
@@ -573,9 +647,30 @@ class Ledger:
                                    {"answer": ans.to_dict(), "context": context})
         return ans
 
+    def _fast_answer(self, ns: str, graph: dict, question: str, question_date: str, qvec,
+                     cfg, usage: Usage, t0: float) -> Answer | None:
+        """Answer a plain lookup from the graph with its citation, without the reader. It
+        declines (and the reader answers) when a later round the graph has no fact for may
+        hold a newer value."""
+        from .graph import default_taus
+        tau = cfg.fast_tau or default_taus(self.embedder.name)["fast"]
+        hit = graph_answer(self.store, ns, graph, question, question_date, qvec,
+                           lambda texts: self.embedder.embed(texts, kind="query"), tau,
+                           cfg.fast_margin)
+        if hit is None:
+            return None
+        day = hit["asof"]
+        when = f"on {fmt_day(day)}" if day else "most recently"
+        text = f"{hit['surface']} ({when}; stated {fmt_day(hit['date'])})"
+        claim = Claim(text=hit["statement"], cites=list(hit["src"]), verdict="supported")
+        return Answer(text=text, claims=[claim], abstain=False, context_ids=sorted(hit["src"]),
+                      context_tokens=0, usage=usage, latency_ms=(time.time() - t0) * 1000,
+                      debug={"fast_path": hit})
+
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
                          cutoff: str | None = None, exclude: set | None = None,
-                         ref_date: str | None = None, asof_day: str | None = None):
+                         ref_date: str | None = None, asof_day: str | None = None,
+                         graph: dict | None = None):
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
@@ -618,7 +713,24 @@ class Ledger:
         lines = ["## Extracted memories (most relevant first; cite their source turn ids)"]
         tokens = count_tokens(lines[0])
         src: set[str] = set()
+        shown_slots: set[str] = set()
+        fact_slot = graph.get("fact_slot", {}) if graph else {}
         for fid in ordered:
+            slot_id = fact_slot.get(fid)
+            if graph is not None and slot_id is not None:
+                if slot_id in shown_slots:
+                    continue
+                slot = graph["slots"][slot_id]
+                if len(slot["versions"]) > 1 and slot.get("functional", True):
+                    shown_slots.add(slot_id)
+                    line, ids = _timeline_line(slot, cutoff, asof_day)
+                    cost = count_tokens(line)
+                    if tokens + cost > budget:
+                        break
+                    lines.append(line)
+                    tokens += cost
+                    src.update(ids)
+                    continue
             r = frows[fid]
             when = f"said {fmt_day(r['mentioned_at'])}"
             if ref_date:
@@ -674,6 +786,58 @@ _ASKS_ASSISTANT = re.compile(
 def asks_about_assistant(question: str) -> bool:
     """True for questions about what the assistant itself said ("the 7th job you listed")."""
     return bool(_ASKS_ASSISTANT.search(question))
+
+
+def _without_link(row) -> dict:
+    d = dict(row)
+    d["superseded_by"] = None
+    d["valid_to"] = None
+    return d
+
+
+def graph_answer(store: Store, ns: str, graph: dict, question: str, question_date: str,
+                 qvec, embed_q, tau: float, margin: float) -> dict | None:
+    """The fast path's decision (shared with scripts/sleep_calibrate.py): the graph's value
+    for a plain lookup, or None. A question about now is declined when one of the best
+    keyword-matched rounds, dated after the value was stated, discusses the same attribute
+    without naming the value: the memory may have missed a newer statement."""
+    from .graph import fast_lookup, newer_mention
+    named = dates_in(question, question_date)
+    day = named[0] if len(named) == 1 else None
+    hit = fast_lookup(graph, question, qvec, embed_q, day, tau, margin)
+    if hit is None:
+        return None
+    if not day:
+        rids = [r for lst in bm25_lists(store, ns, "rounds_raw", [question], 10) for r in lst]
+        rows = store.rounds_by_id(ns, rids)
+        if newer_mention(graph["slots"][hit["slot"]]["key"], hit["value"], hit["date"],
+                         [(r["ts"], r["text"]) for r in rows.values()]):
+            return None
+    return hit
+
+
+def _timeline_line(slot: dict, cutoff: str | None, asof_day: str | None) -> tuple[str, list[str]]:
+    """One slot's versions as a single line, with how each change happened."""
+    from .graph import version_on
+    vs = [v for v in slot["versions"] if not cutoff or v["date"] <= cutoff]
+    parts, ids = [], []
+    for v in vs:
+        if v["status"] == "repeat":
+            continue
+        tag = {"outside-claim": "claimed in pasted text or by the assistant, not the user",
+               "other-person": "said of someone else, not the user",
+               "unresolved": "conflicting statement", "replaced": "replaced",
+               "corrected": "corrected by the user", "current": "current"}.get(v["status"], v["status"])
+        parts.append(f"{v['value']} ({fmt_day(v['date'])}, {tag}; src: {', '.join(v['src'])})")
+        ids += v["src"]
+    head = slot["key"].replace("___", "…")
+    extra = ""
+    if asof_day:
+        held = version_on(slot, asof_day)
+        extra = f" On {fmt_day(asof_day)}: {held['value'] if held else 'not yet stated'}."
+    if slot.get("state") == "unresolved":
+        extra += " The user's own statements conflict; give both."
+    return f"- [timeline] {head} → " + " → ".join(parts) + "." + extra, ids
 
 
 def _origin(row) -> str:

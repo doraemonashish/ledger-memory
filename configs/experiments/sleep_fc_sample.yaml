@@ -1,0 +1,19 @@
+# Ledger Sleeps (EVAL.md section 15), boundary check end to end: the 100 single-hop
+# FactConsolidation questions of fc_test, on its stores (no extraction), answered by
+# qwen2.5:7b through Ollama and scored by the benchmark's substring rule (no judge). The
+# set was used before, so this is a boundary check, not a fresh test. Run after sleep-frozen.
+extends: fc_test.yaml
+name: sleep_fc_sample
+freeze_tag: sleep-frozen
+where: {hop: single}
+profile: local_sleep
+existing_stores_only: true
+name_with_embedder: true
+question_workers: 1
+extract_workers: 1
+systems_from: sleep_systems.yaml
+systems_only: [B4, L+, LS]
+reference: L+
+predictions:
+  - {text: "LS at least 15 points above hybrid retrieval (the fast path answers from the latest version)", a: LS, b: B4, op: ">=", value: 15}
+  - {text: "LS at least level with L+", a: LS, b: L+, op: ">=", value: 0}

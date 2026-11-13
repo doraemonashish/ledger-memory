@@ -1,0 +1,413 @@
+"""Ledger Sleeps (EVAL.md section 15): graph, exam, adapter, gate, read path and harness.
+Offline: the hash embedder and the stub model, no network."""
+
+import json
+import os
+from dataclasses import replace
+
+import numpy as np
+import pytest
+from typer.testing import CliRunner
+
+from ledger import graph as G
+from ledger.adapter import Adapter, AdapterConfig, train_adapter
+from ledger.embed import HashEmbedder
+from ledger.exam import ExamResult, RoundIndex, make_tests, run_exam
+from ledger.exam import Test as ExamTest
+from ledger.memory import LedgerConfig
+from ledger.sleep import SleepSpec, gate_decision, load_state, needs_sleep, proj_key, sleep
+from ledger.types import Session, Turn
+from memeval import run as runmod
+from memeval.context_report import context_row, other_person
+from memeval.data import load_longmemeval
+
+EMB = HashEmbedder()
+ROOT = os.path.dirname(os.path.dirname(__file__))
+
+
+def fact(fid, text, day, src, kind="user_fact", origin="user", sup=None):
+    return {"fid": fid, "text": text, "kind": kind, "origin": origin, "speaker": "user",
+            "mentioned_at": day, "source_turn_ids": src, "superseded_by": sup}
+
+
+ROWS = [
+    fact("f1", "The user goes to Lotus Yoga studio.", "2023-01-05", ["s1:0"], sup="f3"),
+    fact("f2", "The user's sister goes to Sunrise Yoga studio.", "2023-02-01", ["s2:0"]),
+    fact("f3", "The user goes to Peak Yoga studio.", "2023-03-01", ["s3:0"]),
+    fact("f4", "The user's car is a Subaru Outback.", "2023-01-05", ["s1:2"]),
+    fact("f5", "The user's car is a Honda Civic.", "2023-03-02", ["s3:2"], origin="pasted"),
+    fact("f6", "The user bought a new Osprey backpack.", "2023-03-03", ["s3:4"], kind="event"),
+    fact("f7", "The user's favorite tea is green tea.", "2023-04-01", ["s4:0"],
+         kind="preference"),
+    fact("f8", "The user's favorite tea is oolong tea.", "2023-04-01", ["s4:2"],
+         kind="preference"),
+    # f10 < f9 as text: order must come from the turns, not the ids
+    fact("f9", "The user's dentist is Dr. Rao.", "2023-04-02", ["s5:0"], sup="f10"),
+    fact("f10", "The user's dentist is Dr. Mehta.", "2023-04-02", ["s5:2"]),
+    # the extractor filed a neighbour's studio as the user's
+    fact("f11", "The user goes to Quiet Lotus studio.", "2023-03-05", ["s3:6"]),
+]
+TURNS = {"s1:0": "I go to Lotus Yoga studio twice a week.",
+         "s2:0": "My sister goes to Sunrise Yoga studio.",
+         "s3:0": "I switched gyms. I now go to Peak Yoga studio.",
+         "s3:6": "Quick update. My neighbour Farah goes to Quiet Lotus studio, by the way.",
+         "s5:2": "Actually, sorry, my dentist is Dr. Mehta, not Dr. Rao."}
+
+
+@pytest.fixture(scope="module")
+def graph():
+    return G.build_graph(ROWS, TURNS, lambda ks: EMB.embed(ks),
+                         G.GraphConfig.for_embedder(EMB.name), EMB.name)
+
+
+def slot_of(g, key_part, entity="user"):
+    return next(s for s in g["slots"].values() if key_part in s["key"] and s["entity"] == entity)
+
+
+# ------------------------------------------------------------------ cloze and keys
+def test_cloze_keeps_the_kind_and_masks_the_name():
+    assert G.cloze("The user goes to Lotus Yoga studio.") == ("The user goes to ___ studio",
+                                                               "Lotus Yoga")
+    assert G.cloze("The user's car is a Subaru Outback.") == ("The user's car is ___",
+                                                               "Subaru Outback")
+    key, value = G.cloze("The user bought a new Osprey backpack.")
+    assert value == "Osprey" and "backpack" in key and G.BLANK in key
+    assert G.cloze("Hi.") is None
+
+
+def test_question_forms_are_in_the_users_voice():
+    assert G.question_form("The user goes to ___ studio") == "Which studio do I go to?"
+    assert G.question_form("The user's dentist is ___") == "What is my dentist?"
+    assert (G.question_form("The user's sister goes to ___ studio")
+            == "Which studio does my sister go to?")
+    assert G.question_form("The user lives in ___") == "Where do I live?"
+
+
+def test_thresholds_follow_the_embedding_models_scale():
+    assert G.default_taus("e5-small-v2")["slot"] > G.default_taus("text-embedding-3-large-1024")["slot"]
+    assert G.default_taus("text-embedding-3-small") == G.default_taus("text-embedding-3-large")
+
+
+# ------------------------------------------------------------------ graph
+def test_graph_slots_and_conflict_states(graph):
+    yoga = slot_of(graph, "goes to ___ studio")
+    assert yoga["state"] == "update"
+    assert [(v["value"], v["status"]) for v in yoga["versions"]] == [
+        ("Lotus Yoga", "replaced"), ("Peak Yoga", "current"), ("Quiet Lotus", "other-person")]
+    assert yoga["functional"] and yoga["current"] == "f3"
+    assert yoga["versions"][0]["valid_to"] == "2023-03-01"
+    # the sister's studio is her own slot, not a version of the user's
+    sister = slot_of(graph, "studio", entity="rel:sister")
+    assert [v["value"] for v in sister["versions"]] == ["Sunrise Yoga"]
+    car = slot_of(graph, "car is")
+    assert car["state"] == "outside-claim" and car["current"] == "f4"
+    assert slot_of(graph, "favorite tea")["state"] == "unresolved"
+    dentist = slot_of(graph, "dentist")
+    assert dentist["state"] == "correction" and dentist["current"] == "f10"
+    assert [e["value"] for e in graph["events"]] == ["Osprey"]
+    assert not any("backpack" in s["key"] for s in graph["slots"].values())
+    assert G.loads(G.dumps(graph)) == graph
+
+
+def test_owner_of_reads_whose_value_the_turn_states():
+    assert G.owner_of("Quiet Lotus", ["My neighbour Farah goes to Quiet Lotus for yoga."]) == "other"
+    assert G.owner_of("Lantern Yoga", ["Hi. I now go to Lantern Yoga. My sister loves it."]) == "self"
+    assert G.owner_of("Subaru", ["I drive a hatchback."]) == "unknown"
+
+
+def test_open_ended_keys_list_values_instead_of_replacing():
+    rows = [fact("a", "The user plans to visit Japan.", "2023-01-01", ["s1:0"]),
+            fact("b", "The user plans to visit Peru.", "2023-02-01", ["s2:0"]),
+            fact("c", "The user is interested in pottery.", "2023-02-01", ["s2:2"])]  # too vague
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.7, veto_tau=0.1),
+                      EMB.name)
+    assert g["stats"]["unparsed"] == 1 and len(g["slots"]) == 1
+    s = next(iter(g["slots"].values()))
+    assert not s["functional"] and s["state"] == "multi"
+    assert [v["status"] for v in s["versions"]] == ["listed", "listed"]
+
+
+def test_stored_links_join_differently_worded_versions():
+    rows = [fact("a", "The user's Spanish tutor is Lucia Ferrer.", "2022-04-26", ["s1:0"], sup="b"),
+            fact("b", "The user switched Spanish tutors and is now taking lessons with Carmen Serrano.",
+                 "2022-05-02", ["s2:0"], sup="c"),
+            fact("c", "The user has a new Spanish tutor named Mateo Rojas.", "2022-05-08", ["s3:0"])]
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.99, veto_tau=0.05),
+                      EMB.name)
+    tutor = [s for s in g["slots"].values() if len(s["versions"]) == 3]
+    assert len(tutor) == 1 and tutor[0]["functional"] and tutor[0]["state"] == "update"
+    assert tutor[0]["question"] == "What is my Spanish tutor?"
+    assert G.version_on(tutor[0], "2022-05-03")["value"] == "Carmen Serrano"
+
+
+def test_world_facts_and_reported_facts():
+    assert G.reported_content("The user learned that goaltender is associated with the sport "
+                              "of pesäpallo.").startswith("Goaltender is associated")
+    assert G.reported_content("The user mentioned that their sister lives in Goa.").startswith(
+        "The user mentioned")
+    assert G.functional("The capital of Australia is ___")
+    assert G.functional("John Keats died in the city of ___")
+    assert not G.functional("The user plans to visit ___")
+
+
+def test_a_later_round_about_the_attribute_stops_the_fast_path():
+    key = "Rugby union was created in the country of ___"
+    later = [("2024-01-08", "Fact 12: Rugby union was created in the country of India.")]
+    assert G.newer_mention(key, "England", "2024-01-04", later)
+    assert not G.newer_mention(key, "England", "2024-01-09", later)        # older round
+    assert not G.newer_mention(key, "India", "2024-01-04", later)          # names the value
+    assert not G.newer_mention(key, "England", "2024-01-04", [("2024-01-08", "Union rules.")])
+
+
+def test_fast_lookup_now_on_a_day_and_never_when_unresolved(graph):
+    def ask(q, day=None, tau=0.3):
+        qv = EMB.embed([q], kind="query")[0]
+        return G.fast_lookup(graph, q, qv, lambda t: EMB.embed(t, kind="query"), day, tau, 0.0)
+
+    now = ask("Which studio do I go to now?")
+    assert now["surface"] == "Peak Yoga studio" and now["src"] == ["s3:0"]
+    then = ask("Which studio did I go to on 1 February 2023?", day="2023-02-01")
+    assert then["value"] == "Lotus Yoga"
+    assert ask("Which studio does my sister go to?")["value"] == "Sunrise Yoga"
+    assert ask("What is my favorite tea?") is None                 # unresolved
+    assert ask("How many studios have I been to?") is None         # not a lookup
+    assert ask("Which studio do I go to now?", tau=0.99) is None   # not similar enough
+
+
+def test_vetoes_cut_links_between_unrelated_keys():
+    rows = [fact("a", "The user's dentist is Dr. Rao.", "2023-01-01", ["s1:0"], sup="b"),
+            fact("b", "The user's favorite instrument is the violin.", "2023-02-01", ["s2:0"]),
+            fact("c", "The user's gym is Gold's Gym.", "2023-01-01", ["s1:2"], sup="d"),
+            fact("d", "The user's sister's gym is Cult Fit.", "2023-02-01", ["s2:2"]),
+            fact("e", "The user's tutor is Ines.", "2023-01-01", ["s1:4"], sup="f"),
+            fact("f", "The user's tutor is Carmen.", "2023-02-01", ["s2:4"])]
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks),
+                      G.GraphConfig(tau=0.7, veto_tau=0.9), EMB.name)
+    why = {v["fid"]: v["why"] for v in g["vetoes"]}
+    assert why == {"a": "unrelated attributes", "c": "different people"}
+
+
+# ------------------------------------------------------------------ adapter
+def test_adapter_starts_as_identity_and_round_trips():
+    rng = np.random.default_rng(0)
+    q = rng.normal(size=(5, 64)).astype(np.float32)
+    q /= np.linalg.norm(q, axis=1, keepdims=True)
+    a = Adapter.identity(64, rank=8)
+    assert np.allclose(a.apply(q), q, atol=1e-6)
+    b = Adapter.loads(a.dumps())
+    assert np.allclose(a.A, b.A) and np.allclose(a.B, b.B)
+    assert a.apply(np.ones(32, np.float32)).shape == (32,)     # another model's vector: untouched
+
+
+def test_adapter_learns_a_users_mapping():
+    rng = np.random.default_rng(1)
+    d, n = 48, 120
+    P = rng.normal(size=(n, d)).astype(np.float32)
+    P /= np.linalg.norm(P, axis=1, keepdims=True)
+    R = np.linalg.qr(rng.normal(size=(d, d)))[0].astype(np.float32)
+    Q = P @ R * 0.6 + P * 0.4                    # queries are a distorted view of positives
+    Q /= np.linalg.norm(Q, axis=1, keepdims=True)
+
+    def top1(qs):
+        return float(np.mean(np.argmax(qs @ P.T, axis=1) == np.arange(n)))
+
+    ad, stats = train_adapter(Q, P, [np.zeros((0, d), np.float32)] * n,
+                              AdapterConfig(rank=16, steps=200, lr=5e-3, l2=1e-4), seed=0)
+    assert stats["loss_last"] < stats["loss_first"]
+    assert top1(ad.apply(Q)) > top1(Q)
+
+
+# ------------------------------------------------------------------ exam and gate
+def test_gate_rejects_a_planted_regression_and_too_few_held_out_tests():
+    tests = [ExamTest(f"t{i}", f"q{i}", ["s1:0"], slot=f"k{i}") for i in range(60)]
+    held = [t.tid for t in tests if t.held_out]
+    assert 5 <= len(held) <= 25                       # about a fifth, decided by slot
+    before = ExamResult({t.tid: 1 for t in tests})
+    planted = dict(before.ranks)
+    for tid in [t.tid for t in tests if not t.held_out][:5]:
+        planted[tid] = None                           # five passing tests now fail
+    spec = SleepSpec(min_held_out=1)
+    ok, gate, lost = gate_decision(before, ExamResult(planted), tests, spec)
+    assert not ok and len(lost) == 5 and "would fail" in gate["note"]
+    worse = ExamResult({t.tid: 1 for t in tests if t.tid not in held} | {t: 3 for t in held})
+    better = ExamResult({t.tid: (2 if t.tid in held else 1) for t in tests})
+    assert gate_decision(better, before, tests, spec)[0]
+    assert not gate_decision(before, worse, tests, spec)[0]
+    ok, gate, _ = gate_decision(better, before, tests, SleepSpec(min_held_out=100))
+    assert not ok and "no verdict" in gate["note"]
+
+
+def test_exam_is_deterministic(stub_ledger, demo_sessions):
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    from ledger.sleep import build
+    g = build(store, "asha", led.embedder, SleepSpec())
+    tests = make_tests(g)
+    assert tests and tests == make_tests(g)
+    index = RoundIndex(store, "asha", led.embedder.name)
+    qv = led.embedder.embed([t.query for t in tests], kind="query")
+    assert run_exam(index, tests, qv).ranks == run_exam(index, tests, qv).ranks
+
+
+# ------------------------------------------------------------------ sleep and state
+def test_sleep_state_per_user_projection_and_model(stub_ledger, demo_sessions):
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions[:1])
+    led.ingest("ravi", demo_sessions[1:])
+    emb = led.embedder.name
+    assert needs_sleep(store, "asha", "p", emb)
+    rep = sleep(store, "asha", led.embedder, SleepSpec(proj="p", gate=False))
+    assert rep["committed"] and rep["sleep_no"] == 1
+    assert not needs_sleep(store, "asha", "p", emb)
+    st = load_state(store, "asha", "p", emb)
+    assert st.graph is not None and st.adapter is not None
+    assert st.adapter.meta["ns"] == "asha"
+    # nothing leaks to another user, projection or embedding model
+    assert load_state(store, "ravi", "p", emb).graph is None
+    assert load_state(store, "asha", "q", emb).graph is None
+    assert load_state(store, "asha", "p", "other-model").graph is None
+    assert store.sleeps("asha", proj_key("p", emb))
+    # a gated sleep whose adapter is rejected keeps the earlier adapter in force
+    led.ingest("asha", [("s9", Session("extra", "2026-12-01T10:00",
+                                        [Turn("user", "I now live in Mysore."),
+                                         Turn("assistant", "Noted.")]))])
+    assert needs_sleep(store, "asha", "p", emb)
+    rep2 = sleep(store, "asha", led.embedder, SleepSpec(proj="p", min_held_out=10**6))
+    assert not rep2["committed"]
+    st2 = load_state(store, "asha", "p", emb)
+    assert st2.sleep_no == 2 and st2.adapter is not None          # sleep 1's adapter
+    store.forget("asha")
+    assert not store.sleeps("asha", proj_key("p", emb))
+    assert load_state(store, "asha", "p", emb).graph is None
+
+
+def test_answer_reads_the_sleep_state(stub_ledger, demo_sessions):
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    sleep(store, "asha", led.embedder, SleepSpec(proj="main", gate=False))
+    cfg = replace(led.cfg, sleep_proj="main", slot_timelines=True, graph_vetoes=True,
+                  use_query_analysis=False)
+    a = led.answer("asha", "Where do I live?", "2026-12-01T10:00", config=cfg,
+                   context_only=True)
+    assert a.text == "" and a.usage.calls == 0 and a.context_ids
+    assert a.debug["context_only"] and a.debug["adapter"] and a.debug["ranked_units"]
+    b = led.answer("asha", "Where do I live?", "2026-12-01T10:00", config=cfg)
+    assert b.debug["sleep_no"] == 1 and b.debug["adapter"]
+
+
+def test_new_switches_leave_recorded_hashes_alone():
+    base = LedgerConfig()
+    for k, v in runmod.LATER_SWITCHES.items():
+        assert getattr(base, k) == v, k
+    view = runmod.ledger_hash_view(base)
+    for k in ("sleep_proj", "slot_timelines", "graph_vetoes", "fast_path", "fast_tau",
+              "fast_margin"):
+        assert k not in view
+    assert "fast_path" in runmod.ledger_hash_view(replace(base, fast_path=True))
+
+
+# ------------------------------------------------------------------ report helpers
+def test_context_row_mrr_and_recall():
+    q = load_longmemeval(os.path.join(ROOT, "tests/fixtures/mini_longmemeval.json"))[0]
+    _, gold = q.id_maps()
+    g = sorted(gold)[0]
+    ans = {"context_ids": [g], "context_tokens": 10,
+           "debug": {"ranked_units": [["zz:0"], ["zz:1"], [g]], "adapter": True}}
+    row = context_row(q, ans)
+    assert row["mrr"] == pytest.approx(1 / 3) and row["hit10"] == 1.0
+    assert row["ev_turn_recall"] == len({g} & gold) / len(gold)
+    assert context_row(q, {**ans, "debug": {"ranked_units": [["zz:0"]]}})["mrr"] == 0.0
+    assert other_person("Which studio does my sister go to?") == "yes"
+    assert other_person("How many days did I spend in Japan?") == "no"
+
+
+# ------------------------------------------------------------------ harness
+def _fixture_cfg(tmp_path, extra: str, name: str = "fxs") -> str:
+    cfg = tmp_path / f"{name}.yaml"
+    cfg.write_text(f"""extends: {ROOT}/configs/experiments/base.yaml
+name: {name}
+dataset: tests/fixtures/mini_longmemeval.json
+manifest_key: null
+subset: null
+split: all
+profile: stub
+cache: {tmp_path / 'cache.db'}
+store_dir: {tmp_path / 'stores'}
+budgets: [4000]
+name_with_embedder: true
+systems_from: {os.path.relpath(os.path.join(ROOT, 'configs/experiments/sleep_systems.yaml'), tmp_path)}
+systems_only: [B4, B4+A, L+, LS, LS-ungated]
+reference: L+
+{extra}
+""", encoding="utf-8", newline="\n")
+    return str(cfg)
+
+
+def test_context_only_run_then_answering_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEDGER_RUNS_DIR", str(tmp_path / "runs"))
+    monkeypatch.setenv("LEDGER_RESULTS_DIR", str(tmp_path / "results"))
+    run_dir = runmod.main([_fixture_cfg(tmp_path, "context_only: true")])
+    assert run_dir.name == "fxs__hash"
+    assert not (run_dir / "errors.jsonl").exists(), (run_dir / "errors.jsonl").read_text()
+    answers = [json.loads(x) for x in (run_dir / "answers.jsonl").read_text().splitlines()]
+    assert {a["system"] for a in answers} == {"B4", "B4+A", "L+", "LS", "LS-ungated"}
+    assert all(a["answer"]["debug"].get("ranked_units") is not None for a in answers)
+    assert all(a["answer"]["usage"]["calls"] == 0 for a in answers)
+    assert not (run_dir / "judge.jsonl").exists()
+    sleeps = [json.loads(x) for x in (run_dir / "sleep.jsonl").read_text().splitlines()]
+    assert {s["proj"] for s in sleeps} == {"main", "ungated"}
+    readme = (tmp_path / "results" / "fxs__hash" / "README.md").read_text()
+    assert "## Main results" in readme and "## Sleep" in readme and "MRR" in readme
+    # The same stores answer next: nothing sleeps again, and every system is judged.
+    run2 = runmod.main([_fixture_cfg(tmp_path, "", name="fxs_answer")])
+    assert run2.name == "fxs_answer__hash"
+    assert not (run2 / "errors.jsonl").exists(), (run2 / "errors.jsonl").read_text()
+    assert not (run2 / "sleep.jsonl").exists()
+    assert len((run2 / "judge.jsonl").read_text().splitlines()) == len(answers)
+
+
+def test_two_sleep_specs_cannot_share_a_projection(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEDGER_RUNS_DIR", str(tmp_path / "runs"))
+    cfg = tmp_path / "bad.yaml"
+    cfg.write_text(f"""extends: {ROOT}/configs/experiments/base.yaml
+name: bad
+dataset: tests/fixtures/mini_longmemeval.json
+manifest_key: null
+subset: null
+split: all
+profile: stub
+cache: {tmp_path / 'cache.db'}
+store_dir: {tmp_path / 'stores'}
+systems:
+  - {{name: A, type: ledger, sleep: {{proj: x}}}}
+  - {{name: B, type: ledger, sleep: {{proj: x, gate: false}}}}
+""", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        runmod.main([str(cfg)])
+
+
+def test_existing_stores_only_never_extracts(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEDGER_RUNS_DIR", str(tmp_path / "runs"))
+    with pytest.raises(SystemExit, match="no store at"):
+        runmod.main([_fixture_cfg(tmp_path, "context_only: true\nexisting_stores_only: true")])
+
+
+def test_cli_sleep_graph_exam_and_ask(tmp_path, monkeypatch):
+    from ledger.cli import app
+    monkeypatch.setenv("LEDGER_HOME", str(tmp_path))
+    monkeypatch.setenv("LEDGER_DB", str(tmp_path / "ledger.db"))
+    monkeypatch.setenv("LEDGER_CACHE", str(tmp_path / "cache.db"))
+    r = CliRunner()
+    demo = [os.path.join(ROOT, "demo", n) for n in ("asha_s1.json", "asha_s2.json")]
+    assert r.invoke(app, ["ingest", *demo, "--user", "asha", "--profile", "stub"]).exit_code == 0
+    out = r.invoke(app, ["sleep", "--user", "asha", "--profile", "stub", "--no-gate"])
+    assert out.exit_code == 0 and "sleep asha #1" in out.output and "kept" in out.output
+    again = r.invoke(app, ["sleep", "--user", "asha", "--profile", "stub"])
+    assert "nothing new" in again.output
+    g = r.invoke(app, ["graph", "--user", "asha", "--profile", "stub"])
+    assert g.exit_code == 0 and "slots shown" in g.output
+    e = r.invoke(app, ["exam", "--user", "asha", "--profile", "stub"])
+    assert e.exit_code == 0 and "#1" in e.output
+    a = r.invoke(app, ["ask", "Where do I live?", "--user", "asha", "--profile", "stub",
+                       "--sleep", "--json"])
+    assert a.exit_code == 0 and json.loads(a.output)["debug"]["sleep_no"] == 1

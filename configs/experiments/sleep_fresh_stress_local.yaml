@@ -1,0 +1,10 @@
+# The same fresh test with no API at all: each store starts as a copy of its LongMemEval
+# history's store and the appended sessions are extracted by qwen2.5:7b in this run, into
+# stores of their own. About 500 extraction calls (two written and five filler sessions
+# per store): roughly 14 hours on a laptop at ~100 s a call, on top of answering. Use one
+# of the two fresh configs, not both. Run once, after the tag sleep-frozen.
+extends: sleep_fresh_stress.yaml
+name: sleep_fresh_stress_local
+existing_stores_only: false
+store_dir: stores/sleep_stress_fresh2_local
+seed_store_dir: stores/longmemeval_s

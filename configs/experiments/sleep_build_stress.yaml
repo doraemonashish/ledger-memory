@@ -1,0 +1,13 @@
+# Ledger Sleeps (EVAL.md section 15), build set: the stress build histories (42 questions).
+# Context only: no reader, no judge, no model call; the stores are the ones stress_build
+# made. For fixing the thresholds (scripts/sleep_calibrate.py) and checking the plumbing;
+# nothing from it is reported as a result.
+extends: stress_build.yaml
+name: sleep_build_stress
+context_only: true
+existing_stores_only: true
+seed_store_dir: null
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions: []

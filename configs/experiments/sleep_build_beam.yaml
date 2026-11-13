@@ -1,0 +1,10 @@
+# Ledger Sleeps (EVAL.md section 15), build set: the BEAM build conversation (20 questions).
+# Context only, on beam_build's store. Thresholds and plumbing only; not a result.
+extends: beam_build.yaml
+name: sleep_build_beam
+context_only: true
+existing_stores_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions: []

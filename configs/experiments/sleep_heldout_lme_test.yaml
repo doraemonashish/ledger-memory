@@ -1,0 +1,19 @@
+# Ledger Sleeps (EVAL.md section 15), held out for this mechanism: LongMemEval-S test (150
+# questions). Used for the main test before, never for this mechanism. Context only, on
+# the stores the main test made. Run once, after the tag sleep-frozen.
+extends: base.yaml
+name: sleep_heldout_lme_test
+split: test
+freeze_tag: sleep-frozen
+context_only: true
+existing_stores_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions:
+  - {text: "Sleep training helps Ledger: LS above LS-noA on evidence turns in context", a: LS, b: LS-noA, op: ">", value: 0}
+  - {text: "The adapter adds 1 to 4 points of evidence recall (LS minus LS-noA at least 1)", a: LS, b: LS-noA, op: ">=", value: 1}
+  - {text: "The adapter is general: B4+A at least level with B4", a: B4+A, b: B4, op: ">=", value: 0}
+  - {text: "B4+A above B4 on MRR", a: B4+A, b: B4, op: ">", value: 0, metric: mrr}
+  - {text: "LS at least level with L+ (adoption rule)", a: LS, b: L+, op: ">=", value: 0}
+  - {text: "Counterfactual negatives matter where other people's facts compete: LS above LS-ict", a: LS, b: LS-ict, where: {other_person: "yes"}, op: ">", value: 0}

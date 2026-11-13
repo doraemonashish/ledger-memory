@@ -1,0 +1,10 @@
+# Ledger Sleeps (EVAL.md section 15), build set: FactConsolidation build (60 questions).
+# Context only, on fc_build's stores. Thresholds and plumbing only; not a result.
+extends: fc_build.yaml
+name: sleep_build_fc
+context_only: true
+existing_stores_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+
+predictions: []

@@ -1,0 +1,11 @@
+# Ledger Sleeps (EVAL.md section 15), development: LongMemEval-S dev2 (100 questions).
+# Context only, on the stores the dev2 runs made. Decisions about the mechanism are made
+# on the sleep_dev_* sets (and the stress development set end to end), never on held-out.
+extends: fresh_base.yaml
+name: sleep_dev_lme
+split: dev2
+context_only: true
+existing_stores_only: true
+name_with_embedder: true
+systems_from: sleep_systems.yaml
+reference: L+

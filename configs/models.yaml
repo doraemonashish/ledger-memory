@@ -83,6 +83,21 @@ profiles:
       dev_judge: {provider: openai, model: gpt-4o-mini-2024-07-18, price_in: 0.15, price_out: 0.60}
       beam_judge: {provider: openai, model: gpt-4.1-mini-2025-04-14, price_in: 0.40, price_out: 1.60}
 
+  # Ledger Sleeps (EVAL.md section 15). Every system answers with the local model; no chat
+  # API. The embedder is e5 unless LEDGER_EMBEDDER names another for the session, e.g.
+  #   $env:LEDGER_EMBEDDER = "openai:text-embedding-3-large@1024"
+  # (sleep runs put the embedder in their run names, so results never mix). The sleep
+  # experiments read stores earlier runs built, so nothing is extracted, except in
+  # sleep_fresh_stress_local.
+  local_sleep:
+    embedder: e5
+    roles:
+      reader:    {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      extractor: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      judge:     {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      dev_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+      beam_judge: {provider: ollama, model: qwen2.5:7b-instruct, price_in: 0.0, price_out: 0.0}
+
   stub:
     embedder: hash
     roles:

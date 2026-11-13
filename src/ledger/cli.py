@@ -115,17 +115,44 @@ def ingest(files: list[Path], user: str = typer.Option(..., help="whose memory")
             console.print("  " + e, markup=False, style="yellow")
 
 
+SLEEP_PROJ = "cli"
+
+
+def _sleep_config(led: Ledger, on: bool) -> LedgerConfig:
+    """With --sleep: answer from the sleep state (adapter, slot timelines, vetoed links and
+    the graph fast path)."""
+    if not on:
+        return led.cfg
+    return replace(led.cfg, sleep_proj=SLEEP_PROJ, slot_timelines=True, graph_vetoes=True,
+                   fast_path=True)
+
+
+def _maybe_sleep(led: Ledger, store: Store, user: str, quiet: bool = False) -> None:
+    from .sleep import SleepSpec, format_report, needs_sleep, sleep
+
+    if needs_sleep(store, user, SLEEP_PROJ, led.embedder.name):
+        rep = sleep(store, user, led.embedder, SleepSpec(proj=SLEEP_PROJ))
+        if not quiet:
+            console.print(format_report(rep), markup=False, style="dim")
+
+
 @app.command()
 def ask(question: str, user: str = typer.Option(...), budget: int = 8000,
         date: str | None = typer.Option(None, help="question date, default now"),
         as_json: bool = typer.Option(False, "--json"), profile: str | None = None,
         db: Path | None = None,
         as_of: str | None = typer.Option(None, "--as-of",
-                                         help="answer as memory stood on this date (YYYY-MM-DD)")):
+                                         help="answer as memory stood on this date (YYYY-MM-DD)"),
+        use_sleep: bool = typer.Option(False, "--sleep",
+                                       help="sleep first if new sessions arrived, then answer "
+                                            "from the sleep state")):
     """Answer a question from memory, with claim-level citations."""
     led, store = _open(profile, db)
+    if use_sleep:
+        _maybe_sleep(led, store, user, quiet=as_json)
     a = led.answer(user, question, parse_date(date) if date else _now(), budget=budget,
-                   save_trace=True, as_of=parse_date(as_of) if as_of else None)
+                   save_trace=True, as_of=parse_date(as_of) if as_of else None,
+                   config=_sleep_config(led, use_sleep))
     if as_json:
         print(json.dumps(a.to_dict(), indent=2, ensure_ascii=False))
     else:
@@ -134,9 +161,15 @@ def ask(question: str, user: str = typer.Option(...), budget: int = 8000,
 
 @app.command()
 def chat(user: str = typer.Option(...), budget: int = 8000, profile: str | None = None,
-         db: Path | None = None, save: bool = typer.Option(True, help="remember this session")):
+         db: Path | None = None, save: bool = typer.Option(True, help="remember this session"),
+         use_sleep: bool = typer.Option(False, "--sleep",
+                                        help="answer from the sleep state, and sleep after the "
+                                             "session is saved")):
     """Chat with memory. The session is remembered when you type /exit (or press Ctrl-D)."""
     led, store = _open(profile, db)
+    if use_sleep:
+        _maybe_sleep(led, store, user)
+    scfg = _sleep_config(led, use_sleep)
     started, history = _now(), []
     console.print(f"[dim]Memory for '{user}': {store.session_count(user)} past session(s). "
                   "Type /exit to end and save.[/dim]")
@@ -150,7 +183,7 @@ def chat(user: str = typer.Option(...), budget: int = 8000, profile: str | None 
         if not msg:
             continue
         a = led.answer(user, msg, _now(), budget=budget, history=history, mode="chat",
-                       save_trace=True)
+                       save_trace=True, config=scfg)
         _show_answer(store, user, a)
         history += [{"role": "user", "content": msg}, {"role": "assistant", "content": a.text}]
     if save and history:
@@ -158,6 +191,94 @@ def chat(user: str = typer.Option(...), budget: int = 8000, profile: str | None 
                     [Turn(m["role"], m["content"]) for m in history])
         st = _ingest(led, store, user, [s])
         console.print(f"[dim]session saved: {st.facts} facts, {st.updates} updates[/dim]")
+        if use_sleep:
+            _maybe_sleep(led, store, user)
+
+
+@app.command("sleep")
+def sleep_cmd(user: str = typer.Option(...), profile: str | None = None, db: Path | None = None,
+              proj: str = typer.Option(SLEEP_PROJ, help="sleep projection (one state each)"),
+              gate: bool = typer.Option(True, help="keep the adapter only if the exam improves"),
+              adapter: bool = typer.Option(True, help="train an adapter (off: graph and exam)"),
+              force: bool = typer.Option(False, help="sleep even if no session arrived")):
+    """Sleep: build the temporal graph, examine retrieval on it, study, and keep the new
+    retriever adapter only if the held-out exam improves. No model call."""
+    from .sleep import SleepSpec, format_report, needs_sleep, sleep
+
+    led, store = _open(profile, db)
+    if not force and not needs_sleep(store, user, proj, led.embedder.name):
+        console.print("nothing new since the last sleep (use --force to sleep again)")
+        return
+    rep = sleep(store, user, led.embedder, SleepSpec(proj=proj, gate=gate, adapter=adapter))
+    console.print(format_report(rep), markup=False)
+
+
+def _graph_for(led: Ledger, store: Store, user: str, proj: str) -> dict:
+    from .graph import loads
+    from .sleep import SleepSpec, build, proj_key
+
+    blob = store.sleep_blob(user, proj_key(proj, led.embedder.name), "graph",
+                            committed_only=False)
+    return loads(blob) if blob else build(store, user, led.embedder, SleepSpec(proj=proj))
+
+
+@app.command()
+def graph(user: str = typer.Option(...), slot: str | None = typer.Option(
+              None, help="only slots whose key contains this text"),
+          state: str | None = typer.Option(None, help="current | update | correction | "
+                                                      "outside-claim | unresolved"),
+          proj: str = SLEEP_PROJ, profile: str | None = None, db: Path | None = None):
+    """Show the temporal graph from the latest sleep: each slot's versions, oldest first,
+    with how each one ended (built on the spot if the user has not slept yet)."""
+    led, store = _open(profile, db)
+    g = _graph_for(led, store, user, proj)
+    shown = 0
+    for sid, s in sorted(g["slots"].items(), key=lambda kv: kv[1]["key"]):
+        if slot and slot.lower() not in s["key"].lower():
+            continue
+        if state and s["state"] != state:
+            continue
+        shown += 1
+        console.print(f"[bold]{escape(s['key'])}[/bold]  [dim]{s['entity']} · {s['family']} · "
+                      f"{s['state']}[/dim]")
+        for v in s["versions"]:
+            end = f" until {v['valid_to']}" if v.get("valid_to") else ""
+            console.print(f"   {v['date']}  {escape(v['value'] or '?')}  [dim]{v['status']}{end} "
+                          f"· {v['origin']} · {', '.join(v['src'])}[/dim]")
+    st = g["stats"]
+    console.print(f"[dim]{shown} of {st.get('slots', 0)} slots shown · {st.get('events', 0)} "
+                  f"events · {st.get('vetoes', 0)} vetoed links[/dim]")
+
+
+@app.command()
+def exam(user: str = typer.Option(...), proj: str = SLEEP_PROJ, failing: int = 10,
+         profile: str | None = None, db: Path | None = None):
+    """The latest sleep's self-exam: before/after scores and the tests that still fail."""
+    from .sleep import format_report, proj_key
+
+    led, store = _open(profile, db)
+    pk = proj_key(proj, led.embedder.name)
+    rows = store.sleeps(user, pk)
+    if not rows:
+        console.print("no sleep yet: run `mem sleep --user ...`")
+        raise typer.Exit(code=1)
+    rep = json.loads(rows[-1]["report"])
+    rep["sleep_no"] = rows[-1]["sleep_no"]
+    console.print(format_report(rep), markup=False)
+    blob = store.sleep_blob(user, pk, "exam", committed_only=False)
+    data = json.loads(blob) if blob else {"tests": [], "before": {}}
+    now = "after" if data.get("committed") and data.get("after") else "before"
+    ranks = data.get(now) or {}
+    bad = [t for t in data["tests"] if (ranks.get(t["tid"]) or 10**9) > 10][:failing]
+    if bad:
+        console.print(f"tests still failing ({'with' if now == 'after' else 'without'} "
+                      "the new adapter):")
+        t = Table("test", "query", "evidence", "rank")
+        for x in bad:
+            r = ranks.get(x["tid"])
+            t.add_row(x["tid"], escape(x["query"]), ", ".join(x["pos_turns"]),
+                      "not in top 50" if r is None else str(r))
+        console.print(t)
 
 
 @app.command()

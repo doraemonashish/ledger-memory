@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -74,7 +75,9 @@ def copy_store(src: Path, dst: Path) -> None:
 # Ledger switches added after runs were recorded. Left out of the configuration hash while
 # they are at their defaults, so earlier runs keep their hashes (and their cached answers).
 LATER_SWITCHES = {"asof_markers": False, "subject_guard": False, "prefs_always": 0,
-                  "focus_long_turns": False, "conflict_note": False}
+                  "focus_long_turns": False, "conflict_note": False,
+                  "sleep_proj": "", "slot_timelines": False, "graph_vetoes": False,
+                  "fast_path": False, "fast_tau": 0.0, "fast_margin": 0.05}
 
 
 def ledger_hash_view(lcfg) -> dict:
@@ -111,6 +114,13 @@ def load_config(path: str, _top: bool = True) -> dict:
                              _top=False)
         parent.update(cfg)
         cfg = parent
+    if _top and cfg.get("systems_from"):
+        # A shared system list (configs/experiments/sleep_systems.yaml), optionally narrowed.
+        sp = Path(path).parent / cfg["systems_from"]
+        cfg["systems"] = yaml.safe_load(sp.read_text(encoding="utf-8"))["systems"]
+        if cfg.get("systems_only"):
+            keep = set(cfg["systems_only"])
+            cfg["systems"] = [s for s in cfg["systems"] if s["name"] in keep]
     if _top and cfg.get("ledger_file"):
         # Ledger defaults decided by scripts/keep_plan.py on dev; explicit `ledger:` keys win.
         kp = Path(path).parent / cfg["ledger_file"]
@@ -150,6 +160,10 @@ def main(argv: list[str] | None = None) -> Path:
         cfg["store_dir"] = f"{cfg.get('store_dir', 'stores/default')}_{args.profile}"
         if cfg.get("seed_store_dir"):
             cfg["seed_store_dir"] = f"{cfg['seed_store_dir']}_{args.profile}"
+    if cfg.get("name_with_embedder"):
+        # Sleep runs may use another embedding model (LEDGER_EMBEDDER); keep their results apart.
+        spec = load_profile(cfg.get("profile")).embedder
+        cfg["name"] = f"{cfg['name']}__{re.sub(r'[^a-z0-9]+', '-', spec.lower()).strip('-')}"
     root = repo_root()
     name = cfg["name"]
     run_dir = Path(os.environ.get("LEDGER_RUNS_DIR", root / "runs")) / name
@@ -174,6 +188,9 @@ def main(argv: list[str] | None = None) -> Path:
     llm = LLMClient(profile, root / cfg.get("cache", "cache/llm_cache.db"),
                     usage_log=run_dir / "usage.jsonl")
     embedder = make_embedder(profile.embedder, llm)
+    if cfg.get("context_only"):
+        llm.forbid_calls = ("context-only run: no model calls (turn query analysis off and "
+                            "start from stores that already hold their facts)")
     lcfg = replace(LedgerConfig(), **cfg.get("ledger", {}))
 
     manifest = {}
@@ -181,6 +198,9 @@ def main(argv: list[str] | None = None) -> Path:
     if mpath.exists() and cfg.get("manifest_key"):
         manifest = json.loads(mpath.read_text(encoding="utf-8"))["files"].get(cfg["manifest_key"], {})
     questions = load_dataset(root / cfg["dataset"], manifest.get("sha256"))
+    if cfg.get("where"):       # only questions whose metadata match, e.g. {hop: single}
+        questions = [q for q in questions
+                     if all(str(q.meta.get(k)) == str(v) for k, v in cfg["where"].items())]
     subset = json.loads((root / cfg["subset"]).read_text(encoding="utf-8")) if cfg.get("subset") else None
     qs = select(questions, subset, split, cfg.get("limit"))
     if cfg.get("haystack_fillers") is not None:
@@ -190,6 +210,17 @@ def main(argv: list[str] | None = None) -> Path:
     if args.systems:
         keep = set(args.systems.split(","))
         systems = [s for s in systems if s.name in keep]
+    context_only = bool(cfg.get("context_only"))
+    # Projections to put to sleep before a history's first question (one per spec).
+    from ledger.sleep import SleepSpec, format_report, needs_sleep
+    from ledger.sleep import sleep as do_sleep
+    sleep_specs: dict[str, SleepSpec] = {}
+    for s in systems:
+        if s.params.get("sleep"):
+            sp = SleepSpec.from_dict(s.params["sleep"])
+            if sleep_specs.setdefault(sp.proj, sp) != sp:
+                sys.exit(f"two systems put projection {sp.proj!r} to sleep differently; "
+                         "give each sleep spec its own proj")
     budgets = cfg.get("budgets", [8000])
     need_store = any(s.needs_store for s in systems)
     need_facts = any(s.needs_facts for s in systems)
@@ -209,6 +240,7 @@ def main(argv: list[str] | None = None) -> Path:
 
     answers_w = JsonlWriter(run_dir / "answers.jsonl")
     ingest_w = JsonlWriter(run_dir / "ingest.jsonl")
+    sleep_w = JsonlWriter(run_dir / "sleep.jsonl")
     err_w = JsonlWriter(run_dir / "errors.jsonl")
     done = {(r["qid"], r["system"], r["budget"], r["config_hash"])
             for r in read_jsonl(run_dir / "answers.jsonl")}
@@ -233,15 +265,41 @@ def main(argv: list[str] | None = None) -> Path:
                     lock = store_locks.setdefault(q.store, threading.Lock())
                 with lock:
                     seeded = False
-                    if q.seed_store and seed_dir and not path.exists():
-                        src = seed_dir / f"{q.seed_store}.db"
+                    # seed_by_store: start from the store of the same name (a finished store
+                    # of an earlier run), rather than from the history's base store.
+                    seed_name = q.store if cfg.get("seed_by_store") else q.seed_store
+                    if seed_name and seed_dir and not path.exists():
+                        src = seed_dir / f"{seed_name}.db"
                         if src.exists():
                             copy_store(src, path)
                             seeded = True
+                    # existing_stores_only: this run reads stores an earlier run built and
+                    # never extracts (no model call); a missing store or session is an error.
+                    if cfg.get("existing_stores_only") and not path.exists():
+                        raise RuntimeError(
+                            f"{q.store}: no store at {path}; build it with the original "
+                            "experiment first (this run adds no extraction)")
                     store = Store(path)
+                    if cfg.get("existing_stores_only"):
+                        missing = [s.source_id for _, s in sessions
+                                   if not store.has_source(q.namespace, s.source_id)]
+                        if missing:
+                            raise RuntimeError(
+                                f"{q.store}: {len(missing)} sessions are not in the store "
+                                "(this run adds no extraction); build the store with the "
+                                "original experiment first")
                     ledger = Ledger(store, llm, lcfg, embedder)
+                    # A store built with another embedding model gets this model's vectors
+                    # first (embeddings only, no model call), so linking and retrieval see them.
+                    ledger.ensure_embeddings(q.namespace)
                     st = ledger.ingest(q.namespace, sessions, extract=need_facts,
                                        workers=cfg.get("extract_workers", 8))
+                    for sp in sleep_specs.values():
+                        if needs_sleep(store, q.namespace, sp.proj, embedder.name):
+                            rep = do_sleep(store, q.namespace, embedder, sp)
+                            sleep_w.write({"qid": q.qid, "store": q.store, **rep})
+                            if verbose:
+                                print(format_report(rep), flush=True)
                 if st.sessions:
                     ingest_w.write({"qid": q.qid, "store": q.store, "seeded": seeded,
                                     **st.to_dict()})
@@ -250,7 +308,7 @@ def main(argv: list[str] | None = None) -> Path:
                               f"{st.skipped} already on disk"
                               f"{' (copied from the base store)' if seeded else ''}, "
                               f"{st.facts} facts, {st.seconds:.0f}s", flush=True)
-            ctx = Ctx(q, sessions, llm, store, ledger)
+            ctx = Ctx(q, sessions, llm, store, ledger, context_only=context_only)
             for s in systems:
                 sb = [None] if s.params.get("unbudgeted") else budgets
                 for b in sb:
@@ -313,6 +371,11 @@ def main(argv: list[str] | None = None) -> Path:
     if args.ingest_only:
         print(f"ingest-only: stores ready in {store_dir}", flush=True)
         return run_dir
+    if context_only:
+        if not args.skip_report:
+            from .context_report import build_context_report
+            build_context_report(run_dir)
+        return run_dir
     if not args.skip_judge:
         run_judge(run_dir, qs, llm, cfg.get("judge_role", "dev_judge"),
                   scorer=cfg.get("scorer", "longmemeval"))
@@ -322,8 +385,15 @@ def main(argv: list[str] | None = None) -> Path:
 
 
 def build_any_report(run_dir: Path) -> Path:
-    """LongMemEval runs get the original report; runs with groups get the grouped one."""
+    """LongMemEval runs get the original report; runs with groups get the grouped one;
+    context-only runs get the retrieval report. Sleep summaries are added when present."""
     meta = json.loads((Path(run_dir) / "run.json").read_text(encoding="utf-8"))
+    if meta["config"].get("context_only"):
+        from .context_report import build_context_report
+        return build_context_report(run_dir)
+    if (Path(run_dir) / "sleep.jsonl").exists():
+        from .context_report import write_sleep_summary
+        write_sleep_summary(run_dir)
     if meta["config"].get("report") == "grouped":
         from .grouped_report import build_grouped_report
         return build_grouped_report(run_dir)

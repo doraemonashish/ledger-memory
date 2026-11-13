@@ -185,6 +185,7 @@ class LLMClient:
         )
         self.usage_log = Path(usage_log) if usage_log else None
         self.max_retries = max_retries
+        self.forbid_calls: str | None = None   # set: any model call that misses the cache fails
         self._lock = threading.Lock()
         self._db = sqlite3.connect(self.cache_path, check_same_thread=False, timeout=60)
         self._db.execute("PRAGMA journal_mode=WAL")
@@ -243,6 +244,8 @@ class LLMClient:
 
         if self.offline and rm.provider != "stub":
             raise CacheMiss(f"offline mode: no cached response for {tag or role} ({key[:12]})")
+        if self.forbid_calls and rm.provider != "stub":     # the stub is not a model
+            raise CacheMiss(f"{self.forbid_calls} (asked for {tag or role})")
 
         cost_guarded = (rm.price_in + rm.price_out) > 0
         if cost_guarded and self.total_spend() >= self.profile.spend_cap_usd:

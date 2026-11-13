@@ -32,6 +32,7 @@ class Ctx:
     llm: LLMClient
     store: Store | None
     ledger: Ledger | None
+    context_only: bool = False            # build the context, skip the reader (no model call)
 
     @property
     def ns(self) -> str:
@@ -56,6 +57,11 @@ def _answer_from_context(system, ctx: Ctx, context: str, context_ids: set[str], 
                          usage: Usage | None = None, excerpts: list | None = None,
                          debug: dict | None = None) -> Answer:
     usage = usage or Usage()
+    if ctx.context_only:
+        return Answer(text="", claims=[], abstain=False, context_ids=sorted(context_ids),
+                      context_tokens=count_tokens(context), usage=usage,
+                      latency_ms=(time.time() - t0) * 1000,
+                      debug={"context_only": True, **(debug or {})})
     rr = read(ctx.llm, ctx.q.question, ctx.q.question_date, context, context_ids,
               programs=bool(system.params.get("programs", False)),
               extra_instructions=ctx.note,
@@ -161,7 +167,8 @@ class DenseRAG(System):
 
 
 class HybridRAG(System):
-    """B4. BM25 + dense over rounds, fused with reciprocal rank fusion."""
+    """B4. BM25 + dense over rounds, fused with reciprocal rank fusion. With a `sleep` spec
+    the question's vector goes through the adapter that projection's sleep kept."""
     needs_store = True
 
     def answer(self, ctx, budget):
@@ -169,13 +176,23 @@ class HybridRAG(System):
         k = self.params.get("k", 50)
         emb = ctx.ledger.embedder
         qv = emb.embed([ctx.q.question], kind="query")
+        debug = {}
+        spec = self.params.get("sleep")
+        if spec:
+            from ledger.sleep import load_state
+            state = load_state(ctx.store, ctx.ns, spec["proj"], emb.name)
+            if state.adapter is not None:
+                qv = state.adapter.apply(qv)
+            debug = {"sleep_no": state.sleep_no, "adapter": state.adapter is not None}
         scores = rrf(bm25_lists(ctx.store, ctx.ns, "rounds_raw", [ctx.q.question], k)
                      + dense_lists(ctx.store, ctx.ns, "round_raw", emb.name, qv, k))
         rids = sorted(scores, key=lambda r: -scores[r])
-        p, caps = pack_units(_rounds_units(ctx, rids), budget or 10**9)
+        units = _rounds_units(ctx, rids)
+        debug["ranked_units"] = [[t.tid for t in u] for u in units[:50]]
+        p, caps = pack_units(units, budget or 10**9)
         return _answer_from_context(self, ctx, render_excerpts(p, caps), set(p.turn_ids()), t0,
                                     excerpts=[(t.tid, t.content) for ts in p.turns.values()
-                                              for t in ts])
+                                              for t in ts], debug=debug)
 
 
 class Summaries(System):
@@ -250,14 +267,19 @@ class Oracle(System):
 
 
 class LedgerSystem(System):
+    """Ledger. A `sleep` spec ({proj: ..., ...}) makes the run put this projection to sleep
+    before the history's first question, and answering then uses its state."""
     needs_store = True
     needs_facts = True
 
     def answer(self, ctx, budget):
-        cfg = replace(ctx.ledger.cfg, **self.params.get("overrides", {}))
+        over = dict(self.params.get("overrides", {}))
+        if self.params.get("sleep"):
+            over.setdefault("sleep_proj", self.params["sleep"]["proj"])
+        cfg = replace(ctx.ledger.cfg, **over)
         return ctx.ledger.answer(ctx.ns, ctx.q.question, ctx.q.question_date,
                                  budget=budget or cfg.budget, config=cfg,
-                                 reader_note=ctx.note)
+                                 reader_note=ctx.note, context_only=ctx.context_only)
 
 
 REGISTRY = {
