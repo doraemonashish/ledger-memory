@@ -809,10 +809,10 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
         return None
     if not day:
         rids = [r for lst in bm25_lists(store, ns, "rounds_raw", [question], 10) for r in lst]
-        rows = store.rounds_by_id(ns, rids)
-        if newer_mention(graph["slots"][hit["slot"]]["key"], hit["value"], hit["date"],
-                         [(r["ts"], r["text"]) for r in rows.values()]):
-            return None
+        rows = [(r["ts"], r["text"]) for r in store.rounds_by_id(ns, rids).values()]
+        for step in hit["path"]:                  # every step of a chain
+            if newer_mention(step["key"], step["value"], step["date"], rows):
+                return None
     return hit
 
 
@@ -827,6 +827,7 @@ def _timeline_line(slot: dict, cutoff: str | None, asof_day: str | None) -> tupl
         tag = {"outside-claim": "claimed in pasted text or by the assistant, not the user",
                "other-person": "said of someone else, not the user",
                "unresolved": "conflicting statement", "replaced": "replaced",
+               "withdrawn": "withdrawn by the user: nothing in force from here",
                "corrected": "corrected by the user", "current": "current"}.get(v["status"], v["status"])
         parts.append(f"{v['value']} ({fmt_day(v['date'])}, {tag}; src: {', '.join(v['src'])})")
         ids += v["src"]
@@ -837,6 +838,8 @@ def _timeline_line(slot: dict, cutoff: str | None, asof_day: str | None) -> tupl
         extra = f" On {fmt_day(asof_day)}: {held['value'] if held else 'not yet stated'}."
     if slot.get("state") == "unresolved":
         extra += " The user's own statements conflict; give both."
+    if slot.get("current") is None and vs:
+        extra += " Nothing is in force now."
     return f"- [timeline] {head} → " + " → ".join(parts) + "." + extra, ids
 
 

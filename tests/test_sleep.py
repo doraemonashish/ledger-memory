@@ -39,7 +39,8 @@ ROWS = [
     fact("f6", "The user bought a new Osprey backpack.", "2023-03-03", ["s3:4"], kind="event"),
     fact("f7", "The user's favorite tea is green tea.", "2023-04-01", ["s4:0"],
          kind="preference"),
-    fact("f8", "The user's favorite tea is oolong tea.", "2023-04-01", ["s4:2"],
+    # two values from one turn, order unknown: unresolved (different turns: the later wins)
+    fact("f8", "The user's favorite tea is oolong tea.", "2023-04-01", ["s4:0"],
          kind="preference"),
     # f10 < f9 as text: order must come from the turns, not the ids
     fact("f9", "The user's dentist is Dr. Rao.", "2023-04-02", ["s5:0"], sup="f10"),
@@ -157,6 +158,88 @@ def test_a_later_round_about_the_attribute_stops_the_fast_path():
     assert not G.newer_mention(key, "England", "2024-01-09", later)        # older round
     assert not G.newer_mention(key, "India", "2024-01-04", later)          # names the value
     assert not G.newer_mention(key, "England", "2024-01-04", [("2024-01-08", "Union rules.")])
+    tutor = "The user's Spanish tutor is ___"
+    other = [("2023-07-01", "My neighbour Farah has a Spanish tutor too, Mateo Rojas.")]
+    assert not G.newer_mention(tutor, "Julian Pastor", "2023-06-13", other)  # someone else's
+
+
+def test_raw_turns_are_reread_into_statements():
+    turns = [{"tid": "s1:t0", "date": "2023-06-11", "text":
+              "Quick update. I now go to Lantern Yoga. Can you suggest a warm-up? "
+              "Maybe I'll try Tidewater Yoga next."},
+             {"tid": "s2:t0", "date": "2023-06-12", "text":
+              "My thesis advisor has changed. It's Professor Tobias Arnesen now."},
+             {"tid": "s3:t0", "date": "2023-06-13", "text":
+              "Dev got this. --- From: Orchard Desk To: Dev. Your desk at Orchard Desk is ready."},
+             {"tid": "s4:t0", "date": "2023-06-14", "text":
+              "The following facts:\n0. The capital of Peru is Lima.\n1. Robert A. Heinlein "
+              "wrote Starship Troopers."}]
+    st = {r["text"]: r for r in G.raw_statements(turns)}
+    assert "The user now goes to Lantern Yoga." in st                  # first person, rewritten
+    assert not any("Tidewater" in t for t in st)                       # a hedge is not a fact
+    assert "The user's thesis advisor is Professor Tobias Arnesen now." in st   # joined
+    pasted = [r for t, r in st.items() if "Orchard Desk is ready" in t]
+    assert pasted and pasted[0]["origin"] == "pasted"                 # someone else's message
+    assert "The capital of Peru is Lima." in st and st["The capital of Peru is Lima."]["pos"]
+    assert any("Robert A. Heinlein" in t for t in st)                  # initials stay inside
+
+
+def test_rereading_finds_updates_the_extractor_missed():
+    rows = [fact("a", "The user registered Biscuit at Foxglove Veterinary.", "2023-06-12",
+                 ["s1:t0"], kind="event", sup="b"),
+            fact("b", "The user changed vets and Biscuit is now registered at Pawprint "
+                      "Veterinary.", "2023-06-19", ["s2:t0"]),
+            fact("c", "The user's dog is named Biscuit.", "2023-06-12", ["s1:t0"])]
+    turns = [{"tid": "s3:t0", "date": "2023-06-27",
+              "text": "We're back at Foxglove Veterinary with Biscuit. The other clinic was far."}]
+    g = G.build_graph(rows + G.raw_statements(turns), {}, lambda ks: EMB.embed(ks),
+                      G.GraphConfig(tau=0.7, veto_tau=0.05), EMB.name)
+    vet = next(s for s in g["slots"].values() if any(v["fid"] == "b" for v in s["versions"]))
+    assert [v["value"] for v in vet["versions"]] == ["Foxglove Veterinary", "Pawprint Veterinary",
+                                                     "Foxglove Veterinary"]
+    assert G.version_on(vet, None)["src"] == ["s3:t0"]           # back to the first, now
+    assert g["aliases"].get("name:biscuit") == "user"             # the user's dog is the user's
+
+
+def test_withdrawn_values_are_not_current():
+    rows = [fact("a", "The user's coworking space is Paper Mill Commons.", "2023-06-04", ["s1:t0"],
+                 sup="b"),
+            fact("b", "The user's coworking space is no longer Paper Mill Commons.", "2023-06-12",
+                 ["s2:t0"])]
+    g = G.build_graph(rows, {}, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.7, veto_tau=0.05),
+                      EMB.name)
+    s = next(iter(g["slots"].values()))
+    assert s["state"] == "withdrawn" and G.version_on(s, None) is None
+    assert G.version_on(s, "2023-06-05")["value"] == "Paper Mill Commons"
+
+
+def test_a_chain_is_followed_only_while_it_explains_the_question():
+    rows = [fact("a", "The user's thesis advisor is Professor Hugo Marchetti.", "2023-09-28",
+                 ["s1:t0"], sup="b"),
+            fact("b", "The user's thesis advisor is Professor Tobias Arnesen.", "2023-10-10",
+                 ["s3:t0"]),
+            fact("c", "Professor Hugo Marchetti has an office in the Ravel building.",
+                 "2023-10-02", ["s2:t0"]),
+            fact("d", "Professor Tobias Arnesen has an office in the Dunmore building.",
+                 "2023-10-07", ["s4:t0"]),
+            fact("e", "The author of Our Mutual Friend is Charles Darwin.", "2024-01-01", ["s5:t0"])]
+    turn = {"s3:t0": "My thesis advisor is Professor Tobias Arnesen now."}
+    g = G.build_graph(rows, turn, lambda ks: EMB.embed(ks), G.GraphConfig(tau=0.95,
+                      veto_tau=0.05), EMB.name)
+
+    def ask(q):
+        qv = EMB.embed([q], kind="query")[0]
+        return G.fast_lookup(g, q, qv, lambda t: EMB.embed(t, kind="query"), None, 0.0, 0.0)
+
+    hit = ask("In which building is my thesis advisor's office?")
+    assert hit["value"] == "Dunmore" and [p["value"] for p in hit["path"]] == [
+        "Professor Tobias Arnesen", "Dunmore"]
+    assert ask("Who is my thesis advisor?")["value"] == "Professor Tobias Arnesen"
+    # "Our Mutual Friend" is a title, not the user; the spouse is not known: no answer
+    assert G.question_entity("What is the spouse of the author of Our Mutual Friend?",
+                             g["aliases"], g["entities"]) != "user"
+    assert ask("What is the country of citizenship of the spouse of the author of "
+               "Our Mutual Friend?") is None
 
 
 def test_fast_lookup_now_on_a_day_and_never_when_unresolved(graph):

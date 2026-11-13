@@ -117,6 +117,8 @@ def load_config(path: str, _top: bool = True) -> dict:
     if _top and cfg.get("systems_from"):
         # A shared system list (configs/experiments/sleep_systems.yaml), optionally narrowed.
         sp = Path(path).parent / cfg["systems_from"]
+        if not sp.exists():                       # set in a parent config elsewhere
+            sp = repo_root() / "configs" / "experiments" / cfg["systems_from"]
         cfg["systems"] = yaml.safe_load(sp.read_text(encoding="utf-8"))["systems"]
         if cfg.get("systems_only"):
             keep = set(cfg["systems_only"])

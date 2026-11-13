@@ -43,6 +43,7 @@ class SleepSpec:
     max_regress: float = 0.01        # share of previously passing tests allowed to fail
     min_held_out: int = 10           # fewer held-out tests than this: the gate cannot judge,
                                      # so it rejects
+    raw: bool = True                 # also re-read the user's turns (graph.raw_statements)
     min_rounds: int = 50             # a shorter history fits the context almost whole:
                                      # no adapter is trained
     tau: float | None = None         # None: the embedding model's default (graph.TAUS)
@@ -74,8 +75,22 @@ def _fact_dicts(store: Store, ns: str) -> tuple[list[dict], dict[str, str]]:
     return rows, {t: row["content"] for t, row in turns.items()}
 
 
+def _raw_rows(store: Store, ns: str) -> tuple[list[dict], dict[str, str]]:
+    """The user's turns, re-read for one-value statements (graph.raw_statements)."""
+    q = ("SELECT t.tid, t.content, COALESCE(t.ts, s.started_at) AS ts FROM turns t "
+         "JOIN sessions s ON s.ns = t.ns AND s.sid = t.sid WHERE t.ns = ? AND t.role = 'user' "
+         "ORDER BY ts, t.idx")
+    turns = [{"tid": r["tid"], "text": r["content"], "date": r["ts"]}
+             for r in store.db.execute(q, (ns,))]
+    return G.raw_statements(turns), {t["tid"]: t["text"] for t in turns}
+
+
 def build(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
     rows, turn_text = _fact_dicts(store, ns)
+    if spec.raw:
+        raw, raw_text = _raw_rows(store, ns)
+        rows += raw
+        turn_text = {**raw_text, **turn_text}
     cfg = G.GraphConfig.for_embedder(embedder.name, spec.tau, spec.veto_tau)
     return G.build_graph(rows, turn_text, lambda keys: embedder.embed(keys),
                          cfg, embedder_name=embedder.name)
@@ -90,7 +105,7 @@ def proj_key(proj: str, embedder_name: str) -> str:
 # Bumped whenever a change to the graph, the exam or the training changes what a sleep
 # produces: a store that slept under an older version sleeps again, and systems that sleep
 # get a new config hash (memeval.run), so their answers are not reused.
-SLEEP_VERSION = 2
+SLEEP_VERSION = 3
 
 
 def needs_sleep(store: Store, ns: str, proj: str, embedder_name: str) -> bool:

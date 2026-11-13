@@ -191,12 +191,16 @@ with the graph's near-misses as negatives (`adapter.py`, numpy), and keeps the a
 if the held-out tests improve and almost nothing that passed breaks. State is stored per
 user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
 
+The sleep also re-reads the user's raw turns for statements of one value that the extractor
+missed, and orders every version by when it was said, down to the sentence.
+
 At answer time the adapter changes only the query vector; the graph adds timelines, link
-vetoes and a fast path for plain lookups that declines whenever it could be wrong (an
-unclear match, a value the user did not state of themself, a later round about the same
-attribute). The design choice behind all of it: the language model is the scarce resource
-(locally a minute or two per call), embeddings and CPU are not, so self-improvement has to
-work without the model, and has to prove itself on its own exam before it is used.
+vetoes and a fast path for plain lookups and short chains ("my advisor's office") that
+declines whenever it could be wrong (an unclear match, a word of the question no step
+explains, a value the user did not state of themself or withdrew, a later sentence about
+the same attribute). The design choice behind all of it: the language model is the scarce
+resource (locally a minute or two per call), embeddings and CPU are not, so self-improvement
+has to work without the model, and has to prove itself on its own exam before it is used.
 
 ## Related systems and sources
 

@@ -394,3 +394,21 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   in-batch negatives. Now one test per slot with every version as evidence, shared rounds
   masked out of the batch, and no adapter for histories under 50 rounds.
 
+## 2026-11-13 (later)
+
+- Looked at where answers fail with the evidence already in context: picking the version
+  (FactConsolidation two-version facts 30%), dated lookups, chains. The adapter cannot fix
+  those, so the sleep now consolidates for answering instead.
+- Re-reading raw turns found what the extractor missed: "We're back at Foxglove Veterinary"
+  (the "back to the first" case had no stored fact at all), and on FactConsolidation many
+  newer values.
+- Things that broke on the way: the extractor files "left my old studio and signed up at X"
+  as an event, so half a chain was missing until state-changing events counted as states;
+  "Biscuit" (the user's dog) was a different person to the veto until named pets were
+  folded into the user; "Our Mutual Friend" made a question about the user; sentence
+  splitting cut "Robert A. Heinlein" in two; a set used as a filter contained None, which
+  turned every event into a state.
+- Chains: first tried "follow the value if the joined statements read closer to the
+  question", which depends on the embedder. Now each hop must explain a question word the
+  chain left open ("building", "office"), with a small table of relation words that mean
+  the same ("birthplace" and "born"). Multi-hop FactConsolidation still declines every time.

@@ -36,7 +36,7 @@ import numpy as np
 
 from .subjects import RELATIONS, fact_subject
 
-GRAPH_VERSION = 6
+GRAPH_VERSION = 7
 BLANK = "___"
 
 # A value is what follows the last of these words, or the last number or capitalised span.
@@ -64,7 +64,7 @@ _VERB_KEY = re.compile(r"^" + _QSUBJ + r"\s+([a-z]+s)\s+(in|at|to|from|with|for|
 _NAMED_KIND = re.compile(r"^(?:the\s+|a\s+|an\s+)?((?:[A-Z0-9][\w'&\-.]*\s+)*[A-Z0-9][\w'&\-.]*)"
                          r"\s+([a-z][a-z\-]+(?:\s+[a-z][a-z\-]+)?)$")
 _LEAD_ARTICLE = re.compile(r"^(?:the|a|an)\s+(?=[A-Z0-9])")
-_TURN = re.compile(r"^s(\d+):(\d+)$")
+_TURN = re.compile(r"^s(\d+):t?(\d+)$")
 
 
 def _turn_pos(tids: list[str]) -> tuple:
@@ -248,6 +248,20 @@ def owner_of(value: str, texts: list[str]) -> str:
     return "other" if all(seen) else "self"
 
 
+# A role given to someone: "The user has been assigned a thesis advisor named ___".
+_FUNCTIONAL += [
+    re.compile(r"^the user has been (?:assigned|given|matched with|paired with|allocated) "
+               r"(?:a|an) [\w\- ]{1,40}? (?:named|called) ___$", re.I),
+]
+# Where someone works from: "Irene Castell works out of the ___ office", "Professor
+# Arnesen has an office in the ___ building".
+_FUNCTIONAL += [
+    re.compile(r"\bworks? out of (?:the |our |their |his |her |the user's )?___(?:\s+office)?$",
+               re.I),
+    re.compile(r"\b(?:works?|working) (?:from|at|out of) .{0,40}?(?:called|named) ___$", re.I),
+    re.compile(r"\b(?:has|have) (?:an |a |his |her |their )?(?:office|desk|lab) in "
+               r"(?:the )?___(?:\s+building)?$", re.I),
+]
 # Attributes of things and people in the world, as FactConsolidation states them: "The
 # capital of Australia is ___", "John Keats died in the city of ___".
 _FUNCTIONAL += [
@@ -367,6 +381,152 @@ def entity_aliases(texts: list[str]) -> dict[str, str]:
     for rel, ns in names.items():
         if len(ns) == 1:
             out["name:" + next(iter(ns))] = "rel:" + rel
+    # The user's pet or thing with a name ("The user's dog is named Biscuit"): what is said
+    # of Biscuit is said of the user's life ("my dog Biscuit's vet clinic").
+    for t in texts:
+        for m in _OWNED.finditer(t):
+            out.setdefault("name:" + m.group(1).lower(), "user")
+    return out
+
+
+_OWNED = re.compile(r"\bthe user(?:'s| has an?) (?:\w+ )?(?:dog|cat|pet|puppy|kitten|horse|bird|"
+                    r"rabbit|parrot|fish|car|bike|boat|plant)(?: is)? (?:named|called) "
+                    r"([A-Z][\w'-]+)", re.I)
+
+
+# --------------------------------------------------------------- re-reading raw turns
+# The extractor misses statements (on FactConsolidation, often the newer of two values), so
+# a sleep also re-reads the user's own turns. A sentence becomes a candidate fact when it
+# reads as a plain statement of one value: in the third person ("The capital of Peru is
+# Lima", a numbered list), or in the first person ("I now go to Lantern Yoga"), rewritten to
+# the third person so it lines up with the extractor's facts. Questions, hedges, plans and
+# negations are skipped; second-person text inside a user turn is someone else's message
+# the user pasted ("Your desk at Orchard Desk is ready") and is marked as pasted.
+_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])|\n+")
+_LIST_ITEM = re.compile(r"^\s*(?:\d{1,4}[.)]|[-*\u2022])\s+")
+_HEDGE = re.compile(r"\b(?:if|would|could|might|maybe|perhaps|thinking|considering|planning|"
+                    r"plan to|want to|wants to|hope|hoping|wish|wondering|not|n't|no longer|"
+                    r"never|should|can you|could you|please|let me|let's)\b", re.I)
+_SECOND = re.compile(r"\b(?:you|your|yours)\b", re.I)
+_PASTE_START = re.compile(r"(?:^|\n)\s*(?:-{3,}|>|From:|Subject:|To:|Dear\b|```)", re.I)
+_FIRST_VERB = {"am": "is", "have": "has", "do": "does", "go": "goes", "was": "was",
+               "had": "had", "did": "did", "'m": "is", "'ve": "has"}
+_NOT_PRESENT = re.compile(r"(?:ed|en)$|^(?:also|just|now|still|really|recently|then|never|always|"
+                          r"usually|often|currently|left|got|went|made|took|saw|met|began|bought|"
+                          r"found|felt|kept|lost|paid|ran|sat|sold|spent|told|won|wrote|"
+                          r"will|can|could|would|should|might|must)$")
+UPDATE_CUE = re.compile(r"\b(?:switched|switch|changed|change|now|no longer|instead|new|moved|"
+                        r"anymore|replaced|left (?:my|their|the) old|from now on|these days|"
+                        r"back (?:at|to|with|in|on)|gave up|given up|stopped|quit)\b", re.I)
+
+
+# A change of state, said as an event ("left my old studio and signed up at X"); "a new
+# backpack" is still just an event.
+_STATE_CHANGE = re.compile(r"\b(?:switched|changed|left (?:my|their|the) old|moved (?:to|from)|"
+                           r"no longer|instead of|back (?:at|to|with)|started (?:working|going|"
+                           r"attending|using|seeing)|signed up (?:at|for|with)|registered (?:\w+ )?"
+                           r"(?:at|with)|joined|enrolled (?:at|in))\b", re.I)
+
+
+def _third_person(sent: str) -> str:
+    """'I now go to Lantern Yoga' -> 'The user now goes to Lantern Yoga';
+    'My dentist is Dr Rao' -> "The user's dentist is Dr Rao"."""
+    t = re.sub(r"\bI'm\b", "the user is", sent)
+    t = re.sub(r"\bI've\b", "the user has", t)
+    t = re.sub(r"\b[Ww]e're\b", "the user is", t)
+    t = re.sub(r"\b[Ww]e've\b", "the user has", t)
+    t = re.sub(r"\b[Ww]e (?=(?:go|went|are|were|have|had|use|moved|switched)\b)", "I ", t)
+    t = re.sub(r"\b[Oo]ur\b", "my", t)
+
+    def verb(m):
+        adv, w = m.group(1) or "", m.group(2)
+        low = w.lower()
+        if low in _FIRST_VERB:
+            w = _FIRST_VERB[low]
+        elif not _NOT_PRESENT.search(low):
+            w = (w + "es" if re.search(r"(?:s|sh|ch|x|z|o)$", low)
+                 else w[:-1] + "ies" if re.search(r"[^aeiou]y$", low) else w + "s")
+        return f"the user {adv}{w}"
+
+    t = re.sub(r"\bI\s+((?:now|also|just|still|currently|really|recently)\s+)?([a-z']+)", verb, t)
+    t = re.sub(r"\bI\b", "the user", t)
+    t = re.sub(r"\b(?:my|mine)\b", "the user's", t, flags=re.I)
+    t = re.sub(r"\b(?:me|myself)\b", "the user", t, flags=re.I)
+    return t[:1].upper() + t[1:]
+
+
+_ABBREV_END = re.compile(r"(?:\b[A-Z]|\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Prof|vs|etc|No|Mt|Ft|"
+                         r"Inc|Ltd|Co|D\.C|U\.S|U\.K))$")
+_CHANGED = re.compile(r"^(My [\w\s]{1,40}?) (?:has|have) changed$", re.I)
+_ITS_NOW = re.compile(r"^(?:It's|It is|Now it's|Now it is|They're|She's|He's) (.+?)(?: now)?$")
+_ASSIGNED = re.compile(r"^I(?:'ve| have) been (?:assigned|given|matched with|paired with|"
+                       r"allocated) (?:a|an) ([\w\s]{1,40}?)[:,] (.+)$", re.I)
+
+
+def _restate(sents: list[str]) -> list[str]:
+    """Join what one sentence leaves open: "My mentor at work has changed. It's Irene
+    Castell now." -> "My mentor at work is Irene Castell now."; "I've been given a mentor
+    at work: Nadia Brandt" -> "My mentor at work is Nadia Brandt"."""
+    out = []
+    i = 0
+    while i < len(sents):
+        a = sents[i]
+        m = _CHANGED.match(a)
+        if m and i + 1 < len(sents) and _ITS_NOW.match(sents[i + 1]):
+            out.append(f"{m.group(1)} is {_ITS_NOW.match(sents[i + 1]).group(1)} now")
+            i += 2
+            continue
+        m = _ASSIGNED.match(a)
+        out.append(f"My {m.group(1)} is {m.group(2)}" if m else a)
+        i += 1
+    return out
+
+
+def raw_statements(turns: list[dict]) -> list[dict]:
+    """Candidate facts from the user's turns. turns: tid, text, date (oldest first). Each
+    result has fid "raw:<tid>:<n>", the rewritten text, its sentence position and origin."""
+    out = []
+    for t in turns:
+        text = t["text"] or ""
+        m = _PASTE_START.search(text)
+        paste_at = m.start() if m else len(text)
+        pos = 0
+        parts = []
+        for part in _SENT.split(text):
+            start = text.find(part, pos)
+            pos = max(pos, start + len(part)) if start >= 0 else pos
+            parts.append((start, _LIST_ITEM.sub("", part).strip().rstrip(".!")))
+        joined = _restate([p for _, p in parts])
+        if len(joined) != len(parts):            # sentences were joined: positions shift
+            starts = [st for st, _ in parts][:len(joined)]
+            parts = list(zip(starts, joined))
+        else:
+            parts = [(st, j) for (st, _), j in zip(parts, joined)]
+        # "Robert A. Heinlein", "Dr. Rao", "Washington, D.C." are not sentence ends
+        merged: list[tuple[int, str]] = []
+        for st, p in parts:
+            if merged and _ABBREV_END.search(merged[-1][1]):
+                merged[-1] = (merged[-1][0], f"{merged[-1][1]}. {p}")
+            else:
+                merged.append((st, p))
+        parts = merged
+        n = 0
+        for start, sent in parts:
+            words = sent.split()
+            n += 1
+            if not 4 <= len(words) <= 30 or "?" in sent or _HEDGE.search(sent):
+                continue
+            pasted = start >= paste_at or bool(_SECOND.search(sent))
+            body = _third_person(sent) if not pasted else sent
+            if pasted:
+                body = re.sub(r"\byour\b", "the user's", body, flags=re.I)
+                body = re.sub(r"\byou\b", "the user", body, flags=re.I)
+                body = body[:1].upper() + body[1:]
+            out.append({"fid": f"raw:{t['tid']}:{n}", "text": body + ".", "kind": "user_fact",
+                        "origin": "pasted" if pasted else "user", "speaker": "user",
+                        "mentioned_at": t["date"], "source_turn_ids": [t["tid"]],
+                        "superseded_by": None, "pos": n, "raw": True,
+                        "update_cue": bool(UPDATE_CUE.search(sent))})
     return out
 
 
@@ -375,30 +535,64 @@ def entity_of(text: str, aliases: dict[str, str]) -> str:
     return aliases.get(s, s)
 
 
+def _item(r: dict, c: tuple[str, str], ent: str) -> dict:
+    return {"fid": r["fid"], "entity": ent, "family": kind_family(r["kind"]), "key": c[0],
+            "value": c[1], "date": (r["mentioned_at"] or "")[:10],
+            "origin": r.get("origin") or r.get("speaker") or "user",
+            "src": list(r["source_turn_ids"]), "text": r["text"],
+            "superseded_by": r.get("superseded_by"), "pos": r.get("pos"),
+            "update_cue": bool(r.get("update_cue") or UPDATE_CUE.search(r["text"] or "")),
+            "raw": bool(r.get("raw"))}
+
+
 def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[[list[str]], np.ndarray],
                 cfg: GraphConfig | None = None, embedder_name: str = "") -> dict:
     """rows: facts (fid, text, kind, origin or speaker, mentioned_at, source_turn_ids as a
     list, superseded_by), oldest first. turn_text: turn id -> text (for correction cues).
     key_vecs: embeds cloze keys (normalised rows)."""
     cfg = cfg or GraphConfig()
-    rows = sorted(rows, key=lambda r: (r["mentioned_at"] or "", _turn_pos(r["source_turn_ids"]),
-                                       _fid_order(r["fid"])))
-    aliases = entity_aliases([r["text"] for r in rows])
+    aliases = entity_aliases([r["text"] for r in rows if not r.get("raw")])
     items = []
     unparsed = 0
+    raw_items = []
     for r in rows:
         body = reported_content(r["text"])
         c = cloze(body, cfg.max_value_words)
         ent = entity_of(body, aliases)
         content = _key_content(c[0], ent) if c else set()
+        if r.get("raw"):
+            # A re-read sentence is kept when it states one value of something, or when it
+            # says a value changed ("We're back at Foxglove"): that one may only join a
+            # slot that already holds the value it names.
+            if c is not None and content and (functional(c[0]) or r.get("update_cue")):
+                raw_items.append((r, c, ent))
+            continue
         if c is None or not content or (len(content) < 2 and not functional(c[0])):
             unparsed += 1            # "The user is ___" says nothing about which attribute
             continue
-        items.append({"fid": r["fid"], "entity": ent,
-                      "family": kind_family(r["kind"]), "key": c[0], "value": c[1],
-                      "date": (r["mentioned_at"] or "")[:10], "origin": r.get("origin") or
-                      r.get("speaker") or "user", "src": list(r["source_turn_ids"]),
-                      "text": r["text"], "superseded_by": r.get("superseded_by")})
+        items.append(_item(r, c, ent))
+    # A re-read sentence the extractor already stored (same turn, same value) only lends
+    # the fact its position in the turn; the others are new facts of their own.
+    seen = {(t, norm_value(it["value"])): it for it in items for t in it["src"]}
+    raw_new = 0
+    for r, c, ent in raw_items:
+        hit = seen.get((r["source_turn_ids"][0], norm_value(c[1])))
+        kw = _words(c[0])
+        if hit is not None and kw and len(kw & _words(hit["text"])) < 0.7 * len(kw):
+            hit = None             # same value, different statement ("back at X with Biscuit")
+        if hit is not None:
+            hit["pos"] = r["pos"] if hit.get("pos") is None else hit["pos"]
+            hit["update_cue"] = hit.get("update_cue") or r["update_cue"]
+            if functional(c[0]) and not functional(hit["key"]):
+                hit["key"] = c[0]          # the user's own wording names the attribute
+            continue
+        it = _item(r, c, ent)
+        it["attach_only"] = not functional(c[0])
+        items.append(it)
+        raw_new += not it["attach_only"]
+    items.sort(key=lambda it: (it["date"], _turn_pos(it["src"]),
+                               it["pos"] if it.get("pos") is not None else 10**6,
+                               _fid_order(it["fid"])))
     vecs = key_vecs([it["key"] for it in items]) if items else np.zeros((0, 1), np.float32)
     for it, v in zip(items, vecs):
         it["_vec"] = v
@@ -426,6 +620,15 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
     # already recorded one as replacing the other and the link was not vetoed: the linker
     # sees "The user's Spanish tutor is ___" and "The user switched Spanish tutors and is now
     # taking lessons with ___" as one attribute, which no threshold on keys would.
+    # An "event" that changes a state ("left my old studio and signed up at X"), or that
+    # the linker chained to a state, is a new value of that state.
+    linked_states = {it["superseded_by"] for it in items
+                     if it["family"] == "state" and it["superseded_by"]} | {
+        it["fid"] for it in items if it["family"] == "state"}
+    for it in items:
+        if it["family"] == "event" and (_STATE_CHANGE.search(it["text"] or "") or (
+                it["fid"] not in vetoed and it["superseded_by"] in linked_states)):
+            it["family"] = "state"
     events = []
     state_idx = []
     for i, it in enumerate(items):
@@ -486,16 +689,90 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
         lead = items[members[0]]
         versions = []
         for i in members:
-            v = {k: items[i][k] for k in ("fid", "value", "date", "origin", "src", "text")}
+            v = {k: items[i][k] for k in ("fid", "value", "date", "origin", "src", "text",
+                                          "pos", "raw", "key")}
             if lead["entity"] == "user":
                 v["owner"] = owner_of(v["value"], [turn_text.get(t, "") for t in v["src"]])
             versions.append(v)
+        # One value at a time: a one-value key, or versions the linker chained as updates
+        # where the user said so ("I switched studios", "I now go to ...").
+        changed = (any(i in linked for i in members)
+                   and any(items[i]["update_cue"] for i in members[1:]))
         slots[sid] = {"slot": sid, "entity": lead["entity"], "family": lead["family"],
                       "key": key, "question": question_form(key), "questions": questions,
-                      "functional": lead["family"] == "state" and bool(fkeys),
+                      "functional": lead["family"] == "state" and bool(fkeys or changed),
                       "linked": any(i in linked for i in members), "versions": versions}
         for i in members:
             fact_slot[items[i]["fid"]] = sid
+
+    # A change named by its value: "We're back at Foxglove Veterinary" names a value that
+    # a one-value slot of the same person already holds, so it is a new version of that
+    # slot, even though no key or link joins it there.
+    by_value: dict[tuple, str] = {}
+    for sid, sl in slots.items():
+        if sl["functional"]:
+            for v in sl["versions"]:
+                by_value.setdefault((sl["entity"], norm_value(v["value"])), sid)
+    for sid in list(slots):
+        sl = slots[sid]
+        if sl["functional"] or len(sl["versions"]) != 1:
+            continue
+        v = sl["versions"][0]
+        it = next((x for x in items if x["fid"] == v["fid"]), None)
+        if it is None or not it["update_cue"]:
+            continue
+        # the value it names may not be the one its cloze masked ("... with Biscuit")
+        text = norm_value(it["text"])
+        named = [(len(val), val, home) for (ent, val), home in by_value.items()
+                 if ent == sl["entity"] and len(val) >= 4 and val in text and home != sid]
+        if not named:
+            continue
+        _, val, home = max(named)
+        if v["date"] < slots[home]["versions"][0]["date"]:
+            continue
+        known = next(w for w in slots[home]["versions"] if norm_value(w["value"]) == val)
+        v = {**v, "value": known["value"], "key": known.get("key")}
+        slots[home]["versions"].append(v)
+        slots[home]["versions"].sort(key=lambda w: (w["date"], _turn_pos(w["src"]),
+                                                    w["pos"] if w.get("pos") is not None
+                                                    else 10**6, _fid_order(w["fid"])))
+        fact_slot[v["fid"]] = home
+        del slots[sid]
+    # A withdrawal ("I've given up coworking completely") names the attribute, not a value:
+    # it joins the user's one-value slot whose keys share most of its attribute words.
+    for sid in list(slots):
+        sl = slots.get(sid)
+        if sl is None or sl["functional"] or len(sl["versions"]) != 1 or sl["entity"] != "user":
+            continue
+        v = sl["versions"][0]
+        if v["origin"] != "user" or not _WITHDRAWN.search(v["text"] or ""):
+            continue
+        ws = _words(v["text"]) - {"user", "completely", "anymore", "longer"}
+        best, home = 0, None
+        for hid, h in slots.items():
+            if hid == sid or not h["functional"] or h["entity"] != "user":
+                continue
+            if h["versions"][0]["date"] > v["date"]:
+                continue
+            ov = len(ws & set().union(*(_words(x["text"]) for x in h["versions"])))
+            if ov > best:
+                best, home = ov, hid
+        if home is None or best < 1:
+            continue
+        slots[home]["versions"].append(v)
+        slots[home]["versions"].sort(key=lambda w: (w["date"], _turn_pos(w["src"]),
+                                                    w["pos"] if w.get("pos") is not None
+                                                    else 10**6, _fid_order(w["fid"])))
+        fact_slot[v["fid"]] = home
+        del slots[sid]
+    attach_only = {x["fid"] for x in items if x.get("attach_only")}
+    for sid in [k for k, sl in slots.items()                # unattached: not a fact
+                if len(sl["versions"]) == 1 and sl["versions"][0]["fid"] in attach_only]:
+        fact_slot.pop(slots[sid]["versions"][0]["fid"], None)
+        del slots[sid]
+    if slots:                                            # renumber after the moves
+        slots = {f"k{i}": {**sl, "slot": f"k{i}"} for i, sl in enumerate(slots.values())}
+        fact_slot = {v["fid"]: sl["slot"] for sl in slots.values() for v in sl["versions"]}
 
     counts = {"update": 0, "correction": 0, "outside-claim": 0, "other-person": 0,
               "unresolved": 0}
@@ -510,7 +787,8 @@ def build_graph(rows: list[dict], turn_text: dict[str, str], key_vecs: Callable[
         "version": GRAPH_VERSION, "embedder": embedder_name, "tau": cfg.tau,
         "veto_tau": cfg.veto_tau, "aliases": aliases, "entities": entities,
         "slots": out_slots, "events": events, "fact_slot": fact_slot, "vetoes": vetoes,
-        "stats": {"facts": len(rows), "unparsed": unparsed, "slots": len(slots),
+        "stats": {"facts": sum(1 for r in rows if not r.get("raw")), "unparsed": unparsed,
+                  "raw_added": raw_new, "slots": len(slots),
                   "functional_slots": sum(s["functional"] for s in slots.values()),
                   "multi_version_slots": sum(len({norm_value(v["value"]) for v in s["versions"]}) > 1
                                              for s in slots.values()),
@@ -533,6 +811,17 @@ def _resolve(slot: dict, turn_text: dict[str, str], counts: dict) -> None:
     for i, v in enumerate(vs):
         v["valid_to"] = None
         v["status"] = "current"
+        if v["origin"] == "user" and _WITHDRAWN.search(v["text"] or ""):
+            # "Biscuit is no longer registered at any clinic": nothing is in force from here
+            # until a new value is given.
+            v["status"] = "withdrawn"
+            if current is not None:
+                vs[current]["valid_to"] = v["date"]
+                vs[current]["status"] = "replaced"
+            current = None
+            state = "withdrawn"
+            counts["withdrawn"] = counts.get("withdrawn", 0) + 1
+            continue
         if v.get("owner") == "other":
             # Filed as the user's, but the turn says it of a relative or friend ("My
             # neighbour Farah goes to Quiet Lotus"): an extraction slip, never in force.
@@ -553,7 +842,12 @@ def _resolve(slot: dict, turn_text: dict[str, str], counts: dict) -> None:
             counts["outside-claim"] += 1
             continue
         cue = any(_CORRECTION.search(turn_text.get(t, "")) for t in v["src"])
-        if v["date"] == cur["date"] and not cue:
+        # On the same day the later statement wins when the order is known (different
+        # turns, or positions within one turn); two facts of one turn with no position
+        # stay unresolved.
+        ordered = (v["src"] != cur["src"]
+                   or (v.get("pos") is not None and cur.get("pos") is not None))
+        if v["date"] == cur["date"] and not cue and not ordered:
             v["status"] = "unresolved"
             cur["status"] = "unresolved"
             state = "unresolved"
@@ -579,10 +873,13 @@ def _resolve(slot: dict, turn_text: dict[str, str], counts: dict) -> None:
 
 def version_on(slot: dict, day: str | None) -> dict | None:
     """The version in force on `day` (None: now). Outside claims never count."""
-    live = [v for v in slot["versions"] if v["status"] not in ("outside-claim", "other-person")]
+    live = [v for v in slot["versions"]
+            if v["status"] not in ("outside-claim", "other-person", "withdrawn")]
     if not live:
         return None
     if day is None:
+        if slot.get("current") is None:
+            return None                       # withdrawn: nothing in force now
         cur = [v for v in live if v["fid"] == slot.get("current")]
         return cur[0] if cur else live[-1]
     held = [v for v in live if v["date"] <= day and (v["valid_to"] is None or v["valid_to"] > day)]
@@ -626,9 +923,11 @@ def question_entity(question: str, aliases: dict[str, str], entities: dict) -> s
                 return aliases[key]
             if key in entities:
                 return key
-    if re.search(r"\b(you|your)\b", question, re.I) and not re.search(r"\b(i|my|me)\b", question, re.I):
+    first = re.search(r"\b(?:i|my|me|mine|myself|i'm|i've|i'd)\b", question, re.I)
+    if re.search(r"\b(you|your)\b", question, re.I) and not first:
         return "assistant"
-    return "user"
+    # no one's in particular: a fact about the world ("the author of Our Mutual Friend")
+    return "user" if first else "world"
 
 
 def _world_match(key: str, question_low: str) -> bool:
@@ -639,9 +938,11 @@ def _world_match(key: str, question_low: str) -> bool:
 
 def newer_mention(key: str, value: str, since: str, rounds: list[tuple[str, str]],
                   share: float = 0.75) -> bool:
-    """True when a conversation round dated after `since` talks about the same attribute
-    (most of the key's attribute words) without naming the value: the memory may have
-    missed a later statement, so the graph should not answer alone. rounds: (date, text)."""
+    """True when a conversation round dated after `since` has a sentence about the same
+    attribute (most of the key's attribute words) that does not name the value: the memory
+    may have missed a later statement, so the graph should not answer alone. Sentences
+    about someone else ("my neighbour's Spanish tutor") or addressed to the user ("your
+    tutor", the assistant or a pasted message) do not count. rounds: (date, text)."""
     words = {w for w in re.findall(r"[a-z0-9']+", key.lower().replace(BLANK, " "))
              if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
     if not words:
@@ -650,21 +951,85 @@ def newer_mention(key: str, value: str, since: str, rounds: list[tuple[str, str]
     for day, text in rounds:
         if not day or day[:10] <= since[:10]:
             continue
-        low = text.lower()
-        hit = sum(1 for w in words if w in low) / len(words)
-        if hit >= share and v and v not in norm_value(text):
-            return True
+        for sent in _SENT.split(text or ""):
+            low = sent.lower()
+            if sum(1 for w in words if w in low) / len(words) < share:
+                continue
+            if _OTHER_OWNER.search(sent) or _SECOND.search(sent):
+                continue
+            if v and v not in norm_value(sent):
+                return True
     return False
 
 
+_WITHDRAWN = re.compile(r"\b(?:no longer|not anymore|isn't|is not|doesn't|does not|stopped|"
+                        r"cancel(?:l)?ed|withdrawn|(?:gave|given|give) (?:it |that |\w+ \w+ )?up|"
+                        r"no \w+(?: \w+)? (?:anywhere|anymore|any more))\b", re.I)
+_Q_STOP = _KEY_STOP | {"which", "what", "who", "whom", "where", "when", "how", "do", "does",
+                       "did", "go", "goes", "going", "now", "currently", "today", "my", "i", "me",
+                       "am", "be", "that", "this", "there", "these", "those", "it", "its",
+                       "name", "called", "one", "still", "use", "using", "kind", "type"}
+
+
+# Words that name the same relation ("birthplace" and "born in", "partner" and "spouse"),
+# so a question and a fact can meet on it.
+_SAME = {"birthplace": "born", "birth": "born", "death": "died", "die": "died",
+         "dead": "died", "deceased": "died", "pass": "died", "passed": "died",
+         "citizenship": "citizen", "nationality": "citizen", "national": "citizen",
+         "originated": "origin", "originate": "origin", "originates": "origin",
+         "originally": "origin", "partner": "spouse", "wife": "spouse", "husband": "spouse",
+         "married": "spouse", "job": "work", "works": "work", "working": "work",
+         "occupation": "work", "profession": "work", "located": "location",
+         "situated": "location", "founded": "founder", "founding": "founder",
+         "educated": "education", "studied": "education", "study": "education"}
+
+
+def _stem(w: str) -> str:
+    w = _SAME.get(w, w)
+    return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+
+def _words(text: str) -> set[str]:
+    return {_stem(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower())
+            if len(w) > 2 and w not in _Q_STOP}
+
+
+def _statement(key: str, value: str | None = None) -> str:
+    return key.replace(BLANK, value if value is not None else "what").rstrip(" .")
+
+
+def _about(graph: dict, value: str, seen: set[str]) -> list[dict]:
+    """One-value slots about a value found on the way ("Thomas Kyd", "Professor Arnesen"):
+    its entity, or its name in the key."""
+    v = (value or "").strip()
+    if len(v) < 3:
+        return []
+    ent = "name:" + v.lower()
+    ent = graph.get("aliases", {}).get(ent, ent)
+    pat = re.compile(r"(?<![\w-])" + re.escape(v) + r"(?![\w-])", re.I)
+    return [s for s in graph["slots"].values()
+            if s["slot"] not in seen and s["family"] == "state" and s.get("functional", True)
+            and (s["entity"] == ent or pat.search(s["key"]))]
+
+
 def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callable[[list[str]], np.ndarray],
-                asof_day: str | None, tau: float, margin: float) -> dict | None:
+                asof_day: str | None, tau: float, margin: float,
+                hop_gain: float = 0.02, max_hops: int = 3) -> dict | None:
     """A deterministic answer when the question plainly asks for one attribute's value now
-    (or on a named day) and one slot clearly matches; None otherwise."""
+    (or on a named day) and one slot clearly matches; None otherwise.
+
+    A slot is scored by its best question form's similarity to the question plus a little
+    for the question's attribute words found in its keys (a user's slot must share one).
+    The value found is then followed while that explains the question better: "the
+    birthplace of the author of X" goes from X's author, Thomas Kyd, to the slot "Thomas
+    Kyd was born in the city of ___", each hop taken only if the joined statements are at
+    least hop_gain more similar to the question than the shorter chain. A chain that breaks
+    (no value on that day) gives no answer."""
     if (_UNSUPPORTED_ASOF if asof_day else _UNSUPPORTED).search(question):
         return None
     ent = question_entity(question, graph.get("aliases", {}), graph.get("entities", {}))
     low = question.lower()
+    qwords = _words(question)
     cands = [s for s in graph["slots"].values()
              if s["family"] == "state" and s.get("functional", True) and (
                  s["entity"] == ent
@@ -672,6 +1037,12 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
                  # number in the slot's key appears in the question
                  or (s["entity"] not in ("user", "assistant") and not s["entity"].startswith("rel:")
                      and _world_match(s["key"], low)))]
+    personal = ent == "user" or ent.startswith("rel:")
+    if personal and qwords:
+        # the question's attribute words ("yoga", "studio") must meet the slot's facts
+        cands = [s for s in cands
+                 if qwords & set().union(_words(s["key"]),
+                                         *(_words(v["text"]) for v in s["versions"]))]
     if not cands:
         return None
     forms = [(i, q) for i, s in enumerate(cands) for q in (s.get("questions") or [s["question"]])]
@@ -679,21 +1050,71 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
     sims = np.full(len(cands), -9.0)
     for (i, _), x in zip(forms, fsims):
         sims[i] = max(sims[i], float(x))                # a slot's best question form
+    raw = sims.copy()
+    if qwords:                    # ranking only: a little for the question's attribute words
+        for i, s in enumerate(cands):
+            sims[i] += 0.1 * len(qwords & _words(s["key"])) / len(qwords)
     order = np.argsort(-sims)
     top = cands[int(order[0])]
-    top_sim = float(sims[order[0]])
-    second = float(sims[order[1]]) if len(order) > 1 else -1.0
-    if top_sim < tau or top_sim - second < margin or top["state"] == "unresolved":
+    top_sim = float(raw[order[0]])
+    gap = float(sims[order[0]] - sims[order[1]]) if len(order) > 1 else 1.0
+    second = top_sim - gap
+    if top_sim < tau or gap < margin or top["state"] == "unresolved":
         return None
     v = version_on(top, asof_day)
     # The value must appear in a sentence the user said of themself (precision first: the
     # reader handles everything the fast path declines).
     if v is None or not v["value"] or v.get("owner", "self") != "self":
         return None
-    tail = top["key"].split(BLANK, 1)[1].strip(" .") if BLANK in top["key"] else ""
+    if _WITHDRAWN.search(v["text"] or ""):
+        return None                       # "Biscuit is no longer registered at any clinic"
+    path = [(top, v)]
+    seen = {top["slot"]}
+    filled = _statement(top["key"], v["value"])
+    cur = float(slot_vecs([_statement(top["key"])])[0] @ qvec)
+    # Words of the question the chain does not account for yet ("building", "office" in
+    # "In which building is my thesis advisor's office?" once the advisor is found).
+    left = qwords - _words(top["key"]) - _words(v["value"]) - _words(ent.split(":", 1)[-1])
+    for _ in range(max_hops - 1):
+        if not left:
+            break
+        nexts = _about(graph, v["value"], seen)
+        if not nexts:
+            break
+        cover = [len(left & _words(s["key"])) for s in nexts]
+        texts = [f"{filled}. {_statement(s['key'])}" for s in nexts]
+        hs = slot_vecs(texts) @ qvec
+        j = max(range(len(nexts)), key=lambda k: (cover[k], float(hs[k])))
+        # A hop must explain a word the chain left open, or read clearly closer to the
+        # question when joined.
+        if cover[j] == 0 and float(hs[j]) < cur + hop_gain:
+            break
+        nxt = nexts[j]
+        nv = version_on(nxt, asof_day)
+        if nv is None or not nv["value"] or nxt["state"] == "unresolved":
+            return None                                  # the chain breaks: no answer
+        path.append((nxt, nv))
+        seen.add(nxt["slot"])
+        filled = f"{filled}. {_statement(nxt['key'], nv['value'])}"
+        cur = float(hs[j])
+        left -= _words(nxt["key"]) | _words(nv["value"])
+        v = nv
+    if left and (not personal or len(path) > 1
+                 or any(left & _words(s["key"]) for s in _about(graph, v["value"], seen))):
+        # The question may ask for an attribute of this value that no hop explained
+        # ("the birthplace of the author of X"): no answer rather than the wrong one. A
+        # question about the user's own life may word the attribute its own way ("my dog
+        # Biscuit's vet clinic"), unless the value has attributes of its own.
+        return None
+    last = path[-1][0]
+    vkey = v.get("key") or last["key"]           # the answer's own wording
+    tail = vkey.split(BLANK, 1)[1].strip(" .") if BLANK in vkey else ""
     if tail and tail.split()[0].lower() in _PREPS:      # "Lantern Yoga", not "... for yoga"
         tail = ""
-    return {"slot": top["slot"], "value": v["value"], "fid": v["fid"], "src": v["src"],
-            "surface": f"{v['value']} {tail}".strip(),
-            "statement": v["text"], "date": v["date"], "sim": round(top_sim, 4),
-            "margin": round(top_sim - second, 4), "entity": ent, "asof": asof_day}
+    return {"slot": last["slot"], "value": v["value"], "fid": v["fid"],
+            "src": [t for _, w in path for t in w["src"]],
+            "surface": f"{v['value']} {tail}".strip(), "statement": v["text"],
+            "date": v["date"], "sim": round(top_sim, 4), "margin": round(top_sim - second, 4),
+            "entity": ent, "asof": asof_day,
+            "path": [{"slot": s["slot"], "key": s["key"], "value": w["value"], "fid": w["fid"],
+                      "date": w["date"]} for s, w in path]}

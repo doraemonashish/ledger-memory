@@ -43,10 +43,10 @@ from memeval.scoring import _mentions, substring_match  # noqa: E402
 
 DEFAULT_SETS = ["configs/experiments/sleep_build_stress.yaml",
                 "configs/experiments/sleep_build_fc.yaml"]
-SLOT_TAUS = {"e5": [0.86, 0.88, 0.90, 0.92, 0.94],
-             "api": [0.62, 0.67, 0.72, 0.77, 0.82]}
-FAST_TAUS = {"e5": [0.86, 0.88, 0.90, 0.92], "api": [0.55, 0.6, 0.65, 0.7]}
-MARGINS = [0.0, 0.02, 0.05, 0.1]
+SLOT_TAUS = {"e5": [0.86, 0.88, 0.90, 0.92],
+             "api": [0.62, 0.67, 0.72, 0.77]}
+FAST_TAUS = {"e5": [0.80, 0.84, 0.86, 0.88, 0.90, 0.92], "api": [0.45, 0.5, 0.55, 0.6, 0.65]}
+MARGINS = [0.0, 0.01, 0.02, 0.05]
 
 
 def rule_correct(q, text: str) -> bool | None:
@@ -77,6 +77,8 @@ def calibrate(cfg_path: str, embedder, grid: str) -> dict:
         by_store[q.store].append(q)
     out = {"set": cfg["name"], "questions": len(qs), "slot": {}, "fast": {}, "missing": []}
     fast_rows = defaultdict(lambda: {"fired": 0, "right": 0, "wrong": 0, "unknown": 0, "n": 0})
+    groups = defaultdict(lambda: {"fired": 0, "right": 0, "wrong": 0, "unknown": 0, "n": 0})
+    examples = defaultdict(list)
     for store_key, sq in sorted(by_store.items()):
         path = store_dir / f"{store_key}.db"
         if not path.exists():
@@ -107,16 +109,24 @@ def calibrate(cfg_path: str, embedder, grid: str) -> dict:
                     qvec = embedder.embed([q.question], kind="query")[0]
                     for ft in FAST_TAUS[grid]:
                         for m in MARGINS:
-                            row = fast_rows[(tau, ft, m)]
-                            row["n"] += 1
+                            grp = str(q.meta.get("family") or q.meta.get("hop") or "all")
+                            rows = (fast_rows[(tau, ft, m)], groups[(tau, ft, m, grp)])
+                            for row in rows:
+                                row["n"] += 1
                             hit = graph_answer(store, ns, g, q.question, q.question_date,
                                                qvec, lambda t: embedder.embed(t, kind="query"),
                                                ft, m)
                             if hit is None:
                                 continue
-                            row["fired"] += 1
-                            ok = rule_correct(q, f"{hit['value']} {hit['statement']}")
-                            row["right" if ok else "unknown" if ok is None else "wrong"] += 1
+                            ok = rule_correct(q, hit["surface"])
+                            for row in rows:
+                                row["fired"] += 1
+                                row["right" if ok else "unknown" if ok is None else "wrong"] += 1
+                            if not ok:
+                                examples[(tau, ft, m)].append(
+                                    {"question": q.question, "gold": q.answer,
+                                     "graph": hit["surface"], "group": grp,
+                                     "path": [p["value"] for p in hit["path"]]})
         finally:
             store.close()
     for tau, acc in out["slot"].items():
@@ -128,6 +138,8 @@ def calibrate(cfg_path: str, embedder, grid: str) -> dict:
         out["fast"][f"{tau}|{ft}|{m}"] = {
             **r, "coverage": r["fired"] / r["n"] if r["n"] else 0.0,
             "precision": r["right"] / judged if judged else None}
+    out["groups"] = {f"{t}|{ft}|{m}|{g}": dict(r) for (t, ft, m, g), r in groups.items()}
+    out["wrong"] = {f"{t}|{ft}|{m}": ex[:30] for (t, ft, m), ex in examples.items()}
     return out
 
 
@@ -201,6 +213,22 @@ def main() -> None:
                       f"{f['wrong']} | {f['unknown']} | {p} |")
         md.append("")
     md += ["## Recommended", "", "```", json.dumps(rec, indent=2), "```", ""]
+    if rec.get("fast_tau") is not None:
+        k = f"{rec['slot_tau']}|{rec['fast_tau']}|{rec['fast_margin']}"
+        md += ["### By question type, at the recommended setting", "",
+               "| Set | Type | Questions | Answered from the graph | Right | Wrong | "
+               "Rule cannot tell |", "|---|---|---|---|---|---|---|"]
+        for r in results:
+            for gk, g in sorted(r.get("groups", {}).items()):
+                if gk.rsplit("|", 1)[0] == k:
+                    md.append(f"| {r['set']} | {gk.rsplit('|', 1)[1]} | {g['n']} | {g['fired']} | "
+                              f"{g['right']} | {g['wrong']} | {g['unknown']} |")
+        wrong = [w for r in results for w in r.get("wrong", {}).get(k, [])]
+        if wrong:
+            md += ["", "Wrong answers at that setting:", ""]
+            md += [f"- {w['question']} (gold: {w['gold']}; graph: {w['graph']}, via "
+                   f"{' → '.join(w['path'])})" for w in wrong[:20]]
+        md.append("")
     (out / f"{tag}.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
     print("\n".join(md[-6:]))
     print(f"written: {out / (tag + '.md')}")

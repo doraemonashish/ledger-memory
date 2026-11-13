@@ -1168,3 +1168,44 @@ So far: no harm and no measurable gain from the adapter on the build sets. The d
 sets have more room (LongMemEval dev2 and BEAM test, where evidence is missed), and the
 graph's read path (timelines, someone else's values marked) can only show end to end.
 
+### 15.1 Adapted plan (13 Nov, after the build sets; still before any development run)
+
+The build sets, read next to the earlier results with gpt-4o-mini as the reader, showed the
+plan aiming at the wrong bottleneck. On stress and FactConsolidation the 8k context already
+holds 94-100% of the evidence; the answers fail at choosing among versions (FactConsolidation
+facts with two versions: 30-32% right against 89% for facts stated once; stress "on a date":
+25-62%, the oracle reader 25-88%) and at chaining (FactConsolidation multi-hop: 0-4%). A
+retrieval adapter cannot help there. So the sleep now consolidates for answering:
+
+- **It re-reads the raw conversation**, not only what the extractor stored: a sentence of a
+  user turn that states one value ("I now go to Lantern Yoga", a numbered "The capital of
+  Peru is Lima", "My mentor at work has changed. It's Irene Castell now.") becomes a
+  candidate fact, rewritten to the third person; questions, hedges, plans and negations are
+  skipped, and second-person text inside a user turn is marked as pasted. A sentence that
+  names a value an attribute already had ("We're back at Foxglove Veterinary") rejoins that
+  attribute; a withdrawal ("I've given up coworking") ends it.
+- **Versions are ordered by when they were said**, to the sentence: on one day the later
+  statement wins; unresolved only when two facts of one turn have no order. A state the
+  extractor filed as an event ("left my old studio and signed up at X") is a state.
+- **The graph answers plain lookups and chains itself**: the value now, the value on a named
+  day, or a chain ("my thesis advisor's office building": the advisor now, then that
+  person's office), each step taken only if it explains words of the question the chain
+  left open. It declines when a word stays unexplained, when the value was said of someone
+  else or withdrawn, or when a later sentence about the same attribute does not name it.
+  Everything it declines goes to the reader, which also sees each attribute's history.
+- **Measured without any model**: the share of build questions the graph answers and the
+  share of those that are right, by the sets' own rules (`scripts/sleep_calibrate.py`, per
+  question type). The fast path is used only if a setting reaches 90% precision on at least
+  five answers; otherwise it stays off.
+
+The adapter and its gate stay, as a secondary result.
+
+Development used the stress build histories and the FactConsolidation 6k history (its 60
+build questions and the 140 other 6k questions no split uses; the test set is the 32k
+history), with a hash stand-in for the embedding model, no threshold, and no model call.
+The graph answered 26 of the 42 stress build questions, 24 of them right (wrong: a vet
+clinic chain where a link between two wordings was cut, and a withdrawal the linker had
+attached to an unrelated fact); 48 of 100 FactConsolidation single-hop questions, all
+right; and none of the 100 multi-hop questions (every chain left a word unexplained, so it
+declined rather than guess). The thresholds are fixed with e5 by the calibration script
+before any development run.
