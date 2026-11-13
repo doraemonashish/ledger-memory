@@ -65,7 +65,7 @@ def _terms(s: str) -> set[str]:
 
 # Bumped when the way a sleep's graph is read at answer time changes (timelines, vetoes, fast
 # path): systems that sleep get new hashes, so runs answer again, without sleeping again.
-GRAPH_READ_VERSION = 3
+GRAPH_READ_VERSION = 4
 
 
 @dataclass
@@ -110,6 +110,11 @@ class LedgerConfig:
     fast_tau: float = 0.0             # question-to-slot similarity the fast path needs
                                       # (0: the embedding model's default, graph.TAUS)
     fast_margin: float = 0.05         # and its lead over the next slot
+    speculate: bool = False           # a lookup the fast path declines but the graph can
+                                      # draft is checked by the reader on a short prompt
+                                      # (draft, cited turns, doubts); a full read if rejected
+    draft_tau: float = 0.0            # question-to-slot similarity a draft needs
+                                      # (0: fast tau - 0.04)
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -442,6 +447,7 @@ class Ledger:
         emb = self.embedder.name
         k_r = cfg.k_rounds * (2 if a["aggregate"] else 1)
         state = None
+        spec_note = None
         if cfg.sleep_proj:
             from .sleep import load_state
             state = load_state(self.store, ns, cfg.sleep_proj, self.embedder.name)
@@ -450,8 +456,8 @@ class Ledger:
                 qvecs = state.adapter.apply(qvecs)
             if (cfg.fast_path and not context_only and state.graph and not cutoff
                     and mode != "chat"):
-                fast = self._fast_answer(ns, state.graph, question, question_date, raw_q,
-                                         cfg, usage, t0)
+                fast, spec_note = self._fast_answer(ns, state.graph, question, question_date,
+                                                    raw_q, cfg, usage, t0)
                 if fast is not None:
                     return fast
 
@@ -651,7 +657,8 @@ class Ledger:
                    "uncited": [] if abstain else uncited_names(text, claims, question),
                    "ranked_units": ranked_units,
                    **({"sleep_no": state.sleep_no, "adapter": state.adapter is not None}
-                      if state is not None else {})},
+                      if state is not None else {}),
+                   **({"speculation": spec_note} if spec_note else {})},
         )
         if save_trace:
             aid = uuid.uuid4().hex[:10]
@@ -661,17 +668,70 @@ class Ledger:
         return ans
 
     def _fast_answer(self, ns: str, graph: dict, question: str, question_date: str, qvec,
-                     cfg, usage: Usage, t0: float) -> Answer | None:
+                     cfg, usage: Usage, t0: float) -> tuple[Answer | None, dict | None]:
         """Answer a plain lookup from the graph with its citation, without the reader. It
         declines (and the reader answers) when a later round the graph has no fact for may
-        hold a newer value."""
+        hold a newer value. With cfg.speculate, a declined lookup the graph can still draft
+        is checked by the reader on a short prompt (speculative answering: the graph drafts,
+        the model verifies); returns (answer or None, a note on the speculation or None)."""
         from .graph import default_taus
         tau = cfg.fast_tau or default_taus(self.embedder.name)["fast"]
-        hit = graph_answer(self.store, ns, graph, question, question_date, qvec,
-                           lambda texts: self.embedder.embed(texts, kind="query"), tau,
-                           cfg.fast_margin)
+        embed_q = lambda texts: self.embedder.embed(texts, kind="query")  # noqa: E731
+        hit = graph_answer(self.store, ns, graph, question, question_date, qvec, embed_q,
+                           tau, cfg.fast_margin)
+        note = None
+        if hit is None and cfg.speculate:
+            hit = graph_answer(self.store, ns, graph, question, question_date, qvec, embed_q,
+                               cfg.draft_tau or tau - 0.04, cfg.fast_margin, draft=True)
+            if hit is None:
+                return None, None
+            ok, note = self._check_draft(ns, hit, question, question_date, usage)
+            if not ok:
+                return None, note
         if hit is None:
-            return None
+            return None, None
+        return self._graph_reply(hit, usage, t0, note), note
+
+    def _check_draft(self, ns: str, hit: dict, question: str, question_date: str,
+                     usage: Usage) -> tuple[bool, dict]:
+        """The reader accepts or rejects a graph draft from the turns it cites and the turns
+        or rounds behind its doubts: one short call instead of a full read."""
+        sessions = self.store.session_map(ns)
+        hit.setdefault("doubts", [])
+        tids = list(hit["src"]) + [d["tid"] for d in hit["doubts"] if d.get("tid")]
+        rows = self.store.turns_by_id(ns, tids)
+
+        def day_of(r):
+            return fmt_day((r["ts"] if "ts" in r.keys() and r["ts"] else
+                            sessions[r["sid"]]["started_at"]) or "")
+        cited = [f"[{t}] ({day_of(rows[t])}) {rows[t]['role']}: {rows[t]['content']}"
+                 for t in hit["src"] if t in rows]
+        other = [f"[{d['tid']}] ({day_of(rows[d['tid']])}) {rows[d['tid']]['role']}: "
+                 f"{rows[d['tid']]['content']}" for d in hit["doubts"]
+                 if d.get("tid") in rows and d["tid"] not in hit["src"]]
+        other += [f"({fmt_day(d['date'])}) {d['text']}" for d in hit["doubts"] if d.get("text")]
+        when = f"on {fmt_day(hit['asof'])}" if hit["asof"] else "now"
+        user = (f"Question date: {fmt_day(question_date)}\nQuestion: {question}\n"
+                f"Proposed answer ({when}): {hit['surface']}\n\nCited turns:\n"
+                + "\n".join(cited) + "\n\nOther turns:\n" + ("\n".join(other) or "(none)")
+                + "\n\n" + P.SPECULATE_INSTRUCTIONS)
+        note = {"draft": hit["surface"], "sim": round(hit["sim"], 3),
+                "doubts": [d["why"] for d in hit["doubts"]]}
+        try:
+            res = self.llm.complete(
+                "reader", [{"role": "system", "content": P.SPECULATE_SYSTEM},
+                           {"role": "user", "content": user}],
+                schema=P.SPECULATE_SCHEMA, schema_name="check", tag="speculate", max_tokens=40,
+                stub_input={"draft": hit["surface"], "doubts": hit["doubts"]})
+        except JSONOutputError:
+            note["verdict"] = "error"
+            return False, note
+        usage.add(res.usage)
+        verdict = str((res.data or {}).get("verdict", "")).lower() if isinstance(res.data, dict) else ""
+        note["verdict"] = "accept" if verdict == "accept" else "reject"
+        return note["verdict"] == "accept", note
+
+    def _graph_reply(self, hit: dict, usage: Usage, t0: float, note: dict | None) -> Answer:
         day = hit["asof"]
         when = f"on {fmt_day(day)}" if day else "most recently"
         text = (hit["surface"] if hit.get("count") is not None
@@ -679,7 +739,7 @@ class Ledger:
         claim = Claim(text=hit["statement"], cites=list(hit["src"]), verdict="supported")
         return Answer(text=text, claims=[claim], abstain=False, context_ids=sorted(hit["src"]),
                       context_tokens=0, usage=usage, latency_ms=(time.time() - t0) * 1000,
-                      debug={"fast_path": hit})
+                      debug={"fast_path": hit, **({"speculation": note} if note else {})})
 
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
                          cutoff: str | None = None, exclude: set | None = None,
@@ -813,11 +873,13 @@ def _without_link(row) -> dict:
 
 
 def graph_answer(store: Store, ns: str, graph: dict, question: str, question_date: str,
-                 qvec, embed_q, tau: float, margin: float) -> dict | None:
+                 qvec, embed_q, tau: float, margin: float, draft: bool = False) -> dict | None:
     """The fast path's decision (shared with scripts/sleep_calibrate.py): the graph's value
     for a plain lookup, or None. A question about now is declined when one of the best
     keyword-matched rounds, dated after the value was stated, discusses the same attribute
-    without naming the value: the memory may have missed a newer statement."""
+    without naming the value: the memory may have missed a newer statement.
+    draft: a draft for speculative answering instead: the checks that would decline it are
+    listed in hit["doubts"] (each with the turn or round behind it) for the reader to weigh."""
     from .graph import count_lookup, fast_lookup, newer_mention
     counted = count_lookup(graph, question, _user_turns(store, ns, question_date))
     if counted is not None:
@@ -833,12 +895,28 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
     hit = fast_lookup(graph, question, qvec, embed_q, day, tau, margin)
     if hit is None:
         return None
+    doubts = []
+    for step in hit["path"]:                      # the sleep's audit (graph.audit)
+        a = graph["slots"].get(step["slot"], {}).get("audit") or {}
+        if a.get("verdict") == "unsupported":
+            if not draft:
+                return None
+            doubts.append({"why": "the cited turns do not name the value"})
+        if a.get("verdict") == "contested" and (not day or a.get("since", "") <= day):
+            if not draft:
+                return None
+            doubts.append({"why": "a later sentence names the attribute", "tid": a.get("turn")})
     if not day:
         rids = [r for lst in bm25_lists(store, ns, "rounds_raw", [question], 10) for r in lst]
         rows = [(r["ts"], r["text"]) for r in store.rounds_by_id(ns, rids).values()]
         for step in hit["path"]:                  # every step of a chain
-            if newer_mention(step["key"], step["value"], step["date"], rows):
+            newer = [r for r in rows if newer_mention(step["key"], step["value"], step["date"], [r])]
+            if newer and not draft:
                 return None
+            doubts += [{"why": "a later round discusses the attribute", "date": d[:10], "text": t}
+                       for d, t in newer[:2]]
+    if draft:
+        hit["doubts"] = doubts
     return hit
 
 

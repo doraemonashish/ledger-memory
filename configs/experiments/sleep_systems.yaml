@@ -8,8 +8,12 @@
 #   LS          Ledger Sleeps: adapter, slot timelines, vetoed links, and the graph answering
 #               plain lookups, dated values and short chains itself (fast path). Thresholds
 #               from the build sets with e5 (results/sleep_calibration/e5-small-v2.md),
-#               certified by Learn-then-Test: error under 10% with 95% confidence (36
-#               answers, none wrong).
+#               certified by Learn-then-Test: error under 10% with 95% confidence (34
+#               answers, none wrong); beliefs the sleep's audit contests never answer alone.
+#   LS-spec     LS with speculative answering: a lookup the fast path declines (a looser
+#               match, or a doubt from the audit or a later round) is drafted by the graph
+#               and accepted or rejected by the reader on a short prompt; rejected, it reads.
+#               Its context is LS's, so context-only runs leave it out (answering_only)
 #   LS-noA      LS without the adapter (graph, exam and read path only)
 #   LS-hard     LS whose adapter has no graph counterfactuals (retrieval hard negatives only)
 #   LS-ict      LS whose adapter learns from inverse-cloze pairs only (no fact tests)
@@ -24,6 +28,7 @@ systems:
   - {name: L+,   type: ledger, overrides: {asof_markers: true, subject_guard: true}}
   - {name: L+A,  type: ledger, sleep: {proj: main}, overrides: {asof_markers: true, subject_guard: true}}
   - {name: LS,   type: ledger, sleep: {proj: main}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true, fast_path: true}}
+  - {name: LS-spec, type: ledger, answering_only: true, sleep: {proj: main}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true, fast_path: true, speculate: true}}
   - {name: LS-noA,     type: ledger, sleep: {proj: noA, adapter: false}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true, fast_path: true}}
   - {name: LS-hard,    type: ledger, sleep: {proj: hard, negatives: hard}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true, fast_path: true}}
   - {name: LS-ict,     type: ledger, sleep: {proj: ict, negatives: ict}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true, fast_path: true}}

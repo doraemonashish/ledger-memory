@@ -1321,3 +1321,40 @@ Clopper-Pearson, 95%). It answers four fewer questions than the uncertified 0.80
 of 12 instead of 8); those go to the reader. An earlier version split the 5% across four
 sequences, one per slot tau, and certified nothing; it was changed before any result was
 used, and the order of the single sequence was fixed when it was written.
+
+**Dreaming audit (14 Nov).** After maintenance the sleep checks each current one-value
+belief of the user against the raw turns, with no model call. Support: the turns it cites
+name at least half of its value's words. No later change: no user sentence dated after it
+names the attribute without the value, either with most of the key's words (the check the
+fast path already made on the ten best keyword-matched rounds, now over every user turn)
+or with one of the attribute's own words and another name ("I moved my yoga membership
+over to Tidewater Yoga" against a yoga studio slot whose value is Lantern Yoga);
+questions, hedges, sentences about someone else or addressed to the user, and possessive
+names ("Priya's app") do not count. A belief that fails is unsupported or contested from
+that date, and the fast path does not answer from it alone (a contested belief still
+answers for an earlier date). The first version, with the key-word share only, contested 9
+slots and blocked nothing; the named-change rule does the work. Development (whole stress
+set, 168 questions, no model, certified setting): 99 answered, 94 right, 2 wrong, 3
+undecided, against 103, 95, 5 and 3 without it. The three wrong answers it blocks are all
+stale: two updates the extractor never recorded ("Biscuit has a new vet clinic, Maple
+Court Vets") and one filed in another slot ("I'm consulting for Brightwater Foods again");
+the right answer it costs is a lookalike. Build sets: the same setting is certified (slot
+0.92, fast 0.88), 34 answers instead of 36 (an injected and a two-hop question go to the
+reader), none wrong, p = 0.028, error bound 8.4%. The two wrong answers left are the same
+two-hop question in two histories (the thesis advisor's building), a chain the graph
+follows to the wrong office. The audit also cleans the exam: a slot whose cited turns do
+not name its value gets no test, and the turn that contests a slot joins its evidence (the
+plan dropped contested slots from training; their turns still answer the slot's question,
+the test only lacked the newest one).
+
+**Speculative answering (14 Nov; measured on the next development run).** When the
+certified fast path declines a lookup but the graph can still draft one (similarity down
+to the fast tau less 0.04, or a doubt from the audit or a later round), system LS-spec
+asks the reader to accept or reject the draft on a short prompt: the question, the draft,
+the turns it cites and the turns or rounds behind each doubt, a few hundred tokens
+instead of the 8,000-token read. Accepted, the draft is the answer; rejected, the full
+read runs as in LS. Certified answers never reach the reader and questions with no draft
+get the full read, so LS-spec differs from LS only on drafts. On development with no
+model there are 12 such drafts: 3 right, 9 wrong, and every wrong one carries a doubt
+with the sentence that replaced it, which is what the reader is shown. Kept only if it is
+at least as accurate as LS on the development end-to-end run, with fewer reader seconds.

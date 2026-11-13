@@ -123,6 +123,8 @@ def load_config(path: str, _top: bool = True) -> dict:
         if cfg.get("systems_only"):
             keep = set(cfg["systems_only"])
             cfg["systems"] = [s for s in cfg["systems"] if s["name"] in keep]
+        if cfg.get("context_only"):               # same context as another system
+            cfg["systems"] = [s for s in cfg["systems"] if not s.get("answering_only")]
     if _top and cfg.get("ledger_file"):
         # Ledger defaults decided by scripts/keep_plan.py on dev; explicit `ledger:` keys win.
         kp = Path(path).parent / cfg["ledger_file"]

@@ -44,6 +44,7 @@ class SleepSpec:
     min_held_out: int = 10           # fewer held-out tests than this: the gate cannot judge,
                                      # so it rejects
     raw: bool = True                 # also re-read the user's turns (graph.raw_statements)
+    audit: bool = True               # check each belief against the conversation (graph.audit)
     min_rounds: int = 50             # a shorter history fits the context almost whole:
                                      # no adapter is trained
     tau: float | None = None         # None: the embedding model's default (graph.TAUS)
@@ -92,8 +93,18 @@ def build(store: Store, ns: str, embedder, spec: SleepSpec) -> dict:
         rows += raw
         turn_text = {**raw_text, **turn_text}
     cfg = G.GraphConfig.for_embedder(embedder.name, spec.tau, spec.veto_tau)
-    return G.build_graph(rows, turn_text, lambda keys: embedder.embed(keys),
-                         cfg, embedder_name=embedder.name)
+    graph = G.build_graph(rows, turn_text, lambda keys: embedder.embed(keys),
+                          cfg, embedder_name=embedder.name)
+    if spec.audit:
+        G.audit(graph, _user_turns(store, ns))
+    return graph
+
+
+def _user_turns(store: Store, ns: str) -> list[dict]:
+    q = ("SELECT t.tid, t.content, COALESCE(t.ts, s.started_at) AS ts FROM turns t "
+         "JOIN sessions s ON s.ns = t.ns AND s.sid = t.sid WHERE t.ns = ? AND t.role = 'user'")
+    return [{"tid": r["tid"], "text": r["content"], "date": r["ts"] or ""}
+            for r in store.db.execute(q, (ns,))]
 
 
 def proj_key(proj: str, embedder_name: str) -> str:
@@ -105,7 +116,7 @@ def proj_key(proj: str, embedder_name: str) -> str:
 # Bumped whenever a change to the graph, the exam or the training changes what a sleep
 # produces: a store that slept under an older version sleeps again, and systems that sleep
 # get a new config hash (memeval.run), so their answers are not reused.
-SLEEP_VERSION = 5
+SLEEP_VERSION = 6
 
 
 def needs_sleep(store: Store, ns: str, proj: str, embedder_name: str) -> bool:

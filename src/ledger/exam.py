@@ -54,7 +54,9 @@ def make_tests(graph: dict, key_vecs: dict[str, np.ndarray] | None = None,
       source: a value for the same attribute claimed by pasted content or the assistant,
       modality: for a plan, the reported event; for a state, a plan about the same thing.
     key_vecs (slot id -> key vector) finds look-alike slots; without it, only source
-    negatives are used."""
+    negatives are used. The sleep's audit (graph.audit) cleans the tests: a slot whose cited
+    turns do not name its value has no test, and the turn that contests a slot's value is
+    evidence for its question too."""
     slots = graph["slots"]
     sids = sorted(slots)
     tests: list[Test] = []
@@ -76,7 +78,8 @@ def make_tests(graph: dict, key_vecs: dict[str, np.ndarray] | None = None,
                    for t in v["src"]]
         live = [v for v in s["versions"]
                 if v["status"] not in ("outside-claim", "other-person", "repeat")]
-        if not live:
+        audit = s.get("audit") or {}
+        if not live or audit.get("verdict") == "unsupported":
             continue
         neg, axes = [], []
         for axis, turns in look:
@@ -85,7 +88,8 @@ def make_tests(graph: dict, key_vecs: dict[str, np.ndarray] | None = None,
         if outside:
             neg += outside
             axes += ["source"] * len(outside)
-        pos = list(dict.fromkeys(t for v in live for t in v["src"]))
+        pos = list(dict.fromkeys([t for v in live for t in v["src"]]
+                                 + ([audit["turn"]] if audit.get("turn") else [])))
         keep = [(t, a) for t, a in zip(neg, axes) if t not in set(pos)]
         tests.append(Test(tid=live[0]["fid"], query=s["question"], pos_turns=pos, slot=sid,
                           entity=s["entity"], status="current",

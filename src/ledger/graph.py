@@ -36,7 +36,7 @@ import numpy as np
 
 from .subjects import RELATIONS, fact_subject
 
-GRAPH_VERSION = 9
+GRAPH_VERSION = 10
 BLANK = "___"
 
 # A value is what follows the last of these words, or the last number or capitalised span.
@@ -1452,3 +1452,79 @@ def _maintain(slots: dict, rows: list[dict]) -> int:
         if targets:
             spent |= set(e["src"])
     return closed
+
+
+# ---- dreaming: the sleep audits its own beliefs -----------------------------------------
+# Verbs and fillers of a key ("The user left their old yoga studio and signed up at ___"):
+# what is left ("yoga", "studio") names the attribute itself.
+_CHANGE_FILLER = {"left", "leave", "joined", "join", "signed", "sign", "changed", "change",
+                  "moved", "move", "started", "start", "switched", "switch", "goes", "go",
+                  "went", "old", "new", "again", "up", "over", "uses", "use", "used", "got",
+                  "takes", "take", "took", "attends", "attend", "registered", "member",
+                  "his", "her", "its", "who", "which", "where", "what", "not", "one", "own"}
+_NAME = re.compile(r"(?<![.!?:]\s)(?<!^)\b[A-Z][a-z][\w'-]*(?:\s+(?:of\s+|the\s+)?[A-Z][\w'-]+)*")
+
+
+def audit(graph: dict, turns: list[dict], share: float = 0.75, names: bool = True) -> dict:
+    """Check every current one-value belief of the user against the raw conversation, the
+    way the graph would answer it ("which X now?"), with no model call:
+      support: the turns the belief cites name at least half of its value's words (the
+               extractor did not invent it; a missing citation is not counted against it);
+      no later change: no user sentence dated after it names the same attribute with
+               another value, or without this one: most of the key's words without the
+               value, or (names) one of the attribute's own words and another name
+               ("I moved my yoga membership over to Tidewater Yoga" against a slot whose
+               value is Lantern Yoga). A question, a hedge, someone else's or a sentence
+               addressed to the user does not count.
+    Each slot gets audit = {verdict: audited | unsupported | contested, since?, turn?}. The
+    fast path answers only from audited beliefs (a contested one still answers for a date
+    before the contesting sentence). turns: the user's turns, {tid, text, date}."""
+    text_of = {t["tid"]: t["text"] or "" for t in turns}
+    later = sorted(((t["date"] or "")[:10], t["tid"], t["text"] or "") for t in turns)
+    counts = {"audited": 0, "unsupported": 0, "contested": 0}
+    for sl in graph.get("slots", {}).values():
+        if sl.get("entity") != "user" or not sl.get("functional") or sl.get("current") is None:
+            continue
+        cur = next((v for v in sl["versions"] if v["fid"] == sl["current"]), None)
+        if cur is None or not cur.get("value"):
+            continue
+        val = norm_value(cur["value"])
+        cited = " ".join(text_of.get(t, "") for t in cur["src"]).lower()
+        vw = [w for w in re.findall(r"[a-z0-9']+", val) if len(w) > 2 and w not in _KEY_STOP]
+        cw = re.findall(r"[a-z0-9']+", cited)
+        if vw and cited and sum(1 for w in vw if any(_kin(w, c) for c in cw)) * 2 < len(vw):
+            sl["audit"] = {"verdict": "unsupported"}
+            counts["unsupported"] += 1
+            continue
+        since = (cur.get("date") or "")[:10]
+        key = sl["key"].replace(BLANK, " ")
+        words = {w for w in re.findall(r"[a-z0-9']+", key.lower())
+                 if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
+        own = {re.sub(r"'s$", "", w) for w in words} - _CHANGE_FILLER - FRAME_WORDS
+        in_key = {n.lower() for n in _NAME.findall(key)}
+        verdict = {"verdict": "audited"}
+        for day, tid, text in later:
+            if not day or day <= since or tid in cur["src"]:
+                continue
+            hit = None
+            for sent in _SENT.split(text):
+                low = sent.lower()
+                if (sent.rstrip().endswith("?") or _OTHER_OWNER.search(sent)
+                        or _SECOND.search(sent) or _HEDGE.search(sent) or val in norm_value(sent)):
+                    continue
+                if len(words) >= 2 and sum(1 for w in words if w in low) / len(words) >= share:
+                    hit = sent
+                elif names and own and any(re.search(rf"\b{re.escape(w)}", low) for w in own):
+                    other = [n for n in _NAME.findall(sent.strip()) if n.lower() not in in_key
+                             and not n.endswith("'s")]       # "Priya's app": an owner
+                    if other:
+                        hit = sent
+                if hit:
+                    break
+            if hit:
+                verdict = {"verdict": "contested", "since": day, "turn": tid}
+                break
+        sl["audit"] = verdict
+        counts[verdict["verdict"]] += 1
+    graph.setdefault("stats", {}).update({f"audit_{k}": v for k, v in counts.items()})
+    return counts

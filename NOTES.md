@@ -471,3 +471,11 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   most; best-fit only, plus no reuse of a re-read copy, fixed the rest. The Spanish tutor
   needed roles: the withdrawal had closed "Spanish lessons", and the tutor rests on those.
 - The certificate costs a little coverage: the certified threshold is 0.88, not 0.80.
+- The audit's first version (share of key words, the fast path's newer-mention rule over
+  every user turn) contested 9 slots and blocked no wrong answer: the stale values were
+  either never extracted or filed under a key with different words. "One of the
+  attribute's own words plus another name" caught all three chain and correction wrong
+  answers on development, at one lookalike answer; value words that the key repeats
+  ("yoga" in "Lantern Yoga") must stay attribute words, or the yoga slot is never checked.
+- Speculative answering added as LS-spec (graph drafts, reader accepts or rejects). It
+  needs the local model, so it is measured on the morning development run.

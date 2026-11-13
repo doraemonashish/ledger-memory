@@ -12,5 +12,5 @@ name_with_embedder: true
 question_workers: 1
 extract_workers: 1
 systems_from: sleep_systems.yaml
-systems_only: [B4, L+, LS]
+systems_only: [B4, L+, LS, LS-spec]
 reference: L+

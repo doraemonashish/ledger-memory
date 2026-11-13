@@ -706,3 +706,78 @@ def test_a_fact_ends_when_what_it_rests_on_ends():
     swim = next(s for s in g["slots"].values() if "swim" in s["key"])
     assert swim.get("current") is not None                     # "Spanish lessons" only
     assert g["stats"]["ended"] == 1      # the tutor was already ended by the withdrawal itself
+
+
+def test_the_audit_checks_each_current_belief_against_the_raw_turns():
+    def slot(key, value, src, day):
+        return {"entity": "user", "functional": True, "current": "f-" + value, "key": key,
+                "versions": [{"fid": "f-" + value, "value": value, "src": src, "date": day,
+                              "status": "current"}]}
+    g = {"slots": {
+        "a": slot("The user's property manager for their flat is ___", "Daniel Okafor",
+                  ["s1:t0"], "2023-03-02"),
+        "b": slot("The user's piano teacher is ___", "Mrs. Ito", ["s1:t2"], "2023-03-02"),
+        "c": slot("The user's swimming coach at the club is ___", "Ravi", ["s1:t4"], "2023-03-02"),
+        "d": slot("The user's book club meets at ___", "Hollis Library", ["s1:t6"], "2023-03-02"),
+        "e": slot("The user left their old yoga studio and signed up at ___", "Lantern Yoga",
+                  ["s1:t8"], "2023-03-02")}}
+    turns = [{"tid": "s1:t0", "date": "2023-03-02", "text": "Daniel Okafor manages our flat."},
+             {"tid": "s1:t2", "date": "2023-03-02", "text": "I just started piano lessons."},
+             {"tid": "s1:t4", "date": "2023-03-02", "text": "Ravi coaches me at the swim club."},
+             {"tid": "s1:t6", "date": "2023-03-02", "text": "We meet at Hollis Library."},
+             {"tid": "s1:t8", "date": "2023-03-02", "text": "I signed up at Lantern Yoga."},
+             {"tid": "s3:t0", "date": "2023-04-01", "text": "Did yoga at home with Priya's app."},
+             {"tid": "s2:t0", "date": "2023-05-10",
+              "text": "Big news. Our property manager for the flat is someone new since May."},
+             {"tid": "s2:t2", "date": "2023-05-10",
+              "text": "Would a new swimming coach at the club be better?"},
+             {"tid": "s4:t0", "date": "2023-06-01",
+              "text": "Quick update. I moved my yoga membership over to Tidewater Yoga."}]
+    counts = G.audit(g, turns)
+    verdict = {k: s["audit"]["verdict"] for k, s in g["slots"].items()}
+    assert verdict == {"a": "contested", "b": "unsupported", "c": "audited", "d": "audited",
+                       "e": "contested"}
+    assert g["slots"]["a"]["audit"]["since"] == "2023-05-10"          # still true before then
+    assert g["slots"]["e"]["audit"]["turn"] == "s4:t0"   # yoga and another name, not Priya's
+    assert counts == {"audited": 2, "unsupported": 1, "contested": 2}
+    for sl in g["slots"].values():
+        sl.update(question="?", family="state")
+    exam = {t.slot: t for t in make_tests(g)}
+    assert "b" not in exam                                  # unsupported: no test
+    assert exam["e"].pos_turns == ["s1:t8", "s4:t0"]       # the contesting turn is evidence
+
+
+def test_speculation_lets_the_reader_accept_or_reject_a_graph_draft(stub_ledger, demo_sessions,
+                                                                      monkeypatch):
+    import time
+
+    import ledger.memory as M
+    from ledger.types import Usage
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    tid = sorted(store.turns_by_id("asha", ["s2:t0", "s2:t2"]))[0]
+    calls = []
+
+    def fake(store_, ns, graph, q, qd, qv, eq, tau, margin, draft=False):
+        calls.append((round(tau, 2), draft))
+        if not draft:
+            return None                                  # the certified setting declines
+        return {"value": "Bengaluru", "surface": "Bengaluru", "statement": "moved", "src": [tid],
+                "date": "2026-11-20", "asof": None, "path": [], "sim": 0.85, "margin": 0.1,
+                "doubts": list(doubts)}
+    monkeypatch.setattr(M, "graph_answer", fake)
+    cfg = replace(led.cfg, fast_tau=0.9, speculate=True)
+    doubts = []
+    ans, note = led._fast_answer("asha", {}, "Where do I live now?", "2026-12-01", None, cfg,
+                                 Usage(), time.time())
+    assert calls == [(0.9, False), (0.86, True)]
+    assert ans.text.startswith("Bengaluru") and note["verdict"] == "accept"
+    assert ans.debug["speculation"]["draft"] == "Bengaluru"
+    doubts = [{"why": "a later round discusses the attribute", "date": "2026-11-25",
+               "text": "I might move again."}]
+    ans, note = led._fast_answer("asha", {}, "Where do I live now?", "2026-12-01", None, cfg,
+                                 Usage(), time.time())
+    assert ans is None and note["verdict"] == "reject"         # the full read answers
+    off, _ = led._fast_answer("asha", {}, "Where do I live now?", "2026-12-01", None,
+                              replace(cfg, speculate=False), Usage(), time.time())
+    assert off is None and calls[-1] == (0.9, False)

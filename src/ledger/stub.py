@@ -38,6 +38,8 @@ def respond(tag: str, messages: list[dict], schema: dict | None, inp: Any) -> An
         return _read(inp)
     if tag in ("verify", "verify_repair"):
         return _verify(inp)
+    if tag == "speculate":          # accept a graph draft only when nothing doubts it
+        return {"verdict": "reject" if inp.get("doubts") else "accept"}
     if tag == "rewrite":
         claims = inp.get("claims", [])
         return {"answer": " ".join(claims) or "I don't have enough information.",

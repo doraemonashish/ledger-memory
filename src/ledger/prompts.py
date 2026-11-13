@@ -297,6 +297,21 @@ VERIFY_SCHEMA = {
     "required": ["verdicts"],
 }
 
+SPECULATE_SYSTEM = "You check a proposed answer against quoted conversation turns."
+
+SPECULATE_INSTRUCTIONS = """A memory index proposed an answer to the question from the turns
+it cites. Other turns are quoted because they might contradict it. Decide:
+- accept: the cited turns state the proposed answer, and no quoted turn dated later
+  replaces, ends or contradicts it for the date the question asks about.
+- reject: anything else (the turns do not state it, a later turn changes it, or the
+  question asks for something the proposed answer does not give)."""
+
+SPECULATE_SCHEMA = {
+    "type": "object",
+    "properties": {"verdict": {"type": "string", "enum": ["accept", "reject"]}},
+    "required": ["verdict"],
+}
+
 REWRITE_SYSTEM = "You write the final answer from verified claims only."
 
 REWRITE_INSTRUCTIONS = """Write the final answer to the question using only the verified
