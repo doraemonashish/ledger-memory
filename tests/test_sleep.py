@@ -580,3 +580,23 @@ def test_cli_sleep_graph_exam_and_ask(tmp_path, monkeypatch):
     a = r.invoke(app, ["ask", "Where do I live?", "--user", "asha", "--profile", "stub",
                        "--sleep", "--json"])
     assert a.exit_code == 0 and json.loads(a.output)["debug"]["sleep_no"] == 1
+
+
+def test_only_a_small_slot_the_question_is_about_is_a_timeline():
+    from ledger.memory import _timeline_fits
+
+    def slot(key, values, functional=True):
+        return {"key": key, "functional": functional,
+                "versions": [{"value": v, "date": f"2023-05-{i + 10:02d}", "status": "replaced"}
+                             for i, v in enumerate(values)]}
+    cowork = slot("The user has started working from a coworking space called ___",
+                  ["Kiln Works", "Paper Mill Commons", "home"])
+    assert _timeline_fits(cowork, "Which coworking space do I work from now?", None)
+    assert not _timeline_fits(cowork, "Where did I buy my bike?", None)
+    assert not _timeline_fits(cowork, "Which coworking space do I work from now?", "2023-05-10")
+    merged = slot("The user is interested in ___", [f"topic {i}" for i in range(14)])
+    assert not _timeline_fits(merged, "What am I interested in investing in?", None)
+    frame = slot("The user is interested in ___", ["art", "film"])
+    assert not _timeline_fits(frame, "What am I interested in?", None)     # frame words only
+    assert not _timeline_fits(slot("The user's gym is ___", ["A", "B"], functional=False),
+                              "Which gym do I go to?", None)

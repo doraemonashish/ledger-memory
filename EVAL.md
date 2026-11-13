@@ -1243,3 +1243,19 @@ The adapter gate on development histories: kept for 75% of BEAM histories (held-
 On stress and LongMemEval the kept adapters raised the exam but not real retrieval (L+A MRR
 -0.017 and -0.013 against L+, not significant): the exam's questions come from the graph's
 own keys and are easier than users' questions.
+
+`sleep_dev_beam_parts` (e5, after the veto change): against L+, evidence sessions LS-veto
++0.1, LS-tl -1.1, LS-noA -1.8 (none significant; LS-noA was -7.4 before the change), so the
+veto had been the cost. What remained came from timelines on instruction-following questions
+(55.2% of evidence turns in context for L+, 42.7% with timelines). `scripts/context_diff.py`
+showed why: 116 of 170 timeline lines held ten or more "versions" (median about 310 tokens,
+at most 1,800), such as "The user's name is … → 46 → drafting the will → East Janethaven →
+Crystal". Slots are joined by cloze-key similarity one link at a time, and generic frames
+("The user is interested in ___", "The assistant explained ___") are nearly identical
+whatever the topic, so they chain into one slot: 171 facts in one BEAM history, 14 in a
+stress history. The graph's own answers decline such slots (97% precision on the build
+sets), but timelines showed them to the reader. A timeline is now shown only for a one-value
+slot of two to six versions whose key shares a word with the question beyond its frame;
+every other fact is shown on its own line. Building slots that cannot chain (each new key
+close to the whole slot, not to one member) is the better fix, but it changes every sleep;
+it is left for after this round.

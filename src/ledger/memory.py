@@ -65,7 +65,7 @@ def _terms(s: str) -> set[str]:
 
 # Bumped when the way a sleep's graph is read at answer time changes (timelines, vetoes, fast
 # path): systems that sleep get new hashes, so runs answer again, without sleeping again.
-GRAPH_READ_VERSION = 2
+GRAPH_READ_VERSION = 3
 
 
 @dataclass
@@ -547,7 +547,7 @@ class Ledger:
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
                 ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref,
-                asof_day=asof_day, graph=graph, pairs=veto_pairs)
+                asof_day=asof_day, graph=graph, pairs=veto_pairs, question=question)
         sessions = self.store.session_map(ns)
         raw_units = []
         for rid in order[:k_r * 2]:
@@ -612,7 +612,7 @@ class Ledger:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
                         int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref,
-                        asof_day=asof_day, graph=graph, pairs=veto_pairs)
+                        asof_day=asof_day, graph=graph, pairs=veto_pairs, question=question)
                 packed, caps = pack_units(units2, max(0, budget - mtok2), focus=focus)
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
                                                                              ref_date=ref,
@@ -683,7 +683,8 @@ class Ledger:
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
                          cutoff: str | None = None, exclude: set | None = None,
                          ref_date: str | None = None, asof_day: str | None = None,
-                         graph: dict | None = None, pairs: dict | None = None):
+                         graph: dict | None = None, pairs: dict | None = None,
+                         question: str = ""):
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
@@ -736,7 +737,7 @@ class Ledger:
                 if slot_id in shown_slots:
                     continue
                 slot = graph["slots"][slot_id]
-                if len(slot["versions"]) > 1 and slot.get("functional", True):
+                if _timeline_fits(slot, question, cutoff):
                     shown_slots.add(slot_id)
                     line, ids = _timeline_line(slot, cutoff, asof_day)
                     cost = count_tokens(line)
@@ -829,6 +830,30 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
             if newer_mention(step["key"], step["value"], step["date"], rows):
                 return None
     return hit
+
+
+# Words of a key's frame rather than of its attribute ("The user is interested in ___").
+_FRAME_WORDS = {"interested", "interest", "looking", "look", "want", "wants", "plan", "plans",
+                "considering", "consider", "think", "thinks", "explained", "explain",
+                "suggested", "suggest", "provided", "provide", "mentioned", "mention", "asked",
+                "ask", "stated", "state", "recommended", "recommend", "gave", "give", "listed"}
+MAX_TIMELINE_VERSIONS = 6
+
+
+def _timeline_fits(slot: dict, question: str, cutoff: str | None) -> bool:
+    """A slot is shown as a timeline only when it reads as one attribute that the question
+    is about: a one-value slot of two to six versions whose key shares a word with the
+    question beyond its frame. Larger slots are keys that look alike, not one attribute
+    changing ("The user is interested in ___"), and their facts are shown one by one."""
+    from .graph import _stem, _words
+    if not slot.get("functional"):
+        return False
+    vs = [v for v in slot["versions"] if v["status"] != "repeat"
+          and (not cutoff or v["date"] <= cutoff)]
+    if not 2 <= len(vs) <= MAX_TIMELINE_VERSIONS:
+        return False
+    key = _words(slot["key"].replace("___", " ")) - {_stem(w) for w in _FRAME_WORDS}
+    return bool(key & _words(question))
 
 
 def _timeline_line(slot: dict, cutoff: str | None, asof_day: str | None) -> tuple[str, list[str]]:

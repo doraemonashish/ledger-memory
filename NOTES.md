@@ -438,3 +438,11 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   remove the label and keep the pair. Running timelines and vetoes separately to check.
 - The exam's held-out MRR rises when an adapter is kept, but real retrieval MRR does not move
   on stress or LongMemEval. The exam is too easy; its gains are not evidence of usefulness.
+
+- Parts run: the veto change brought LS-noA from -7.4 to -1.8 sessions. The rest was
+  timelines, and the diff showed they were mostly junk: slots of dozens of facts chained by
+  similar generic keys. The fast path never trusted them, the timelines did. Timelines now
+  need a small one-value slot the question is about. The real fix is in slot building
+  (no single-link chaining); needs every store to sleep again, so later.
+- The e2e run with Ollama: about four minutes per reader call (8-9k tokens of prompt), so
+  the 50 questions take most of a night. LS answers from the graph take no time.
