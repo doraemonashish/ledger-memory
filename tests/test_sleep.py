@@ -309,7 +309,10 @@ def test_sleep_state_per_user_projection_and_model(stub_ledger, demo_sessions):
     sleepmod.SLEEP_VERSION = old_version + 1           # newer code: everyone sleeps again
     try:
         assert sleepmod.needs_sleep(store, "asha", "p", emb)
+        sleepmod._STATE.clear()
+        assert load_state(store, "asha", "p", emb).adapter is None   # old adapters retire
     finally:
+        sleepmod._STATE.clear()
         sleepmod.SLEEP_VERSION = old_version
     store.forget("asha")
     assert not store.sleeps("asha", proj_key("p", emb))

@@ -1144,6 +1144,27 @@ trained adapter lowered held-out MRR (0.737 to between 0.61 and 0.68) and the ga
 each one; the cause was the exam (one test per version, one question with several answers)
 and in-batch negatives taken from the same long rounds, both fixed above. On the BEAM build
 conversation the full adapter gained 0.002 held-out MRR but broke two passing tests and was
-rejected; the variant without graph negatives gained 0.006 and was kept. These runs are
-repeated with the fixed code (`SLEEP_VERSION` 2) before any development run.
+rejected; the variant without graph negatives gained 0.006 and was kept.
+
+Repeated with the fixed code (`SLEEP_VERSION` 2):
+
+- Calibration: on FactConsolidation the fast path would have answered 37-42% of questions
+  at 48-55% precision (missed newer facts, multi-hop questions); on the stress build it
+  fired on 3 of 42 (2 right, 1 the rule cannot score). Off.
+- Stress build (42 questions, context only): the 8k context already holds the evidence for
+  every system (98.8-100% of evidence turns), so these sets cannot show a difference in
+  context, only in rank. MRR: LS 0.532 against L+ 0.518 (+0.014, 95% interval -0.010 to
+  +0.044, 5 questions better, 5 worse); B4+A 0.631 against B4 0.634. The sleeps' own exam:
+  held-out MRR 0.853 to 0.858 for the full adapter, kept on fewer than half the histories.
+- BEAM build (one conversation, 18 questions with evidence): the full adapter lost 0.005
+  held-out MRR and broke three tests: rejected. LS-noA (graph read path, no adapter) holds
+  76.5% of evidence turns against L+'s 75.4% (one question).
+- FactConsolidation build: 100% of evidence in context for every system; no adapter
+  trained (14 rounds).
+- Found here: a run resumed under new sleep code still used adapters kept by the old code
+  (LS-hard and LS-ungated above). Old adapters now retire with their version.
+
+So far: no harm and no measurable gain from the adapter on the build sets. The development
+sets have more room (LongMemEval dev2 and BEAM test, where evidence is missed), and the
+graph's read path (timelines, someone else's values marked) can only show end to end.
 

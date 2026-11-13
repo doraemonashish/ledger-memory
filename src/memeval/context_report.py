@@ -141,6 +141,9 @@ def sleep_summary(run_dir: Path) -> tuple[list[str], dict]:
     reps = read_jsonl(Path(run_dir) / "sleep.jsonl")
     if not reps:
         return [], {}
+    # A run resumed under newer sleep code has sleeps of both versions: report the newest.
+    newest = max(r.get("version", 1) for r in reps)
+    reps = [r for r in reps if r.get("version", 1) == newest]
     md = ["## Sleep", "",
           "| Projection | Sleeps | Slots | One-value slots | Updates | Corrections | "
           "Outside claims | Said of someone else | Unresolved | Vetoed links | Tests | "

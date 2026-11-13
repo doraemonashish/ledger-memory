@@ -237,7 +237,7 @@ _STATE_LOCK = threading.Lock()
 
 def load_state(store: Store, ns: str, proj: str, embedder_name: str) -> SleepState:
     """The latest graph and the latest kept adapter of a projection for one embedding model
-    (cached per sleep)."""
+    (cached per sleep). An adapter kept by older sleep code (SLEEP_VERSION) is not used."""
     pk = proj_key(proj, embedder_name)
     rows = store.sleeps(ns, pk)
     if not rows:
@@ -247,7 +247,11 @@ def load_state(store: Store, ns: str, proj: str, embedder_name: str) -> SleepSta
         if key in _STATE:
             return _STATE[key]
     g = store.sleep_blob(ns, pk, "graph", committed_only=False)
-    a = store.sleep_blob(ns, pk, "adapter", committed_only=True)
+    a = None
+    for row in reversed(rows):           # the latest adapter kept under this sleep code
+        if row["committed"] and json.loads(row["report"]).get("version", 1) == SLEEP_VERSION:
+            a = store.sleep_blob(ns, pk, "adapter", sleep_no=row["sleep_no"])
+            break
     st = SleepState(G.loads(g) if g else None, Adapter.loads(a) if a else None,
                     rows[-1]["sleep_no"])
     with _STATE_LOCK:
