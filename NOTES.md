@@ -426,3 +426,15 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 - Both chosen thresholds sit at the edge of the grid (slot 0.92 highest, fast 0.80 lowest).
   Left as is: the grid was set before the run, and widening it now would be tuning on 102
   questions.
+
+## 2026-11-13 (night)
+
+- Context-only dev runs: everything is at or near 100% evidence except BEAM. On BEAM LS lost
+  6.5 points of evidence sessions to L+, and LS-noA lost as much, so it is the graph read
+  path, not the adapter.
+- Suspect: a vetoed link removes the chain expansion that used to show both facts. The
+  extractor's wrong links often join two things the question needs (two instructions, two
+  preferences); L+ shows both because it believes one replaced the other. Fixed the veto to
+  remove the label and keep the pair. Running timelines and vetoes separately to check.
+- The exam's held-out MRR rises when an adapter is kept, but real retrieval MRR does not move
+  on stress or LongMemEval. The exam is too easy; its gains are not evidence of usefulness.

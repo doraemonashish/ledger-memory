@@ -1223,3 +1223,23 @@ of its words (at least two), together with what the same message said alongside 
 the hash stand-in that question is now declined and nothing else changed (stress 25
 answered, 24 right; the wrong one, the vet chain, was right with e5). The LS systems run
 with the fast path at this setting.
+
+**Development runs, context only** (e5, 13 Nov; `results/sleep_dev_*__e5`). Evidence turns
+in the 8k context, L+ against LS: stress 100.0 / 100.0 (all systems 100), LongMemEval 99.5 /
+99.5 (B4 92.9), FactConsolidation build 100 / 100; on these the sleep can only show through
+the reader, as section 15.1 expects. BEAM, the one set where retrieval is not saturated:
+L+ 71.8, LS 69.7, LS-noA 69.8, L+A 72.0, B4 66.6; evidence sessions L+ 84.7 against LS 78.3
+(-6.5 points, p = 0.006; LS-noA -7.4), mostly instruction-following and preference
+questions. The adapter alone is neutral to slightly positive (L+A MRR +0.029, p = 0.05);
+the graph read path is what costs evidence. One likely cause: a vetoed link also stopped the
+two facts being shown together, so the turn behind the other fact left the context. A veto
+now removes only "replaced" (both facts are shown, each as current), and a timeline too long
+for the remaining memory budget is skipped instead of ending the memories block.
+`sleep_dev_beam_parts` adds timelines and vetoes to L+ one at a time to confirm which part
+moved the evidence, and saves each memories block for `scripts/context_diff.py`.
+
+The adapter gate on development histories: kept for 75% of BEAM histories (held-out MRR
+0.728 to 0.762), 70% of stress, 72% of LongMemEval; the ICT-only adapter was kept for 0-37%.
+On stress and LongMemEval the kept adapters raised the exam but not real retrieval (L+A MRR
+-0.017 and -0.013 against L+, not significant): the exam's questions come from the graph's
+own keys and are easier than users' questions.

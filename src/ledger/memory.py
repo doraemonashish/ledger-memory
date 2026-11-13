@@ -63,6 +63,11 @@ def _terms(s: str) -> set[str]:
     return {w for w in _TERM.findall(s.lower()) if w not in _STOPW and len(w) > 1}
 
 
+# Bumped when the way a sleep's graph is read at answer time changes (timelines, vetoes, fast
+# path): systems that sleep get new hashes, so runs answer again, without sleeping again.
+GRAPH_READ_VERSION = 2
+
+
 @dataclass
 class LedgerConfig:
     budget: int = 8000
@@ -465,6 +470,7 @@ class Ledger:
         # ---- facts
         fscore: dict[str, float] = {}
         frows: dict = {}
+        veto_pairs: dict[str, str] = {}
         if cfg.use_facts:
             fscore = rrf(bm25_lists(self.store, ns, "facts", queries, cfg.k_facts)
                          + dense_lists(self.store, ns, "fact", emb, qvecs, cfg.k_facts))
@@ -504,6 +510,12 @@ class Ledger:
             if state is not None and state.graph and cfg.graph_vetoes:
                 vetoed = {v["fid"] for v in state.graph.get("vetoes", [])}
                 frows = {f: (_without_link(r) if f in vetoed else r) for f, r in all_facts.items()}
+                # A veto removes "replaced", not the relation: the two facts are still shown
+                # together, each as its own current statement.
+                for v in state.graph.get("vetoes", []):
+                    if v["fid"] in frows and v["superseded_by"] in frows:
+                        veto_pairs.setdefault(v["fid"], v["superseded_by"])
+                        veto_pairs.setdefault(v["superseded_by"], v["fid"])
             # Facts point back to the rounds they came from.
             t2r = {tid: rid for rid, r in all_rounds.items() for tid in json.loads(r["turn_ids"])}
             for fid, sc in sorted(fscore.items(), key=lambda x: -x[1])[:20]:
@@ -535,7 +547,7 @@ class Ledger:
         if cfg.use_facts and fscore:
             mem_text, mem_tokens, mem_src = self._render_memories(
                 ns, fscore, frows, int(budget * share), cfg, a, cutoff, ref_date=ref,
-                asof_day=asof_day, graph=graph)
+                asof_day=asof_day, graph=graph, pairs=veto_pairs)
         sessions = self.store.session_map(ns)
         raw_units = []
         for rid in order[:k_r * 2]:
@@ -565,6 +577,7 @@ class Ledger:
                           debug={"context_only": True, "ranked_units": ranked_units,
                                  "excerpt_ids": packed.turn_ids(),
                                  "memory_src_ids": sorted(mem_src),
+                                 "memory_text": mem_text,
                                  "adapter": bool(state and state.adapter),
                                  "sleep_no": state.sleep_no if state else None})
 
@@ -599,7 +612,7 @@ class Ledger:
                     mem2, mtok2, msrc2 = self._render_memories(
                         ns, {f: v for f, v in fscore.items() if f not in quoted}, frows,
                         int(budget * share), cfg, a, cutoff, exclude=quoted, ref_date=ref,
-                        asof_day=asof_day, graph=graph)
+                        asof_day=asof_day, graph=graph, pairs=veto_pairs)
                 packed, caps = pack_units(units2, max(0, budget - mtok2), focus=focus)
                 context = (mem2 + "\n\n" if mem2 else "") + render_excerpts(packed, caps,
                                                                              ref_date=ref,
@@ -670,7 +683,7 @@ class Ledger:
     def _render_memories(self, ns, fscore, frows, budget, cfg: LedgerConfig, a: dict,
                          cutoff: str | None = None, exclude: set | None = None,
                          ref_date: str | None = None, asof_day: str | None = None,
-                         graph: dict | None = None):
+                         graph: dict | None = None, pairs: dict | None = None):
         exclude = exclude or set()
         ranked = [f for f in sorted(fscore, key=lambda f: -fscore[f]) if f in frows]
         ordered: list[str] = []
@@ -707,6 +720,8 @@ class Ledger:
             elif cfg.use_supersession and (a["current_state"] or frows[fid]["superseded_by"]):
                 chain = [r["fid"] for r in self.store.fact_chain(ns, fid)
                          if r["fid"] in frows] or [fid]
+            if pairs and fid in pairs:
+                chain = chain + [pairs[fid]]
             for c in chain:
                 if c not in ordered and c not in exclude:
                     ordered.append(c)
@@ -726,7 +741,7 @@ class Ledger:
                     line, ids = _timeline_line(slot, cutoff, asof_day)
                     cost = count_tokens(line)
                     if tokens + cost > budget:
-                        break
+                        continue                  # too long to fit; shorter lines may still
                     lines.append(line)
                     tokens += cost
                     src.update(ids)

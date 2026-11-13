@@ -1,0 +1,16 @@
+# Ledger Sleeps (EVAL.md section 15), development: which part of the graph read path moves
+# evidence on BEAM. On sleep_dev_beam, LS and LS-noA held fewer evidence sessions than L+
+# (-6.5 and -7.4 points). Here each part is added to L+ alone, without an adapter:
+#   LS-tl      slot timelines only
+#   LS-veto    vetoed links only (a vetoed pair is still shown together, each as current)
+#   LS-noA     both
+# Context only ($0); memory blocks are saved with the answers for scripts/context_diff.py.
+extends: sleep_dev_beam.yaml
+name: sleep_dev_beam_parts
+systems_from: null
+reference: L+
+systems:
+  - {name: L+,      type: ledger, overrides: {asof_markers: true, subject_guard: true}}
+  - {name: LS-tl,   type: ledger, sleep: {proj: noA, adapter: false}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true}}
+  - {name: LS-veto, type: ledger, sleep: {proj: noA, adapter: false}, overrides: {asof_markers: true, subject_guard: true, graph_vetoes: true}}
+  - {name: LS-noA,  type: ledger, sleep: {proj: noA, adapter: false}, overrides: {asof_markers: true, subject_guard: true, slot_timelines: true, graph_vetoes: true}}

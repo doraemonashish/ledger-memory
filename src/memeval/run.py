@@ -233,9 +233,11 @@ def main(argv: list[str] | None = None) -> Path:
     base_hash = {"prompt_version": P.PROMPT_VERSION, "embedder": embedder.name,
                  "reader": profile.role("reader").model,
                  "extractor": profile.role("extractor").model, "ledger": ledger_hash_view(lcfg)}
+    from ledger.memory import GRAPH_READ_VERSION
     from ledger.sleep import SLEEP_VERSION
     sys_hash = {s.name: config_hash({**base_hash, "system": [type(s).__name__, s.params],
-                                     **({"sleep_version": SLEEP_VERSION}
+                                     **({"sleep_version": SLEEP_VERSION,
+                                         "read_version": GRAPH_READ_VERSION}
                                         if s.params.get("sleep") else {})})
                 for s in systems}
     (run_dir / "run.json").write_text(json.dumps({

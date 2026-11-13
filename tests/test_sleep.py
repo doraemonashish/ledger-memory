@@ -431,6 +431,24 @@ def test_answer_reads_the_sleep_state(stub_ledger, demo_sessions):
     assert a.debug["context_only"] and a.debug["adapter"] and a.debug["ranked_units"]
     b = led.answer("asha", "Where do I live?", "2026-12-01T10:00", config=cfg)
     assert b.debug["sleep_no"] == 1 and b.debug["adapter"]
+    assert "Extracted memories" in a.debug["memory_text"]          # kept for diagnosis
+
+
+def test_a_vetoed_pair_is_still_shown_together(stub_ledger, demo_sessions):
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    rows = {r["fid"]: dict(r) for r in store.facts("asha")}
+    f1, f2 = list(rows)[:2]
+    for f in (f1, f2):                                  # the vetoed link is already cut
+        rows[f]["superseded_by"] = None
+    cfg = replace(led.cfg, subject_guard=True)
+    a = {"current_state": False}
+    alone, _, _ = led._render_memories("asha", {f1: 1.0}, {f: rows[f] for f in (f1, f2)},
+                                       2000, cfg, a)
+    paired, _, src = led._render_memories("asha", {f1: 1.0}, {f: rows[f] for f in (f1, f2)},
+                                          2000, cfg, a, pairs={f1: f2, f2: f1})
+    assert rows[f2]["text"] not in alone and rows[f2]["text"] in paired
+    assert set(json.loads(rows[f2]["source_turn_ids"])) <= src
 
 
 def test_new_switches_leave_recorded_hashes_alone():
@@ -496,6 +514,18 @@ def test_context_only_run_then_answering_run(tmp_path, monkeypatch):
     assert {s["proj"] for s in sleeps} == {"main", "ungated"}
     readme = (tmp_path / "results" / "fxs__hash" / "README.md").read_text()
     assert "## Main results" in readme and "## Sleep" in readme and "MRR" in readme
+    import importlib.util
+    import shutil
+    spec = importlib.util.spec_from_file_location("context_diff",
+                                                  os.path.join(ROOT, "scripts/context_diff.py"))
+    cd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cd)
+    monkeypatch.setattr(cd, "repo_root", lambda: tmp_path)
+    (tmp_path / "tests" / "fixtures").mkdir(parents=True)
+    shutil.copy(os.path.join(ROOT, "tests/fixtures/mini_longmemeval.json"),
+                tmp_path / "tests" / "fixtures")
+    diff = cd.main(str(run_dir), ["LS"]).read_text()
+    assert "## LS" in diff and "Memories block, mean tokens" in diff
     # The same stores answer next: nothing sleeps again, and every system is judged.
     run2 = runmod.main([_fixture_cfg(tmp_path, "", name="fxs_answer")])
     assert run2.name == "fxs_answer__hash"
