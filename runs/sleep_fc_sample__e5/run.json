@@ -1,0 +1,134 @@
+{
+  "name": "sleep_fc_sample__e5",
+  "config": {
+    "dataset": "data/hard/fc.json",
+    "manifest_key": "hard_fc",
+    "subset": "data/hard_subsets.json",
+    "profile": "local_sleep",
+    "judge_role": "dev_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/fc",
+    "question_workers": 1,
+    "extract_workers": 1,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L+",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "LS",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-spec",
+        "type": "ledger",
+        "answering_only": true,
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "sleep_fc_sample__e5",
+    "split": "fc_test",
+    "scorer": "substring",
+    "groups": [
+      "hop",
+      "versions",
+      "length"
+    ],
+    "score_name": "Substring match",
+    "about": "FactConsolidation gives the system a numbered list of short facts in which later facts contradict earlier ones, then asks about the final state, in one step (single-hop) or by chaining two to four facts (multi-hop). The facts are deliberately false about the real world. Scored by the benchmark's rule: the gold answer appears in the response. `versions` is how many times the asked fact was stated (single-hop only).\n",
+    "freeze_tag": "sleep-frozen",
+    "predictions": [
+      {
+        "text": "LS at least level with hybrid retrieval",
+        "a": "LS",
+        "b": "B4",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "LS at least level with L+",
+        "a": "LS",
+        "b": "L+",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "Speculative answering costs at most 2 points",
+        "a": "LS-spec",
+        "b": "LS",
+        "op": ">=",
+        "value": -2
+      }
+    ],
+    "where": {
+      "hop": "single"
+    },
+    "existing_stores_only": true,
+    "name_with_embedder": true,
+    "systems_from": "sleep_systems.yaml",
+    "systems_only": [
+      "B4",
+      "L+",
+      "LS",
+      "LS-spec"
+    ]
+  },
+  "git_sha": "2872e52888ed680a12e71ee237e5ed6d80aa7b19",
+  "frozen": true,
+  "profile": "local_sleep",
+  "system_hashes": {
+    "B4": "ca6cf684492f",
+    "L+": "25eedcefcfba",
+    "LS": "ba48597e5d9c",
+    "LS-spec": "f0331ea5493e"
+  },
+  "n_questions": 100,
+  "started_at": 1794635623.3671865
+}

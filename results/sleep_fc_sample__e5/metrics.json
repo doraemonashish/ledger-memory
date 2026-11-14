@@ -1,0 +1,261 @@
+{
+  "B4": {
+    "n": 100,
+    "score": 0.6,
+    "ci": [
+      0.51,
+      0.7
+    ],
+    "full_credit": 0.6,
+    "abstained": 0.03,
+    "evidence_in_context": 0.9387755102040817,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.3067728080885976,
+    "cite_prec_session": 0.3276061414219309,
+    "context_tokens": 7952.75,
+    "usd": 0.0,
+    "by_rule": 1.0
+  },
+  "L+": {
+    "n": 100,
+    "score": 0.42,
+    "ci": [
+      0.33,
+      0.52
+    ],
+    "full_credit": 0.42,
+    "abstained": 0.18,
+    "evidence_in_context": 0.9591836734693877,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.4628865979381443,
+    "cite_prec_session": 0.4628865979381443,
+    "context_tokens": 7962.31,
+    "usd": 0.0,
+    "by_rule": 1.0
+  },
+  "LS": {
+    "n": 99,
+    "score": 0.7171717171717171,
+    "ci": [
+      0.6262626262626263,
+      0.8080808080808081
+    ],
+    "full_credit": 0.7171717171717171,
+    "abstained": 0.08080808080808081,
+    "evidence_in_context": 0.9690721649484536,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.7345360824742269,
+    "cite_prec_session": 0.7345360824742269,
+    "context_tokens": 4339.919191919192,
+    "usd": 0.0,
+    "by_rule": 1.0
+  },
+  "LS-spec": {
+    "n": 99,
+    "score": 0.7070707070707071,
+    "ci": [
+      0.6161616161616161,
+      0.797979797979798
+    ],
+    "full_credit": 0.7070707070707071,
+    "abstained": 0.08080808080808081,
+    "evidence_in_context": 0.9381443298969072,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.729381443298969,
+    "cite_prec_session": 0.729381443298969,
+    "context_tokens": 3937.868686868687,
+    "usd": 0.0,
+    "by_rule": 1.0
+  },
+  "paired_vs_L+": {
+    "B4": {
+      "n": 100,
+      "diff": -0.18,
+      "ci": [
+        -0.29,
+        -0.07
+      ],
+      "p": 0.0029350556433200836,
+      "higher": 8,
+      "lower": 26
+    },
+    "LS": {
+      "n": 99,
+      "diff": -0.30303030303030304,
+      "ci": [
+        -0.40404040404040403,
+        -0.20202020202020202
+      ],
+      "p": 6.938353180885315e-08,
+      "higher": 2,
+      "lower": 32
+    },
+    "LS-spec": {
+      "n": 99,
+      "diff": -0.29292929292929293,
+      "ci": [
+        -0.3939393939393939,
+        -0.1919191919191919
+      ],
+      "p": 1.3085082173347473e-07,
+      "higher": 2,
+      "lower": 31
+    }
+  },
+  "error_kinds": {
+    "B4": {
+      "stale": 29,
+      "miss": 11
+    },
+    "L+": {
+      "stale": 40,
+      "miss": 18
+    },
+    "LS": {
+      "stale": 17,
+      "miss": 11
+    },
+    "LS-spec": {
+      "stale": 18,
+      "miss": 11
+    }
+  },
+  "predictions": [
+    {
+      "text": "LS at least level with hybrid retrieval",
+      "observed": 12.121212,
+      "n": 99,
+      "held": true
+    },
+    {
+      "text": "LS at least level with L+",
+      "observed": 30.30303,
+      "n": 99,
+      "held": true
+    },
+    {
+      "text": "Speculative answering costs at most 2 points",
+      "observed": -1.010101,
+      "n": 99,
+      "held": true
+    }
+  ],
+  "by_group": {
+    "hop": {
+      "B4": {
+        "single": {
+          "n": 100,
+          "score": 0.6
+        }
+      },
+      "L+": {
+        "single": {
+          "n": 100,
+          "score": 0.42
+        }
+      },
+      "LS": {
+        "single": {
+          "n": 99,
+          "score": 0.7171717171717171
+        }
+      },
+      "LS-spec": {
+        "single": {
+          "n": 99,
+          "score": 0.7070707070707071
+        }
+      }
+    },
+    "versions": {
+      "B4": {
+        "1": {
+          "n": 35,
+          "score": 0.8857142857142857
+        },
+        "2": {
+          "n": 63,
+          "score": 0.4444444444444444
+        }
+      },
+      "L+": {
+        "1": {
+          "n": 35,
+          "score": 0.8285714285714286
+        },
+        "2": {
+          "n": 63,
+          "score": 0.1746031746031746
+        }
+      },
+      "LS": {
+        "1": {
+          "n": 34,
+          "score": 0.9705882352941176
+        },
+        "2": {
+          "n": 63,
+          "score": 0.6031746031746031
+        }
+      },
+      "LS-spec": {
+        "1": {
+          "n": 34,
+          "score": 0.9705882352941176
+        },
+        "2": {
+          "n": 63,
+          "score": 0.5873015873015873
+        }
+      }
+    },
+    "length": {
+      "B4": {
+        "32k": {
+          "n": 100,
+          "score": 0.6
+        }
+      },
+      "L+": {
+        "32k": {
+          "n": 100,
+          "score": 0.42
+        }
+      },
+      "LS": {
+        "32k": {
+          "n": 99,
+          "score": 0.7171717171717171
+        }
+      },
+      "LS-spec": {
+        "32k": {
+          "n": 99,
+          "score": 0.7070707070707071
+        }
+      }
+    },
+    "hop x versions": {
+      "B4": {
+        "single | 1": 0.8857142857142857,
+        "single | 2": 0.4444444444444444,
+        "single | None": 0.5
+      },
+      "L+": {
+        "single | 1": 0.8285714285714286,
+        "single | 2": 0.1746031746031746,
+        "single | None": 1.0
+      },
+      "LS": {
+        "single | 1": 0.9705882352941176,
+        "single | 2": 0.6031746031746031,
+        "single | None": 0.0
+      },
+      "LS-spec": {
+        "single | 1": 0.9705882352941176,
+        "single | 2": 0.5873015873015873,
+        "single | None": 0.0
+      }
+    }
+  }
+}
