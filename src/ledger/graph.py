@@ -1130,21 +1130,11 @@ def _asked(question: str) -> set[str]:
     return _words(" ".join(out))
 
 
-def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callable[[list[str]], np.ndarray],
-                asof_day: str | None, tau: float, margin: float,
-                hop_gain: float = 0.02, max_hops: int = 3) -> dict | None:
-    """A deterministic answer when the question plainly asks for one attribute's value now
-    (or on a named day) and one slot clearly matches; None otherwise.
-
-    A slot is scored by its best question form's similarity to the question plus a little
-    for the question's attribute words found in its keys (a user's slot must share one).
-    The value found is then followed while that explains the question better: "the
-    birthplace of the author of X" goes from X's author, Thomas Kyd, to the slot "Thomas
-    Kyd was born in the city of ___", each hop taken only if the joined statements are at
-    least hop_gain more similar to the question than the shorter chain. A chain that breaks
-    (no value on that day) gives no answer."""
-    if (_UNSUPPORTED_ASOF if asof_day else _UNSUPPORTED).search(question):
-        return None
+def _select_slot(graph: dict, question: str, qvec: np.ndarray,
+                 slot_vecs: Callable[[list[str]], np.ndarray]):
+    """The one-value slot a question asks about, as the fast path picks it: (slot, its
+    similarity, its lead over the next slot, the question's entity, the question's attribute
+    words, whether the question is about the user or a relative); None without candidates."""
     ent = question_entity(question, graph.get("aliases", {}), graph.get("entities", {}))
     low = question.lower()
     qwords = _words(question)
@@ -1176,6 +1166,28 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
     top = cands[int(order[0])]
     top_sim = float(raw[order[0]])
     gap = float(sims[order[0]] - sims[order[1]]) if len(order) > 1 else 1.0
+    return top, top_sim, gap, ent, qwords, personal
+
+
+def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callable[[list[str]], np.ndarray],
+                asof_day: str | None, tau: float, margin: float,
+                hop_gain: float = 0.02, max_hops: int = 3) -> dict | None:
+    """A deterministic answer when the question plainly asks for one attribute's value now
+    (or on a named day) and one slot clearly matches; None otherwise.
+
+    A slot is scored by its best question form's similarity to the question plus a little
+    for the question's attribute words found in its keys (a user's slot must share one).
+    The value found is then followed while that explains the question better: "the
+    birthplace of the author of X" goes from X's author, Thomas Kyd, to the slot "Thomas
+    Kyd was born in the city of ___", each hop taken only if the joined statements are at
+    least hop_gain more similar to the question than the shorter chain. A chain that breaks
+    (no value on that day) gives no answer."""
+    if (_UNSUPPORTED_ASOF if asof_day else _UNSUPPORTED).search(question):
+        return None
+    sel = _select_slot(graph, question, qvec, slot_vecs)
+    if sel is None:
+        return None
+    top, top_sim, gap, ent, qwords, personal = sel
     second = top_sim - gap
     if top_sim < tau or gap < margin or top["state"] == "unresolved":
         return None
@@ -1242,6 +1254,159 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
             "entity": ent, "asof": asof_day,
             "path": [{"slot": s["slot"], "key": s["key"], "value": w["value"], "fid": w["fid"],
                       "date": w["date"]} for s, w in path]}
+
+
+# ---- recall-time reconstruction (drafts the reader checks) --------------------------------
+# The sleep joins slots cautiously, so one attribute worded two ways can stay two slots ("The
+# user's book club has picked the book ___", "The user is currently reading the book ___ as
+# part of their book club"), and an update the extractor missed is only a raw sentence the
+# audit flagged. At question time the question names the attribute, so the matching slots
+# and those sentences are put on one dated line, for this question only: nothing is written
+# back. The value in force on the asked day is a draft, never an answer on its own.
+_CHANGE_CUE = re.compile(r"\b(?:moved|switched|changed|new|now|again|instead|transferred|"
+                         r"signed up|picked|chose|went with)\b", re.I)
+_TITLE = re.compile(r"\b[A-Z][\w'-]*(?:\s+(?:(?:of|in|on|at|the|and|for|de)\s+)?[A-Z][\w'-]*)*")
+_WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+_DATE_WORDS = {"january", "february", "march", "april", "may", "june", "july", "august",
+               "september", "october", "november", "december", "today", "yesterday", "now",
+               "currently", "current", "ago", "last", "week", "month", "year", "day"}
+
+
+def raw_points(slot: dict, turns: list[dict], after: str, known: set[str]) -> list[dict]:
+    """User sentences dated after `after` that change the slot's attribute to a name it does
+    not hold: one of the attribute's own words and a change ("I moved my yoga membership
+    over to Tidewater Yoga"), or two of its own words ("Biscuit has a new vet clinic, Maple
+    Court Vets"), and a name. turns: the user's turns, {tid, text, date}."""
+    _, own, in_key = _attribute_words(slot["key"])
+    pts = []
+    for t in sorted(turns, key=lambda t: (t["date"] or "")):
+        day = (t["date"] or "")[:10]
+        if not day or day <= after:
+            continue
+        for sent in _SENT.split(t["text"] or ""):
+            if not _plain_statement(sent):
+                continue
+            low = sent.lower()
+            hits = sum(1 for w in own if re.search(rf"\b{re.escape(w)}", low))
+            if not hits or (hits < 2 and not _CHANGE_CUE.search(sent)):
+                continue
+            names = [n for n in _other_names(sent, own, in_key)
+                     if norm_value(n) not in known and n.lower() not in _DATE_WORDS | _WEEKDAYS]
+            if names:
+                whole = [m for m in _TITLE.findall(sent) if names[-1] in m]
+                pts.append({"date": day, "value": max(whole, key=len) if whole else names[-1],
+                            "src": [t["tid"]], "text": sent, "raw": True})
+                break
+    return pts
+
+
+def reconstruct(graph: dict, question: str, qvec: np.ndarray,
+                slot_vecs: Callable[[list[str]], np.ndarray], asof_day: str | None,
+                turns: list[dict], tau: float, near: float = 0.05,
+                share: float = 0.5) -> dict | None:
+    """A draft from every user slot the question's attribute names, put on one dated line
+    with the raw sentences that change it (raw_points): the value in force on the asked day
+    (now: the latest), or None. A slot takes part if its key holds at least `share` of the
+    question's attribute words and its best question form is within `near` of the best
+    slot and at least `tau` similar to the question."""
+    if (_UNSUPPORTED_ASOF if asof_day else _UNSUPPORTED).search(question):
+        return None
+    ent = question_entity(question, graph.get("aliases", {}), graph.get("entities", {}))
+    if ent != "user":
+        return None
+    qwords = {w for w in _words(question) if w not in _DATE_WORDS and not w.isdigit()}
+    if not qwords:
+        return None
+    need = max(1, int(np.ceil(share * len(qwords))))
+    cands = [s for s in graph["slots"].values()
+             if s["entity"] == ent and s["family"] == "state"
+             and len(qwords & _words(s["key"])) >= need]
+    if not cands:
+        return None
+    forms = [(i, q) for i, s in enumerate(cands) for q in (s.get("questions") or [s["question"]])]
+    fsims = slot_vecs([q for _, q in forms]) @ qvec
+    sims = np.full(len(cands), -9.0)
+    for (i, _), x in zip(forms, fsims):
+        sims[i] = max(sims[i], float(x))
+    best = float(sims.max())
+    if best < tau:
+        return None
+    keep = [s for s, x in zip(cands, sims) if x >= max(tau, best - near)]
+    text_of = {t["tid"]: t["text"] or "" for t in turns}
+    filler = qwords | {"new", "old", "a", "an", "the", "their", "my", "our", "his", "her"}
+    points, known = [], set()
+    for sl in keep:
+        for v in sl["versions"]:
+            if v["status"] in ("outside-claim", "other-person", "repeat"):
+                continue
+            if v["status"] == "withdrawn":
+                points.append({"date": v["date"][:10], "value": None, "src": v["src"],
+                               "text": v["text"], "slot": sl["slot"]})
+                continue
+            value = (v["value"] or "").strip(" '\"")
+            # not a value: the attribute's own words ("a new book", "their book club")
+            if not value or set(re.findall(r"[a-z0-9']+", value.lower())) <= filler:
+                continue
+            owner = v.get("owner", "self")
+            if owner != "self":       # "The Fennel Year'": the stray quote hid it in the turn
+                owner = owner_of(value, [text_of.get(t, "") for t in v["src"]])
+            if owner != "self":
+                continue
+            points.append({"date": v["date"][:10], "value": value, "src": v["src"],
+                           "text": v["text"], "slot": sl["slot"], "fid": v["fid"]})
+            known.add(norm_value(value))
+    if not points:
+        return None
+    last = max(p["date"] for p in points)
+    seen = set()
+    for sl in keep:
+        for p in raw_points(sl, turns, last, known):
+            if (p["date"], norm_value(p["value"])) not in seen:   # one sentence, two slots
+                seen.add((p["date"], norm_value(p["value"])))
+                points.append(dict(p, slot=sl["slot"]))
+    points.sort(key=lambda p: p["date"])
+    held = [p for p in points if not asof_day or p["date"] <= asof_day]
+    if not held or held[-1]["value"] is None:
+        return None
+    pick = held[-1]
+    value = pick["value"]
+    others = [p for p in points if p is not pick]
+    return {"slot": pick["slot"], "value": value, "fid": pick.get("fid"), "src": pick["src"],
+            "surface": value, "statement": pick["text"], "date": pick["date"],
+            "sim": round(best, 4), "margin": 0.0, "entity": ent, "asof": asof_day, "path": [],
+            "kind": "reconstructed",
+            "timeline": [{"date": p["date"], "value": p["value"], "src": p["src"],
+                          "raw": bool(p.get("raw"))} for p in points],
+            "doubts": [{"why": "another point on the timeline",
+                        "date": p["date"], "text": p["text"]} for p in others]}
+
+
+def absence(graph: dict, question: str, qvec: np.ndarray,
+            slot_vecs: Callable[[list[str]], np.ndarray], tau: float,
+            margin: float) -> dict | None:
+    """A draft that something no longer holds: the question about now picks, as the fast
+    path would, a one-value slot that maintenance closed ("rests on" the flat the user moved
+    out of, or ended in its own words). None otherwise."""
+    if _UNSUPPORTED.search(question):
+        return None
+    sel = _select_slot(graph, question, qvec, slot_vecs)
+    if sel is None:
+        return None
+    top, top_sim, gap, ent, _, _ = sel
+    if top_sim < tau or gap < margin or top.get("current") is not None \
+            or top["state"] != "withdrawn" or ent != "user":
+        return None
+    end = next((v for v in reversed(top["versions"]) if v["status"] == "withdrawn"), None)
+    before = [v for v in top["versions"]
+              if v["status"] not in ("withdrawn", "outside-claim", "other-person") and v["value"]]
+    if end is None or not before:
+        return None
+    return {"slot": top["slot"], "value": "", "fid": end["fid"],
+            "src": list(end["src"]) + list(before[-1]["src"]),
+            "surface": "none now", "statement": end["text"], "date": end["date"][:10],
+            "sim": round(top_sim, 4), "margin": round(gap, 4), "entity": ent, "asof": None,
+            "path": [], "kind": "absence", "ended": before[-1]["value"],
+            "ended_by": end.get("ended_by"), "doubts": []}
 
 
 # ---- counting occasions -------------------------------------------------------------------
@@ -1491,6 +1656,34 @@ _CHANGE_FILLER = {"left", "leave", "joined", "join", "signed", "sign", "changed"
 _NAME = re.compile(r"(?<![.!?:]\s)(?<!^)\b[A-Z][a-z][\w'-]*(?:\s+(?:of\s+|the\s+)?[A-Z][\w'-]+)*")
 
 
+def _attribute_words(key: str) -> tuple[set[str], set[str], set[str]]:
+    """A key's words (most of them must recur for a sentence to be about the same
+    attribute), its own words (the attribute itself: "yoga", "studio" in "The user left
+    their old yoga studio and signed up at ___") and the names it already holds."""
+    key = key.replace(BLANK, " ")
+    words = {w for w in re.findall(r"[a-z0-9']+", key.lower())
+             if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
+    own = {re.sub(r"'s$", "", w) for w in words} - _CHANGE_FILLER - FRAME_WORDS
+    return words, own, {n.lower() for n in _NAME.findall(key)}
+
+
+def _plain_statement(sent: str) -> bool:
+    """A sentence the user states about themself: not a question, a hedge, someone else's
+    or one addressed to the assistant."""
+    return not (sent.rstrip().endswith("?") or _OTHER_OWNER.search(sent)
+                or _SECOND.search(sent) or _HEDGE.search(sent))
+
+
+def _other_names(sent: str, own: set[str], in_key: set[str]) -> list[str]:
+    """Names in a sentence that uses one of the attribute's own words, other than the
+    key's own names and owners ("Priya's app")."""
+    low = sent.lower()
+    if not own or not any(re.search(rf"\b{re.escape(w)}", low) for w in own):
+        return []
+    return [n for n in _NAME.findall(sent.strip()) if n.lower() not in in_key
+            and not n.endswith("'s")]
+
+
 def audit(graph: dict, turns: list[dict], share: float = 0.75, names: bool = True) -> dict:
     """Check every current one-value belief of the user against the raw conversation, the
     way the graph would answer it ("which X now?"), with no model call:
@@ -1518,16 +1711,12 @@ def audit(graph: dict, turns: list[dict], share: float = 0.75, names: bool = Tru
         cited = " ".join(text_of.get(t, "") for t in cur["src"]).lower()
         vw = [w for w in re.findall(r"[a-z0-9']+", val) if len(w) > 2 and w not in _KEY_STOP]
         cw = re.findall(r"[a-z0-9']+", cited)
-        key = sl["key"].replace(BLANK, " ")
-        words = {w for w in re.findall(r"[a-z0-9']+", key.lower())
-                 if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
-        own = {re.sub(r"'s$", "", w) for w in words} - _CHANGE_FILLER - FRAME_WORDS
+        words, own, in_key = _attribute_words(sl["key"])
         if vw and cited and sum(1 for w in vw if any(_kin(w, c) for c in cw)) * 2 < len(vw):
             sl["audit"] = {"verdict": "unsupported"}
             counts["unsupported"] += 1
             continue
         since = (cur.get("date") or "")[:10]
-        in_key = {n.lower() for n in _NAME.findall(key)}
         verdict = {"verdict": "audited"}
         for day, tid, text in later:
             if not day or day <= since or tid in cur["src"]:
@@ -1535,16 +1724,12 @@ def audit(graph: dict, turns: list[dict], share: float = 0.75, names: bool = Tru
             hit = None
             for sent in _SENT.split(text):
                 low = sent.lower()
-                if (sent.rstrip().endswith("?") or _OTHER_OWNER.search(sent)
-                        or _SECOND.search(sent) or _HEDGE.search(sent) or val in norm_value(sent)):
+                if not _plain_statement(sent) or val in norm_value(sent):
                     continue
                 if len(words) >= 2 and sum(1 for w in words if w in low) / len(words) >= share:
                     hit = sent
-                elif names and own and any(re.search(rf"\b{re.escape(w)}", low) for w in own):
-                    other = [n for n in _NAME.findall(sent.strip()) if n.lower() not in in_key
-                             and not n.endswith("'s")]       # "Priya's app": an owner
-                    if other:
-                        hit = sent
+                elif names and _other_names(sent, own, in_key):
+                    hit = sent
                 if hit:
                     break
             if hit:

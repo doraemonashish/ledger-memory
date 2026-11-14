@@ -115,6 +115,10 @@ class LedgerConfig:
                                       # (draft, cited turns, doubts); a full read if rejected
     draft_tau: float = 0.0            # question-to-slot similarity a draft needs
                                       # (0: fast tau - 0.04)
+    recall: bool = False              # with speculate: more drafts, built at question time
+                                      # (graph.reconstruct: every slot the question's
+                                      # attribute names and the sentences that change it,
+                                      # on one dated line; graph.absence: a closed belief)
     extract_workers: int = 8
     max_turn_tokens_extract: int = 1500
     max_session_tokens_extract: int = 14000
@@ -681,8 +685,12 @@ class Ledger:
                            tau, cfg.fast_margin)
         note = None
         if hit is None and cfg.speculate:
+            dtau = cfg.draft_tau or tau - 0.04
             hit = graph_answer(self.store, ns, graph, question, question_date, qvec, embed_q,
-                               cfg.draft_tau or tau - 0.04, cfg.fast_margin, draft=True)
+                               dtau, cfg.fast_margin, draft=True)
+            if cfg.recall:
+                hit = self._recall_draft(ns, graph, question, question_date, qvec, embed_q,
+                                         dtau, cfg.fast_margin, hit)
             if hit is None:
                 return None, None
             ok, note = self._check_draft(ns, hit, question, question_date, usage)
@@ -691,6 +699,31 @@ class Ledger:
         if hit is None:
             return None, None
         return self._graph_reply(hit, usage, t0, note), note
+
+    def _recall_draft(self, ns: str, graph: dict, question: str, question_date: str, qvec,
+                      embed_q, tau: float, margin: float, draft: dict | None) -> dict | None:
+        """Recall-time drafts (graph.reconstruct, graph.absence). A reconstruction replaces a
+        draft that something doubts when it ends on a later, different value ("I moved my
+        yoga membership over to Tidewater Yoga" after the slot's Lantern Yoga); with no
+        draft, a closed belief drafts its absence (questions about now), else a
+        reconstruction is tried."""
+        from .graph import absence, reconstruct
+        from .sleep import _user_turns
+        named = dates_in(question, question_date)
+        day = named[0] if len(named) == 1 else None
+        if draft is not None and not draft.get("doubts"):
+            return draft
+        if draft is None and not day:
+            gone = absence(graph, question, qvec, embed_q, tau, margin)
+            if gone is not None:
+                return gone
+        rc = reconstruct(graph, question, qvec, embed_q, day, _user_turns(self.store, ns), tau)
+        if rc is None:
+            return draft
+        if draft is None or (rc["date"] >= (draft.get("date") or "")[:10]
+                             and rc["surface"] != draft["surface"]):
+            return rc
+        return draft
 
     def _check_draft(self, ns: str, hit: dict, question: str, question_date: str,
                      usage: Usage) -> tuple[bool, dict]:
@@ -711,11 +744,15 @@ class Ledger:
                  if d.get("tid") in rows and d["tid"] not in hit["src"]]
         other += [f"({fmt_day(d['date'])}) {d['text']}" for d in hit["doubts"] if d.get("text")]
         when = f"on {fmt_day(hit['asof'])}" if hit["asof"] else "now"
+        proposed = hit["surface"]
+        if hit.get("kind") == "absence":
+            proposed = (f"none now: {hit['ended']} no longer holds since "
+                        f"{fmt_day(hit['date'])}")
         user = (f"Question date: {fmt_day(question_date)}\nQuestion: {question}\n"
-                f"Proposed answer ({when}): {hit['surface']}\n\nCited turns:\n"
+                f"Proposed answer ({when}): {proposed}\n\nCited turns:\n"
                 + "\n".join(cited) + "\n\nOther turns:\n" + ("\n".join(other) or "(none)")
                 + "\n\n" + P.SPECULATE_INSTRUCTIONS)
-        note = {"draft": hit["surface"], "sim": round(hit["sim"], 3),
+        note = {"draft": proposed, "sim": round(hit["sim"], 3), "kind": hit.get("kind", "lookup"),
                 "doubts": [d["why"] for d in hit["doubts"]]}
         try:
             res = self.llm.complete(
@@ -736,6 +773,8 @@ class Ledger:
         when = f"on {fmt_day(day)}" if day else "most recently"
         text = (hit["surface"] if hit.get("count") is not None
                 else f"{hit['surface']} ({when}; stated {fmt_day(hit['date'])})")
+        if hit.get("kind") == "absence":
+            text = f"None now: that ended on {fmt_day(hit['date'])} ({hit['statement']})"
         claim = Claim(text=hit["statement"], cites=list(hit["src"]), verdict="supported")
         return Answer(text=text, claims=[claim], abstain=False, context_ids=sorted(hit["src"]),
                       context_tokens=0, usage=usage, latency_ms=(time.time() - t0) * 1000,
