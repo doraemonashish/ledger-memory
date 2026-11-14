@@ -1418,3 +1418,35 @@ move that ended it. Over the 50 questions LS sent the reader 135k input tokens i
 calls, against 494k in 120 for L+, with a 2,068-token context. LS-spec matched LS exactly:
 at the new threshold the two drafts of the earlier run are certified answers, and no
 question left a draft, so speculative answering is measured again on fresh2.
+
+**Held-out context runs (14 Nov, after the tag sleep-frozen, code ab2052f).** LongMemEval
+test (141 questions with evidence labels): evidence turns in context LS 97.7%, L+ 97.6%,
+LS-noA 97.6%, B4 94.0%; MRR LS 0.664, L+ 0.672, B4 0.737. LongMemEval test2: LS 97.3%, L+
+96.1%, LS-noA 96.1%, B4 92.8%; MRR LS 0.657, L+ 0.675, B4 0.708. Both Ledger systems
+recall more evidence than B4 on both sets (L+ against B4: +3.6 [1.4, 6.3] and +3.3 [0.5,
+6.2] points), and B4 ranks better.
+
+*Rule 1, sleep training helps:* not credited, as predicted. LS against LS-noA is +0.1
+[-1.1, +1.4] points on test and +1.2 [-0.2, +3.0] on test2, with MRR -0.008 and -0.018;
+B4+A against B4 is -0.4 and +0.1 points, MRR +0.000 and +0.007; on the nine unused BEAM
+conversations (B4 against B4+A only, no facts) +0.3 points and MRR -0.016. Of the
+predictions in the configs, written with the protocol, "the adapter adds 1 to 4 points"
+held on test2 and failed on test, "B4+A at least level with B4" held on test2 and BEAM and
+failed on test (-0.4), and "B4+A at least level on MRR" failed on BEAM. On four of the
+BEAM conversations the extractor-free stores still held one or two slots, so the exam had
+fewer than 10 tests and rejected the adapter instead of keeping it ungated as the config
+describes; B4+A used it on 55% of the questions.
+
+*Rule 2, counterfactual negatives:* not credited on LongMemEval. On questions about
+someone other than the user (14 and 17) LS and LS-ict are level; LS-hard, trained on hard
+negatives only, has the best recall on test (98.8%) and is level on test2. The stress
+look-alike part of the rule waits for fresh2.
+
+*Rule 3, the gate:* it kept 75% and 79% of the sleeps. Kept everywhere, the adapter breaks
+120 and 113 held-out exam tests instead of 115 and 106, recalls 1.5 and 0.2 points more
+evidence than LS and ranks a little worse (MRR -0.009 and -0.008): the gate removes a few
+regressions and costs a little recall, a small effect either way.
+
+*Rule 5, adoption:* LS is at least level with L+ on held-out evidence recall on both
+LongMemEval sets (+0.1, +1.2). BEAM's held-out set has no facts, so it says nothing about
+LS; the stress fresh2 part waits for that run.
