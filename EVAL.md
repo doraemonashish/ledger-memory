@@ -1116,7 +1116,7 @@ or the fast path stays off. The held-out and fresh configs need the tag `sleep-f
 the adapter adds 0 to 2 points of evidence recall (development BEAM: +0.9 for LS against
 LS-noA), so rule 1 is not credited; B4+A ≥ B4; the gate rejects at least one sleep that
 would have regressed held-out tests; stress fresh2 LS ahead of L+ by at least 10 points
-(development: +44), and LS-spec within 2 points of LS; FactConsolidation single-hop LS ≥
+(development: +50), and LS-spec within 2 points of LS; FactConsolidation single-hop LS ≥
 L+ (the timelines put the latest version first); answers the graph gives alone on fresh2
 are wrong less than 10% of the time, as certified.
 
@@ -1407,3 +1407,14 @@ have blocked the two wrong answers left on development (the extractor filed "ano
 professor in my department, Hugo Marchetti" as a new thesis advisor). It also made 56 more
 slots unsupported and cost build answers, so that the certified setting fell to fast 0.92
 with 30 answers.
+
+**Development end to end at the frozen setting (14 Nov, code e9220cd).** The calibration
+on the laptop reproduces the certificate (slot 0.92, fast 0.80, margin 0.05: 38 build
+answers, none wrong, p = 0.018, bound 7.6%). LS 92.0% [84.0, 98.0] right, L+ 42.0%, B4
+34.0%. The graph answered 37 of the 50 questions alone, all right; the reader read the
+other 13 and got 9: two dated chain questions it answered with the current value, one it
+declined, and the withdrawal, where it again named the old property manager next to the
+move that ended it. Over the 50 questions LS sent the reader 135k input tokens in 32
+calls, against 494k in 120 for L+, with a 2,068-token context. LS-spec matched LS exactly:
+at the new threshold the two drafts of the earlier run are certified answers, and no
+question left a draft, so speculative answering is measured again on fresh2.
