@@ -1,0 +1,861 @@
+{
+  "systems": {
+    "B4": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.6255555555555555,
+      "hit10": 1.0,
+      "context_tokens": 5911.433333333333,
+      "adapter": 0.0
+    },
+    "B4+A": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.6255555555555555,
+      "hit10": 1.0,
+      "context_tokens": 5911.433333333333,
+      "adapter": 0.0
+    },
+    "L+": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7286.066666666667,
+      "adapter": 0.0
+    },
+    "L+A": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7286.066666666667,
+      "adapter": 0.0
+    },
+    "LS": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7418.066666666667,
+      "adapter": 0.0
+    },
+    "LS-noA": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7418.066666666667,
+      "adapter": 0.0
+    },
+    "LS-hard": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7418.066666666667,
+      "adapter": 0.0
+    },
+    "LS-ict": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7418.066666666667,
+      "adapter": 0.0
+    },
+    "LS-ungated": {
+      "n": 30,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.33387362637362633,
+      "hit10": 0.9333333333333333,
+      "context_tokens": 7418.066666666667,
+      "adapter": 0.0
+    }
+  },
+  "paired": {
+    "B4": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.2916819291819292,
+        "ci": [
+          0.15325236568986572,
+          0.4268809523809524
+        ],
+        "p": 0.00024998750062496874,
+        "wins": 23,
+        "losses": 4
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.06666666666666667,
+        "ci": [
+          0.0,
+          0.16666666666666666
+        ],
+        "p": 0.5,
+        "wins": 2,
+        "losses": 0
+      }
+    },
+    "B4+A": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.2916819291819292,
+        "ci": [
+          0.15325236568986572,
+          0.4268809523809524
+        ],
+        "p": 0.00024998750062496874,
+        "wins": 23,
+        "losses": 4
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.06666666666666667,
+        "ci": [
+          0.0,
+          0.16666666666666666
+        ],
+        "p": 0.5,
+        "wins": 2,
+        "losses": 0
+      }
+    },
+    "L+A": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-noA": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-hard": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-ict": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-ungated": {
+      "ev_turn_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 30,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    }
+  },
+  "groups": {
+    "other_person": {
+      "B4": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "no": {
+          "n": 14,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 16,
+          "recall": 1.0
+        }
+      }
+    },
+    "versions": {
+      "B4": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "LS": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "1": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "2": {
+          "n": 24,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "sleep": {
+    "hard": {
+      "sleeps": 1,
+      "slots": 252,
+      "functional": 202,
+      "other_person": 0,
+      "updates": 91,
+      "corrections": 0,
+      "outside_claims": 23,
+      "unresolved": 1,
+      "vetoes": 10,
+      "tests": 252,
+      "mrr_before": 0.742,
+      "mrr_after": null,
+      "kept": 0.0,
+      "regressions": 0,
+      "seconds": 0.1
+    },
+    "ict": {
+      "sleeps": 1,
+      "slots": 252,
+      "functional": 202,
+      "other_person": 0,
+      "updates": 91,
+      "corrections": 0,
+      "outside_claims": 23,
+      "unresolved": 1,
+      "vetoes": 10,
+      "tests": 252,
+      "mrr_before": 0.742,
+      "mrr_after": null,
+      "kept": 0.0,
+      "regressions": 0,
+      "seconds": 0.09
+    },
+    "main": {
+      "sleeps": 1,
+      "slots": 252,
+      "functional": 202,
+      "other_person": 0,
+      "updates": 91,
+      "corrections": 0,
+      "outside_claims": 23,
+      "unresolved": 1,
+      "vetoes": 10,
+      "tests": 252,
+      "mrr_before": 0.742,
+      "mrr_after": null,
+      "kept": 0.0,
+      "regressions": 0,
+      "seconds": 0.08
+    },
+    "noA": {
+      "sleeps": 1,
+      "slots": 252,
+      "functional": 202,
+      "other_person": 0,
+      "updates": 91,
+      "corrections": 0,
+      "outside_claims": 23,
+      "unresolved": 1,
+      "vetoes": 10,
+      "tests": 252,
+      "mrr_before": 0.742,
+      "mrr_after": null,
+      "kept": null,
+      "regressions": 0,
+      "seconds": 0.11
+    },
+    "ungated": {
+      "sleeps": 1,
+      "slots": 252,
+      "functional": 202,
+      "other_person": 0,
+      "updates": 91,
+      "corrections": 0,
+      "outside_claims": 23,
+      "unresolved": 1,
+      "vetoes": 10,
+      "tests": 252,
+      "mrr_before": 0.742,
+      "mrr_after": null,
+      "kept": 0.0,
+      "regressions": 0,
+      "seconds": 0.1
+    }
+  }
+}

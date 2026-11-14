@@ -1,0 +1,108 @@
+{
+  "name": "sleep_dev_beam_parts__e5",
+  "config": {
+    "dataset": "data/hard/beam_100k.json",
+    "manifest_key": "hard_beam_100k",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "beam_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/beam_100k",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L+",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "LS-tl",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true
+        }
+      },
+      {
+        "name": "LS-veto",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "graph_vetoes": true
+        }
+      },
+      {
+        "name": "LS-noA",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "sleep_dev_beam_parts__e5",
+    "split": "beam_100k_test",
+    "scorer": "nugget",
+    "groups": [
+      "ability",
+      "category"
+    ],
+    "score_name": "Rubric score",
+    "about": "BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is the mean. Event-ordering questions are scored by the order of the listed items (Kendall tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the conversation: a main question and its follow-ups.\n",
+    "freeze_tag": null,
+    "predictions": [],
+    "context_only": true,
+    "existing_stores_only": true,
+    "name_with_embedder": true,
+    "systems_from": null
+  },
+  "git_sha": "b45a87f534be5bef5f062b2f07e23d986e0f9137",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "L+": "82a4d3c0846f",
+    "LS-tl": "d11cc9537a42",
+    "LS-veto": "d3cfb12e2954",
+    "LS-noA": "277408cd8eee"
+  },
+  "n_questions": 160,
+  "started_at": 1794582902.360268
+}

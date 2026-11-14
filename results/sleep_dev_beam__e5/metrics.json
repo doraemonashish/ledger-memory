@@ -1,0 +1,1765 @@
+{
+  "systems": {
+    "B4": {
+      "n": 142,
+      "ev_turn_recall": 0.6659665061073511,
+      "ci": [
+        0.600523113428043,
+        0.7297114886287422
+      ],
+      "all_evidence": 0.528169014084507,
+      "ev_session_recall": 0.7236865638274089,
+      "mrr": 0.5646434497170675,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7972.957746478874,
+      "adapter": 0.0
+    },
+    "B4+A": {
+      "n": 142,
+      "ev_turn_recall": 0.6694876328679145,
+      "ci": [
+        0.6038408735239722,
+        0.7329072541308457
+      ],
+      "all_evidence": 0.5352112676056338,
+      "ev_session_recall": 0.7286161412921975,
+      "mrr": 0.5671753075306154,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7973.887323943662,
+      "adapter": 0.1267605633802817
+    },
+    "L+": {
+      "n": 142,
+      "ev_turn_recall": 0.7176987429628275,
+      "ci": [
+        0.65972820826474,
+        0.7750922104597281
+      ],
+      "all_evidence": 0.5563380281690141,
+      "ev_session_recall": 0.8474625530963559,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7957.274647887324,
+      "adapter": 0.0
+    },
+    "L+A": {
+      "n": 142,
+      "ev_turn_recall": 0.7331917007093063,
+      "ci": [
+        0.6771341813507306,
+        0.7894845588683617
+      ],
+      "all_evidence": 0.5704225352112676,
+      "ev_session_recall": 0.8559132573217081,
+      "mrr": 0.522685680553717,
+      "hit10": 0.8169014084507042,
+      "context_tokens": 7955.894366197183,
+      "adapter": 0.1267605633802817
+    },
+    "LS": {
+      "n": 142,
+      "ev_turn_recall": 0.7425618102554723,
+      "ci": [
+        0.6861474624260715,
+        0.7980816909029939
+      ],
+      "all_evidence": 0.5774647887323944,
+      "ev_session_recall": 0.8716297786720321,
+      "mrr": 0.5226856805537169,
+      "hit10": 0.8169014084507042,
+      "context_tokens": 7960.218309859155,
+      "adapter": 0.1267605633802817
+    },
+    "LS-noA": {
+      "n": 142,
+      "ev_turn_recall": 0.7341111060301201,
+      "ci": [
+        0.6769039616486799,
+        0.7906965657581855
+      ],
+      "all_evidence": 0.5704225352112676,
+      "ev_session_recall": 0.8702213279678067,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7959.154929577465,
+      "adapter": 0.0
+    },
+    "LS-hard": {
+      "n": 142,
+      "ev_turn_recall": 0.7339012611019652,
+      "ci": [
+        0.6759799262748206,
+        0.790213798574274
+      ],
+      "all_evidence": 0.5704225352112676,
+      "ev_session_recall": 0.8643136597361949,
+      "mrr": 0.5286244718094096,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7955.767605633803,
+      "adapter": 0.2535211267605634
+    },
+    "LS-ict": {
+      "n": 142,
+      "ev_turn_recall": 0.7341111060301201,
+      "ci": [
+        0.6768395886683738,
+        0.7903199309493323
+      ],
+      "all_evidence": 0.5704225352112676,
+      "ev_session_recall": 0.8702213279678069,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7959.154929577465,
+      "adapter": 0.0
+    },
+    "LS-ungated": {
+      "n": 142,
+      "ev_turn_recall": 0.745638604353393,
+      "ci": [
+        0.689352802420584,
+        0.8008140128650691
+      ],
+      "all_evidence": 0.5845070422535211,
+      "ev_session_recall": 0.845690811535882,
+      "mrr": 0.5604517137930384,
+      "hit10": 0.8380281690140845,
+      "context_tokens": 7959.267605633803,
+      "adapter": 1.0
+    }
+  },
+  "paired": {
+    "B4": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": -0.051732236855476295,
+        "ci": [
+          -0.10552778476414039,
+          0.00120731332439075
+        ],
+        "p": 0.056097195140242986,
+        "wins": 11,
+        "losses": 36
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": -0.028169014084507043,
+        "ci": [
+          -0.09154929577464789,
+          0.035211267605633804
+        ],
+        "p": 0.5234670639038086,
+        "wins": 9,
+        "losses": 13
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": -0.12377598926894702,
+        "ci": [
+          -0.1830658953722334,
+          -0.06445171026156943
+        ],
+        "p": 9.99950002499875e-05,
+        "wins": 7,
+        "losses": 45
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.03821937480952444,
+        "ci": [
+          -0.011597893230836464,
+          0.08831532009946069
+        ],
+        "p": 0.1325933703314834,
+        "wins": 50,
+        "losses": 37
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          -0.04225352112676056,
+          0.04225352112676056
+        ],
+        "p": 1.0,
+        "wins": 4,
+        "losses": 4
+      }
+    },
+    "B4+A": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": -0.04821111009491292,
+        "ci": [
+          -0.10157497700851574,
+          0.0042872893929231815
+        ],
+        "p": 0.07184640767961602,
+        "wins": 11,
+        "losses": 36
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": -0.02112676056338028,
+        "ci": [
+          -0.08450704225352113,
+          0.04225352112676056
+        ],
+        "p": 0.6636238098144531,
+        "wins": 9,
+        "losses": 12
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": -0.11884641180415828,
+        "ci": [
+          -0.17765048625083835,
+          -0.059455482897384324
+        ],
+        "p": 9.99950002499875e-05,
+        "wins": 7,
+        "losses": 43
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.040751232623072405,
+        "ci": [
+          -0.008677102327296252,
+          0.08976221284781981
+        ],
+        "p": 0.09914504274786261,
+        "wins": 49,
+        "losses": 36
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          -0.04225352112676056,
+          0.04225352112676056
+        ],
+        "p": 1.0,
+        "wins": 4,
+        "losses": 4
+      }
+    },
+    "L+A": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.015492957746478875,
+        "ci": [
+          -0.0014084507042253526,
+          0.03802816901408451
+        ],
+        "p": 0.2496375181240938,
+        "wins": 3,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          0.0,
+          0.035211267605633804
+        ],
+        "p": 0.5,
+        "wins": 2,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.008450704225352112,
+        "ci": [
+          -0.0028169014084507052,
+          0.02676056338028169
+        ],
+        "p": 0.503524823758812,
+        "wins": 2,
+        "losses": 1
+      },
+      "mrr": {
+        "n": 142,
+        "diff": -0.003738394353826075,
+        "ci": [
+          -0.017686625903864116,
+          0.0072162222345933304
+        ],
+        "p": 0.592270386480676,
+        "wins": 5,
+        "losses": 3
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          0.0,
+          0.035211267605633804
+        ],
+        "p": 0.5,
+        "wins": 2,
+        "losses": 0
+      }
+    },
+    "LS": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.024863067292644758,
+        "ci": [
+          -0.005067977308294208,
+          0.057661804158282995
+        ],
+        "p": 0.11729413529323533,
+        "wins": 11,
+        "losses": 6
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.02112676056338028,
+        "ci": [
+          -0.007042253521126761,
+          0.056338028169014086
+        ],
+        "p": 0.375,
+        "wins": 4,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.024167225575676278,
+        "ci": [
+          0.0009778113123183505,
+          0.052101777330650564
+        ],
+        "p": 0.06269686515674217,
+        "wins": 11,
+        "losses": 6
+      },
+      "mrr": {
+        "n": 142,
+        "diff": -0.003738394353826075,
+        "ci": [
+          -0.017686625903864116,
+          0.0072162222345933304
+        ],
+        "p": 0.592270386480676,
+        "wins": 5,
+        "losses": 3
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          0.0,
+          0.035211267605633804
+        ],
+        "p": 0.5,
+        "wins": 2,
+        "losses": 0
+      }
+    },
+    "LS-noA": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.016412363067292646,
+        "ci": [
+          -0.010955315224681425,
+          0.046057595573440635
+        ],
+        "p": 0.2617369131543423,
+        "wins": 10,
+        "losses": 7
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          -0.014084507042253521,
+          0.04225352112676056
+        ],
+        "p": 0.625,
+        "wins": 3,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.022758774871450924,
+        "ci": [
+          -0.000598032640286164,
+          0.0509839593114241
+        ],
+        "p": 0.08584570771461426,
+        "wins": 11,
+        "losses": 7
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-hard": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.016202518139137857,
+        "ci": [
+          -0.01039690796292909,
+          0.04436432991890736
+        ],
+        "p": 0.24913754312284386,
+        "wins": 11,
+        "losses": 6
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          -0.014084507042253521,
+          0.04225352112676056
+        ],
+        "p": 0.625,
+        "wins": 3,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.01685110663983903,
+        "ci": [
+          -0.0015270791415157633,
+          0.038514419852448016
+        ],
+        "p": 0.10704464776761162,
+        "wins": 11,
+        "losses": 5
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0022003969018665895,
+        "ci": [
+          -0.019106123345253776,
+          0.023741043372664607
+        ],
+        "p": 0.8440577971101445,
+        "wins": 11,
+        "losses": 7
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          -0.028169014084507043,
+          0.028169014084507043
+        ],
+        "p": 1.0,
+        "wins": 2,
+        "losses": 2
+      }
+    },
+    "LS-ict": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.016412363067292646,
+        "ci": [
+          -0.010955315224681425,
+          0.046057595573440635
+        ],
+        "p": 0.2617369131543423,
+        "wins": 10,
+        "losses": 7
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.014084507042253521,
+        "ci": [
+          -0.014084507042253521,
+          0.04225352112676056
+        ],
+        "p": 0.625,
+        "wins": 3,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.022758774871450924,
+        "ci": [
+          -0.000598032640286164,
+          0.0509839593114241
+        ],
+        "p": 0.08584570771461426,
+        "wins": 11,
+        "losses": 7
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-ungated": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.027939861390565614,
+        "ci": [
+          -0.013477042812430137,
+          0.07007587824929372
+        ],
+        "p": 0.1960901954902255,
+        "wins": 20,
+        "losses": 11
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.028169014084507043,
+        "ci": [
+          -0.02112676056338028,
+          0.07746478873239436
+        ],
+        "p": 0.3876953125,
+        "wins": 8,
+        "losses": 4
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": -0.0017717415604739611,
+        "ci": [
+          -0.04352825285043595,
+          0.04002515090543258
+        ],
+        "p": 0.9382030898455077,
+        "wins": 16,
+        "losses": 15
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.034027638885495315,
+        "ci": [
+          -0.0041008335322360685,
+          0.07148473577032853
+        ],
+        "p": 0.08069596520173991,
+        "wins": 44,
+        "losses": 26
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.035211267605633804,
+        "ci": [
+          -0.007042253521126761,
+          0.07746478873239436
+        ],
+        "p": 0.1796875,
+        "wins": 7,
+        "losses": 2
+      }
+    }
+  },
+  "groups": {
+    "qtype": {
+      "B4": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.875
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.22371031746031747
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7604166666666666
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.8958333333333333
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.7701704545454545
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7395833333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.2856060606060606
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 0.90625
+        }
+      },
+      "B4+A": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.875
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.23621031746031748
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7604166666666666
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.8958333333333333
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.7701704545454545
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7395833333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.2713203463203463
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 0.9375
+        }
+      },
+      "L+": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424244
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.43432539682539684
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.6145833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424244
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4200892857142857
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.40758928571428577
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333334
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4395337301587302
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333334
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5208333333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4138257575757575
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.40758928571428577
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.45
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5729166666666666
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8893939393939394
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.40359848484848476
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      }
+    },
+    "other_person": {
+      "B4": {
+        "no": {
+          "n": 121,
+          "recall": 0.6600097790180436
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7002886002886003
+        }
+      },
+      "B4+A": {
+        "no": {
+          "n": 121,
+          "recall": 0.6657949029849858
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.6907647907647908
+        }
+      },
+      "L+": {
+        "no": {
+          "n": 121,
+          "recall": 0.7106446698388847
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      },
+      "L+A": {
+        "no": {
+          "n": 121,
+          "recall": 0.7288264880207028
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      },
+      "LS": {
+        "no": {
+          "n": 121,
+          "recall": 0.7387897570748811
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7642960214388785
+        }
+      },
+      "LS-noA": {
+        "no": {
+          "n": 121,
+          "recall": 0.7288724017029802
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7642960214388785
+        }
+      },
+      "LS-hard": {
+        "no": {
+          "n": 121,
+          "recall": 0.7269732448451456
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.773819830962688
+        }
+      },
+      "LS-ict": {
+        "no": {
+          "n": 121,
+          "recall": 0.7288724017029802
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7642960214388785
+        }
+      },
+      "LS-ungated": {
+        "no": {
+          "n": 121,
+          "recall": 0.7452425673500054
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7479205318491032
+        }
+      }
+    },
+    "ability": {
+      "B4": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.875
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.22371031746031747
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7604166666666666
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.8958333333333333
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.7701704545454545
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7395833333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.2856060606060606
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 0.90625
+        }
+      },
+      "B4+A": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.875
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.23621031746031748
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7604166666666666
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.8958333333333333
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.7701704545454545
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7395833333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.2713203463203463
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 0.9375
+        }
+      },
+      "L+": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424244
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.43432539682539684
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.6145833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424244
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4200892857142857
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.40758928571428577
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333334
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4395337301587302
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333334
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5208333333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.8333333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4138257575757575
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.40758928571428577
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5364583333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.4346049783549783
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.45
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5729166666666666
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8893939393939394
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.40359848484848476
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      }
+    },
+    "category": {
+      "B4": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.5336700336700336
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.6296296296296295
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.6962962962962963
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6388888888888888
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.6835578002244669
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.5656084656084656
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8005952380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7944444444444445
+        }
+      },
+      "B4+A": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.5336700336700336
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.6296296296296295
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.6962962962962963
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6388888888888888
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.6835578002244669
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.5656084656084656
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8005952380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8222222222222223
+        }
+      },
+      "L+": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.728042328042328
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8282738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7722222222222221
+        }
+      },
+      "L+A": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.728042328042328
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8282738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8944444444444445
+        }
+      },
+      "LS": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6691919191919191
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7604497354497355
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6935185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7938552188552188
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6186838624338624
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7568452380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8722222222222222
+        }
+      },
+      "LS-noA": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6691919191919191
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7604497354497355
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6935185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7938552188552188
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6186838624338624
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7568452380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8055555555555556
+        }
+      },
+      "LS-hard": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6691919191919191
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7604497354497355
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6935185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7033108866442199
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6186838624338624
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7568452380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8944444444444445
+        }
+      },
+      "LS-ict": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6691919191919191
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7604497354497355
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6935185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7938552188552188
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6186838624338624
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7568452380952381
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8055555555555556
+        }
+      },
+      "LS-ungated": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6085858585858586
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7995370370370369
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.8517195767195768
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6314814814814815
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7627946127946128
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6580357142857143
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7851190476190475
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.8722222222222222
+        }
+      }
+    }
+  },
+  "sleep": {
+    "hard": {
+      "sleeps": 8,
+      "slots": 7165,
+      "functional": 77,
+      "other_person": 12,
+      "updates": 66,
+      "corrections": 1,
+      "outside_claims": 8,
+      "unresolved": 7,
+      "vetoes": 840,
+      "tests": 3200,
+      "mrr_before": 0.5956874999999999,
+      "mrr_after": 0.680425,
+      "kept": 0.25,
+      "regressions": 39,
+      "seconds": 296.83
+    },
+    "ict": {
+      "sleeps": 8,
+      "slots": 7165,
+      "functional": 77,
+      "other_person": 12,
+      "updates": 66,
+      "corrections": 1,
+      "outside_claims": 8,
+      "unresolved": 7,
+      "vetoes": 840,
+      "tests": 3200,
+      "mrr_before": 0.5956874999999999,
+      "mrr_after": 0.594075,
+      "kept": 0.0,
+      "regressions": 106,
+      "seconds": 204.89
+    },
+    "main": {
+      "sleeps": 8,
+      "slots": 7165,
+      "functional": 77,
+      "other_person": 12,
+      "updates": 66,
+      "corrections": 1,
+      "outside_claims": 8,
+      "unresolved": 7,
+      "vetoes": 840,
+      "tests": 3200,
+      "mrr_before": 0.5956874999999999,
+      "mrr_after": 0.6837,
+      "kept": 0.125,
+      "regressions": 51,
+      "seconds": 499.35
+    },
+    "noA": {
+      "sleeps": 8,
+      "slots": 7165,
+      "functional": 77,
+      "other_person": 12,
+      "updates": 66,
+      "corrections": 1,
+      "outside_claims": 8,
+      "unresolved": 7,
+      "vetoes": 840,
+      "tests": 3200,
+      "mrr_before": 0.5956874999999999,
+      "mrr_after": null,
+      "kept": null,
+      "regressions": 0,
+      "seconds": 94.25
+    },
+    "ungated": {
+      "sleeps": 8,
+      "slots": 7165,
+      "functional": 77,
+      "other_person": 12,
+      "updates": 66,
+      "corrections": 1,
+      "outside_claims": 8,
+      "unresolved": 7,
+      "vetoes": 840,
+      "tests": 3200,
+      "mrr_before": 0.5956874999999999,
+      "mrr_after": 0.6805749999999999,
+      "kept": 1.0,
+      "regressions": 49,
+      "seconds": 206.9
+    }
+  }
+}

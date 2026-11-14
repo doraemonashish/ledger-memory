@@ -1,0 +1,19 @@
+{
+  "main": {
+    "sleeps": 49,
+    "slots": 28839,
+    "functional": 294,
+    "other_person": 10,
+    "updates": 200,
+    "corrections": 10,
+    "outside_claims": 15,
+    "unresolved": 25,
+    "vetoes": 1401,
+    "tests": 19600,
+    "mrr_before": 0.849330612244898,
+    "mrr_after": 0.8701530612244897,
+    "kept": 0.7346938775510204,
+    "regressions": 42,
+    "seconds": 162.54
+  }
+}

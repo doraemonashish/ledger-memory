@@ -1,0 +1,171 @@
+{
+  "name": "sleep_build_stress__e5",
+  "config": {
+    "dataset": "data/stress/build.json",
+    "manifest_key": null,
+    "subset": null,
+    "profile": "openai",
+    "judge_role": "judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/stress",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L+",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4+A",
+        "type": "hybrid_rag",
+        "k": 50,
+        "sleep": {
+          "proj": "main"
+        }
+      },
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "L+A",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "LS",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-noA",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-hard",
+        "type": "ledger",
+        "sleep": {
+          "proj": "hard",
+          "negatives": "hard"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ict",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ict",
+          "negatives": "ict"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ungated",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ungated",
+          "gate": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "sleep_build_stress__e5",
+    "split": "all",
+    "seed_store_dir": null,
+    "scorer": "exact",
+    "groups": [
+      "family",
+      "cell"
+    ],
+    "score_name": "Correct",
+    "about": "Each question sits on a real LongMemEval history (about 115K tokens) with a few written sessions added, separated and followed by real sessions from other histories. The right answer and the typical wrong answers are known from the template, so most answers are scored by rule. Within a family the same history is used at every level, so a change along a row is the effect of the level. O is the reader given exactly the written sessions: what reading alone achieves when retrieval is perfect.\n",
+    "context_only": true,
+    "existing_stores_only": true,
+    "name_with_embedder": true,
+    "systems_from": "sleep_systems.yaml",
+    "predictions": []
+  },
+  "git_sha": "734f6b912330a0f0d90d95c921d0d9d1d8e40650",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "835a9d3c3712",
+    "B4+A": "b566bd1a106c",
+    "L+": "82a4d3c0846f",
+    "L+A": "1a23af354d47",
+    "LS": "4e31ea091802",
+    "LS-noA": "a541fbbcedb5",
+    "LS-hard": "5330eda9a47c",
+    "LS-ict": "6c3ba3f4d430",
+    "LS-ungated": "5f791df07cf3"
+  },
+  "n_questions": 42,
+  "started_at": 1794573135.023844
+}

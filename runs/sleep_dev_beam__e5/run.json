@@ -1,0 +1,171 @@
+{
+  "name": "sleep_dev_beam__e5",
+  "config": {
+    "dataset": "data/hard/beam_100k.json",
+    "manifest_key": "hard_beam_100k",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "beam_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/beam_100k",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L+",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4+A",
+        "type": "hybrid_rag",
+        "k": 50,
+        "sleep": {
+          "proj": "main"
+        }
+      },
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "L+A",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "LS",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-noA",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-hard",
+        "type": "ledger",
+        "sleep": {
+          "proj": "hard",
+          "negatives": "hard"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ict",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ict",
+          "negatives": "ict"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ungated",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ungated",
+          "gate": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "sleep_dev_beam__e5",
+    "split": "beam_100k_test",
+    "scorer": "nugget",
+    "groups": [
+      "ability",
+      "category"
+    ],
+    "score_name": "Rubric score",
+    "about": "BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is the mean. Event-ordering questions are scored by the order of the listed items (Kendall tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the conversation: a main question and its follow-ups.\n",
+    "freeze_tag": null,
+    "predictions": [],
+    "context_only": true,
+    "existing_stores_only": true,
+    "name_with_embedder": true,
+    "systems_from": "sleep_systems.yaml"
+  },
+  "git_sha": "77b4c6a69c045a5897ee968f87a312928939f624",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "ba98d380b40e",
+    "B4+A": "4e798aa3533a",
+    "L+": "e175ee38ab15",
+    "L+A": "2c3929ac8b0b",
+    "LS": "d83aa2493f21",
+    "LS-noA": "542f7dff75b4",
+    "LS-hard": "ecbddf0f3469",
+    "LS-ict": "7fc508cedab2",
+    "LS-ungated": "33724ad32e5e"
+  },
+  "n_questions": 160,
+  "started_at": 1794611691.7316794
+}

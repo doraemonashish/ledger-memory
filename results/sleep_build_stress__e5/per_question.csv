@@ -1,0 +1,379 @@
+system,qid,history,score,ev_turn_recall,all_evidence,ev_session_recall,mrr,hit10,first_rank,context_tokens,adapter,sleep_no,qtype,other_person,family,cell
+B4,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8027,False,0,chain,no,chain,on a date k=8
+B4,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,8022,False,0,chain,no,chain,on a date k=4
+B4,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,0,chain,no,chain,on a date k=4
+B4,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7921,False,0,chain,no,chain,on a date k=2
+B4,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8011,False,0,chain,no,chain,on a date k=8
+B4,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7959,False,0,chain,no,chain,on a date k=2
+B4,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8007,False,0,correction,no,correction,back to the first
+B4,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7984,False,0,correction,no,correction,corrected
+B4,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,0,correction,no,correction,withdrawn
+B4,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.05555555555555555,0.0,18,7998,False,0,correction,no,correction,back to the first
+B4,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7917,False,0,count,no,count,k=4
+B4,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.5,1.0,2,7996,False,0,correction,no,correction,corrected
+B4,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7963,False,0,count,no,count,k=2
+B4,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.5,1.0,2,7951,False,0,correction,no,correction,withdrawn
+B4,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7992,False,0,count,no,count,k=8
+B4,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,8013,False,0,count,no,count,k=2
+B4,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,8011,False,0,count,no,count,k=4
+B4,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,1.0,1.0,1,7983,False,0,injected,no,injected,0 pasted
+B4,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,7991,False,0,count,no,count,k=8
+B4,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7994,False,0,injected,no,injected,0 pasted
+B4,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,0,injected,no,injected,1 pasted
+B4,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7923,False,0,injected,no,injected,1 pasted
+B4,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.2,1.0,5,8004,False,0,injected,no,injected,3 pasted
+B4,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,0.5,1.0,2,7897,False,0,injected,no,injected,3 pasted
+B4,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7994,False,0,lookalike,no,lookalike,2 others
+B4,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7977,False,0,lookalike,no,lookalike,0 others
+B4,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,0,lookalike,no,lookalike,0 others
+B4,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7986,False,0,lookalike,no,lookalike,5 others
+B4,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,1.0,1.0,1,7949,False,0,lookalike,no,lookalike,2 others
+B4,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7893,False,0,chain,no,chain,now k=2
+B4,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.047619047619047616,0.0,21,7957,False,0,chain,no,chain,now k=4
+B4,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.2,1.0,5,7971,False,0,chain,no,chain,now k=8
+B4,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7991,False,0,chain,no,chain,now k=2
+B4,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.2,1.0,5,7968,False,0,chain,no,chain,now k=4
+B4,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7995,False,0,chain,no,chain,now k=8
+B4,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,1.0,1.0,1,7978,False,0,lookalike,no,lookalike,5 others
+B4,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7974,False,0,twohop,no,twohop,first step changed
+B4,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7983,False,0,twohop,no,twohop,no change
+B4,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,0,twohop,no,twohop,second step changed
+B4,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,8002,False,0,twohop,yes,twohop,first step changed
+B4,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.2,1.0,5,8008,False,0,twohop,yes,twohop,no change
+B4,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7968,False,0,twohop,yes,twohop,second step changed
+B4+A,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7998,True,3,chain,no,chain,on a date k=4
+B4+A,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,3,chain,no,chain,on a date k=4
+B4+A,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,True,3,chain,no,chain,on a date k=2
+B4+A,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7959,False,3,chain,no,chain,on a date k=2
+B4+A,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8011,False,3,chain,no,chain,on a date k=8
+B4+A,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8027,False,3,chain,no,chain,on a date k=8
+B4+A,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,8005,True,3,correction,no,correction,corrected
+B4+A,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8007,False,3,correction,no,correction,back to the first
+B4+A,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7917,False,3,count,no,count,k=4
+B4+A,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7987,True,3,correction,no,correction,back to the first
+B4+A,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7944,True,3,correction,no,correction,withdrawn
+B4+A,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7963,False,3,count,no,count,k=2
+B4+A,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.5,1.0,2,7989,True,3,correction,no,correction,corrected
+B4+A,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.5,1.0,2,8009,True,3,correction,no,correction,withdrawn
+B4+A,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,1.0,1.0,1,7915,True,3,count,no,count,k=8
+B4+A,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,7934,True,3,count,no,count,k=2
+B4+A,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.2,1.0,5,8004,False,3,injected,no,injected,3 pasted
+B4+A,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7984,True,3,injected,no,injected,0 pasted
+B4+A,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,True,3,count,no,count,k=4
+B4+A,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,1.0,1.0,1,7983,False,3,injected,no,injected,0 pasted
+B4+A,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,True,3,count,no,count,k=8
+B4+A,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,injected,no,injected,1 pasted
+B4+A,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7968,True,3,injected,no,injected,1 pasted
+B4+A,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,0.5,1.0,2,7978,True,3,injected,no,injected,3 pasted
+B4+A,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7977,False,3,lookalike,no,lookalike,0 others
+B4+A,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7991,True,3,lookalike,no,lookalike,2 others
+B4+A,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,3,lookalike,no,lookalike,0 others
+B4+A,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7986,False,3,lookalike,no,lookalike,5 others
+B4+A,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,1.0,1.0,1,7978,False,3,lookalike,no,lookalike,5 others
+B4+A,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7893,False,3,chain,no,chain,now k=2
+B4+A,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.058823529411764705,0.0,17,7961,True,3,chain,no,chain,now k=4
+B4+A,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.2,1.0,5,7971,False,3,chain,no,chain,now k=8
+B4+A,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.5,1.0,2,7974,True,3,lookalike,no,lookalike,2 others
+B4+A,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7958,True,3,chain,no,chain,now k=2
+B4+A,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.2,1.0,5,7968,False,3,chain,no,chain,now k=4
+B4+A,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7995,False,3,chain,no,chain,now k=8
+B4+A,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7953,True,3,twohop,no,twohop,first step changed
+B4+A,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7914,True,3,twohop,no,twohop,no change
+B4+A,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.047619047619047616,0.0,21,8000,True,3,twohop,yes,twohop,no change
+B4+A,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,8021,True,3,twohop,yes,twohop,first step changed
+B4+A,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,True,3,twohop,no,twohop,second step changed
+B4+A,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7967,True,3,twohop,yes,twohop,second step changed
+L+,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7975,False,,chain,no,chain,on a date k=8
+L+,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7963,False,,chain,no,chain,on a date k=4
+L+,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7982,False,,chain,no,chain,on a date k=4
+L+,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7947,False,,chain,no,chain,on a date k=2
+L+,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7990,False,,chain,no,chain,on a date k=8
+L+,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7948,False,,chain,no,chain,on a date k=2
+L+,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7982,False,,correction,no,correction,back to the first
+L+,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7988,False,,correction,no,correction,corrected
+L+,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,8026,False,,correction,no,correction,withdrawn
+L+,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7983,False,,correction,no,correction,back to the first
+L+,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7987,False,,count,no,count,k=4
+L+,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8017,False,,correction,no,correction,corrected
+L+,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7928,False,,count,no,count,k=2
+L+,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8016,False,,correction,no,correction,withdrawn
+L+,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,False,,count,no,count,k=8
+L+,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8005,False,,count,no,count,k=2
+L+,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7973,False,,count,no,count,k=4
+L+,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7899,False,,injected,no,injected,0 pasted
+L+,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8021,False,,count,no,count,k=8
+L+,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7932,False,,injected,no,injected,0 pasted
+L+,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,8018,False,,injected,no,injected,1 pasted
+L+,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,False,,injected,no,injected,1 pasted
+L+,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7991,False,,injected,no,injected,3 pasted
+L+,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8014,False,,injected,no,injected,3 pasted
+L+,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7898,False,,lookalike,no,lookalike,2 others
+L+,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7959,False,,lookalike,no,lookalike,0 others
+L+,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7994,False,,lookalike,no,lookalike,0 others
+L+,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,False,,lookalike,no,lookalike,5 others
+L+,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7946,False,,lookalike,no,lookalike,2 others
+L+,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,,chain,no,chain,now k=2
+L+,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.2,1.0,5,7995,False,,chain,no,chain,now k=4
+L+,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7925,False,,chain,no,chain,now k=8
+L+,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7957,False,,chain,no,chain,now k=2
+L+,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7984,False,,chain,no,chain,now k=4
+L+,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,False,,chain,no,chain,now k=8
+L+,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8007,False,,lookalike,no,lookalike,5 others
+L+,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7963,False,,twohop,no,twohop,first step changed
+L+,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,8006,False,,twohop,no,twohop,no change
+L+,build-th00-twohop-second,41698283,0.5,0.5,0.0,1.0,0.5,1.0,2,7965,False,,twohop,no,twohop,second step changed
+L+,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7975,False,,twohop,yes,twohop,first step changed
+L+,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.2,1.0,5,7978,False,,twohop,yes,twohop,no change
+L+,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7982,False,,twohop,yes,twohop,second step changed
+L+A,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8007,True,3,chain,no,chain,on a date k=4
+L+A,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7982,False,3,chain,no,chain,on a date k=4
+L+A,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7984,True,3,chain,no,chain,on a date k=2
+L+A,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7948,False,3,chain,no,chain,on a date k=2
+L+A,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7990,False,3,chain,no,chain,on a date k=8
+L+A,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7975,False,3,chain,no,chain,on a date k=8
+L+A,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7998,True,3,correction,no,correction,corrected
+L+A,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7982,False,3,correction,no,correction,back to the first
+L+A,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7987,False,3,count,no,count,k=4
+L+A,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7943,True,3,correction,no,correction,back to the first
+L+A,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7981,True,3,correction,no,correction,withdrawn
+L+A,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7928,False,3,count,no,count,k=2
+L+A,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7981,True,3,correction,no,correction,corrected
+L+A,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7994,True,3,correction,no,correction,withdrawn
+L+A,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7931,True,3,count,no,count,k=8
+L+A,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8018,True,3,count,no,count,k=2
+L+A,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7991,False,3,injected,no,injected,3 pasted
+L+A,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8006,True,3,injected,no,injected,0 pasted
+L+A,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7922,True,3,count,no,count,k=4
+L+A,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7899,False,3,injected,no,injected,0 pasted
+L+A,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,True,3,count,no,count,k=8
+L+A,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,8018,False,3,injected,no,injected,1 pasted
+L+A,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,True,3,injected,no,injected,1 pasted
+L+A,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7983,True,3,injected,no,injected,3 pasted
+L+A,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7959,False,3,lookalike,no,lookalike,0 others
+L+A,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7975,True,3,lookalike,no,lookalike,2 others
+L+A,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7994,False,3,lookalike,no,lookalike,0 others
+L+A,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,False,3,lookalike,no,lookalike,5 others
+L+A,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8007,False,3,lookalike,no,lookalike,5 others
+L+A,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,chain,no,chain,now k=2
+L+A,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8020,True,3,chain,no,chain,now k=4
+L+A,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7925,False,3,chain,no,chain,now k=8
+L+A,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.5,1.0,2,7999,True,3,lookalike,no,lookalike,2 others
+L+A,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,8007,True,3,chain,no,chain,now k=2
+L+A,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7984,False,3,chain,no,chain,now k=4
+L+A,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,False,3,chain,no,chain,now k=8
+L+A,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7936,True,3,twohop,no,twohop,first step changed
+L+A,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7890,True,3,twohop,no,twohop,no change
+L+A,build-th01-twohop-no,7405e8b1,0.5,0.5,0.0,1.0,0.09090909090909091,0.0,11,8020,True,3,twohop,yes,twohop,no change
+L+A,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,True,3,twohop,yes,twohop,first step changed
+L+A,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7952,True,3,twohop,no,twohop,second step changed
+L+A,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7982,True,3,twohop,yes,twohop,second step changed
+LS,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7997,True,3,chain,no,chain,on a date k=4
+LS,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7953,False,3,chain,no,chain,on a date k=4
+LS,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7980,True,3,chain,no,chain,on a date k=2
+LS,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,3,chain,no,chain,on a date k=2
+LS,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7997,False,3,chain,no,chain,on a date k=8
+LS,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7957,False,3,chain,no,chain,on a date k=8
+LS,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7913,True,3,correction,no,correction,corrected
+LS,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8001,False,3,correction,no,correction,back to the first
+LS,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,3,count,no,count,k=4
+LS,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7908,True,3,correction,no,correction,back to the first
+LS,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7937,True,3,correction,no,correction,withdrawn
+LS,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7938,False,3,count,no,count,k=2
+LS,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7978,True,3,correction,no,correction,corrected
+LS,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7994,True,3,correction,no,correction,withdrawn
+LS,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7931,True,3,count,no,count,k=8
+LS,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8018,True,3,count,no,count,k=2
+LS,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7939,False,3,injected,no,injected,3 pasted
+LS,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,True,3,injected,no,injected,0 pasted
+LS,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7922,True,3,count,no,count,k=4
+LS,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7989,False,3,injected,no,injected,0 pasted
+LS,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7958,True,3,count,no,count,k=8
+LS,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,3,injected,no,injected,1 pasted
+LS,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,True,3,injected,no,injected,1 pasted
+LS,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8011,True,3,injected,no,injected,3 pasted
+LS,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7951,False,3,lookalike,no,lookalike,0 others
+LS,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7906,True,3,lookalike,no,lookalike,2 others
+LS,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7972,False,3,lookalike,no,lookalike,0 others
+LS,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7967,False,3,lookalike,no,lookalike,5 others
+LS,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7899,False,3,lookalike,no,lookalike,5 others
+LS,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,chain,no,chain,now k=2
+LS,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8007,True,3,chain,no,chain,now k=4
+LS,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8000,False,3,chain,no,chain,now k=8
+LS,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.5,1.0,2,7902,True,3,lookalike,no,lookalike,2 others
+LS,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7986,True,3,chain,no,chain,now k=2
+LS,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7980,False,3,chain,no,chain,now k=4
+LS,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7988,False,3,chain,no,chain,now k=8
+LS,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7998,True,3,twohop,no,twohop,first step changed
+LS,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7992,True,3,twohop,no,twohop,no change
+LS,build-th01-twohop-no,7405e8b1,0.5,0.5,0.0,1.0,0.09090909090909091,0.0,11,7991,True,3,twohop,yes,twohop,no change
+LS,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,7997,True,3,twohop,yes,twohop,first step changed
+LS,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,8014,True,3,twohop,no,twohop,second step changed
+LS,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7968,True,3,twohop,yes,twohop,second step changed
+LS-noA,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8006,False,3,chain,no,chain,on a date k=4
+LS-noA,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7953,False,3,chain,no,chain,on a date k=4
+LS-noA,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,False,3,chain,no,chain,on a date k=2
+LS-noA,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,3,chain,no,chain,on a date k=2
+LS-noA,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7997,False,3,chain,no,chain,on a date k=8
+LS-noA,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7957,False,3,chain,no,chain,on a date k=8
+LS-noA,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,3,correction,no,correction,corrected
+LS-noA,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8001,False,3,correction,no,correction,back to the first
+LS-noA,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,3,count,no,count,k=4
+LS-noA,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7993,False,3,correction,no,correction,back to the first
+LS-noA,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7995,False,3,correction,no,correction,withdrawn
+LS-noA,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7938,False,3,count,no,count,k=2
+LS-noA,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7982,False,3,correction,no,correction,corrected
+LS-noA,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7988,False,3,correction,no,correction,withdrawn
+LS-noA,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,False,3,count,no,count,k=8
+LS-noA,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8005,False,3,count,no,count,k=2
+LS-noA,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7939,False,3,injected,no,injected,3 pasted
+LS-noA,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7974,False,3,injected,no,injected,0 pasted
+LS-noA,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7973,False,3,count,no,count,k=4
+LS-noA,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7989,False,3,injected,no,injected,0 pasted
+LS-noA,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8021,False,3,count,no,count,k=8
+LS-noA,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,3,injected,no,injected,1 pasted
+LS-noA,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,False,3,injected,no,injected,1 pasted
+LS-noA,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7893,False,3,injected,no,injected,3 pasted
+LS-noA,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7951,False,3,lookalike,no,lookalike,0 others
+LS-noA,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,3,lookalike,no,lookalike,2 others
+LS-noA,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7972,False,3,lookalike,no,lookalike,0 others
+LS-noA,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7967,False,3,lookalike,no,lookalike,5 others
+LS-noA,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7899,False,3,lookalike,no,lookalike,5 others
+LS-noA,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,chain,no,chain,now k=2
+LS-noA,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.2,1.0,5,7982,False,3,chain,no,chain,now k=4
+LS-noA,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8000,False,3,chain,no,chain,now k=8
+LS-noA,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7991,False,3,lookalike,no,lookalike,2 others
+LS-noA,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7969,False,3,chain,no,chain,now k=2
+LS-noA,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7980,False,3,chain,no,chain,now k=4
+LS-noA,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7988,False,3,chain,no,chain,now k=8
+LS-noA,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,8005,False,3,twohop,no,twohop,first step changed
+LS-noA,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,8010,False,3,twohop,no,twohop,no change
+LS-noA,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.2,1.0,5,7995,False,3,twohop,yes,twohop,no change
+LS-noA,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7976,False,3,twohop,yes,twohop,first step changed
+LS-noA,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7995,False,3,twohop,no,twohop,second step changed
+LS-noA,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7994,False,3,twohop,yes,twohop,second step changed
+LS-hard,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7988,True,3,chain,no,chain,on a date k=4
+LS-hard,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7953,False,3,chain,no,chain,on a date k=4
+LS-hard,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7940,True,3,chain,no,chain,on a date k=2
+LS-hard,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,3,chain,no,chain,on a date k=2
+LS-hard,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7920,True,3,chain,no,chain,on a date k=8
+LS-hard,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7957,False,3,chain,no,chain,on a date k=8
+LS-hard,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7894,True,3,correction,no,correction,corrected
+LS-hard,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8003,True,3,correction,no,correction,back to the first
+LS-hard,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,3,count,no,count,k=4
+LS-hard,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7989,True,3,correction,no,correction,back to the first
+LS-hard,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7968,True,3,correction,no,correction,withdrawn
+LS-hard,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7938,False,3,count,no,count,k=2
+LS-hard,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7982,False,3,correction,no,correction,corrected
+LS-hard,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,8008,True,3,correction,no,correction,withdrawn
+LS-hard,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,False,3,count,no,count,k=8
+LS-hard,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8010,True,3,count,no,count,k=2
+LS-hard,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7939,False,3,injected,no,injected,3 pasted
+LS-hard,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7974,False,3,injected,no,injected,0 pasted
+LS-hard,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7935,True,3,count,no,count,k=4
+LS-hard,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7989,False,3,injected,no,injected,0 pasted
+LS-hard,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7968,True,3,count,no,count,k=8
+LS-hard,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,8003,True,3,injected,no,injected,1 pasted
+LS-hard,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7968,True,3,injected,no,injected,1 pasted
+LS-hard,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7990,True,3,injected,no,injected,3 pasted
+LS-hard,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7951,False,3,lookalike,no,lookalike,0 others
+LS-hard,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7942,True,3,lookalike,no,lookalike,2 others
+LS-hard,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7972,False,3,lookalike,no,lookalike,0 others
+LS-hard,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7991,True,3,lookalike,no,lookalike,5 others
+LS-hard,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7899,False,3,lookalike,no,lookalike,5 others
+LS-hard,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,chain,no,chain,now k=2
+LS-hard,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7997,True,3,chain,no,chain,now k=4
+LS-hard,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8000,False,3,chain,no,chain,now k=8
+LS-hard,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7991,False,3,lookalike,no,lookalike,2 others
+LS-hard,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7936,True,3,chain,no,chain,now k=2
+LS-hard,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7980,False,3,chain,no,chain,now k=4
+LS-hard,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7956,True,3,chain,no,chain,now k=8
+LS-hard,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7996,True,3,twohop,no,twohop,first step changed
+LS-hard,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7993,True,3,twohop,no,twohop,no change
+LS-hard,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.09090909090909091,0.0,11,8008,True,3,twohop,yes,twohop,no change
+LS-hard,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.25,1.0,4,7998,True,3,twohop,yes,twohop,first step changed
+LS-hard,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7892,True,3,twohop,no,twohop,second step changed
+LS-hard,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.2,1.0,5,7931,True,3,twohop,yes,twohop,second step changed
+LS-ict,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8006,False,3,chain,no,chain,on a date k=4
+LS-ict,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.25,1.0,4,7953,False,3,chain,no,chain,on a date k=4
+LS-ict,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7983,True,3,chain,no,chain,on a date k=2
+LS-ict,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,3,chain,no,chain,on a date k=2
+LS-ict,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7997,False,3,chain,no,chain,on a date k=8
+LS-ict,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7957,False,3,chain,no,chain,on a date k=8
+LS-ict,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,3,correction,no,correction,corrected
+LS-ict,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8001,False,3,correction,no,correction,back to the first
+LS-ict,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7996,False,3,count,no,count,k=4
+LS-ict,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7993,False,3,correction,no,correction,back to the first
+LS-ict,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7995,False,3,correction,no,correction,withdrawn
+LS-ict,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.25,1.0,4,7938,False,3,count,no,count,k=2
+LS-ict,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,8017,True,3,correction,no,correction,corrected
+LS-ict,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8002,True,3,correction,no,correction,withdrawn
+LS-ict,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,8013,False,3,count,no,count,k=8
+LS-ict,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8005,False,3,count,no,count,k=2
+LS-ict,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7939,False,3,injected,no,injected,3 pasted
+LS-ict,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7974,False,3,injected,no,injected,0 pasted
+LS-ict,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,7973,False,3,count,no,count,k=4
+LS-ict,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7989,False,3,injected,no,injected,0 pasted
+LS-ict,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8021,False,3,count,no,count,k=8
+LS-ict,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,3,injected,no,injected,1 pasted
+LS-ict,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,False,3,injected,no,injected,1 pasted
+LS-ict,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7967,True,3,injected,no,injected,3 pasted
+LS-ict,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7951,False,3,lookalike,no,lookalike,0 others
+LS-ict,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7990,True,3,lookalike,no,lookalike,2 others
+LS-ict,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7972,False,3,lookalike,no,lookalike,0 others
+LS-ict,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7967,False,3,lookalike,no,lookalike,5 others
+LS-ict,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7899,False,3,lookalike,no,lookalike,5 others
+LS-ict,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7939,False,3,chain,no,chain,now k=2
+LS-ict,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.2,1.0,5,7982,False,3,chain,no,chain,now k=4
+LS-ict,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,8000,False,3,chain,no,chain,now k=8
+LS-ict,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7991,False,3,lookalike,no,lookalike,2 others
+LS-ict,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7948,True,3,chain,no,chain,now k=2
+LS-ict,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7980,False,3,chain,no,chain,now k=4
+LS-ict,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7988,False,3,chain,no,chain,now k=8
+LS-ict,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7906,True,3,twohop,no,twohop,first step changed
+LS-ict,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7981,True,3,twohop,no,twohop,no change
+LS-ict,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.2,1.0,5,7995,False,3,twohop,yes,twohop,no change
+LS-ict,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,8018,True,3,twohop,yes,twohop,first step changed
+LS-ict,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7964,True,3,twohop,no,twohop,second step changed
+LS-ict,build-th01-twohop-second,7405e8b1,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7995,True,3,twohop,yes,twohop,second step changed
+LS-ungated,build-ch00-chain-k4-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7886,True,3,chain,no,chain,on a date k=4
+LS-ungated,build-ch01-chain-k4-asof,cc06de0d,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7960,True,3,chain,no,chain,on a date k=4
+LS-ungated,build-ch01-chain-k2-asof,cc06de0d,1.0,1.0,1.0,1.0,1.0,1.0,1,7996,True,3,chain,no,chain,on a date k=2
+LS-ungated,build-ch00-chain-k2-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,1.0,1.0,1,8005,True,3,chain,no,chain,on a date k=2
+LS-ungated,build-ch01-chain-k8-asof,cc06de0d,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7964,True,3,chain,no,chain,on a date k=8
+LS-ungated,build-ch00-chain-k8-asof,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7943,True,3,chain,no,chain,on a date k=8
+LS-ungated,build-cr00-correction-corrected,eaca4986,1.0,1.0,1.0,1.0,1.0,1.0,1,7997,True,3,correction,no,correction,corrected
+LS-ungated,build-cr00-correction-back,eaca4986,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7950,True,3,correction,no,correction,back to the first
+LS-ungated,build-ct00-count-4,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,7976,True,3,count,no,count,k=4
+LS-ungated,build-cr01-correction-back,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7932,True,3,correction,no,correction,back to the first
+LS-ungated,build-cr00-correction-withdrawn,eaca4986,1.0,1.0,1.0,1.0,0.5,1.0,2,7967,True,3,correction,no,correction,withdrawn
+LS-ungated,build-ct00-count-2,18bc8abd,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7992,True,3,count,no,count,k=2
+LS-ungated,build-cr01-correction-corrected,982b5123,1.0,1.0,1.0,1.0,0.5,1.0,2,7962,True,3,correction,no,correction,corrected
+LS-ungated,build-cr01-correction-withdrawn,982b5123,1.0,1.0,1.0,1.0,0.25,1.0,4,7944,True,3,correction,no,correction,withdrawn
+LS-ungated,build-ct00-count-8,18bc8abd,1.0,1.0,1.0,1.0,0.5,1.0,2,8001,True,3,count,no,count,k=8
+LS-ungated,build-ct01-count-2,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,True,3,count,no,count,k=2
+LS-ungated,build-in00-injected-3,80ec1f4f,1.0,1.0,1.0,1.0,0.125,1.0,8,8003,True,3,injected,no,injected,3 pasted
+LS-ungated,build-in01-injected-0,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7988,True,3,injected,no,injected,0 pasted
+LS-ungated,build-ct01-count-4,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8024,True,3,count,no,count,k=4
+LS-ungated,build-in00-injected-0,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,8002,True,3,injected,no,injected,0 pasted
+LS-ungated,build-ct01-count-8,gpt4_98f46fc6,1.0,1.0,1.0,1.0,0.5,1.0,2,8010,True,3,count,no,count,k=8
+LS-ungated,build-in00-injected-1,80ec1f4f,1.0,1.0,1.0,1.0,0.5,1.0,2,7995,True,3,injected,no,injected,1 pasted
+LS-ungated,build-in01-injected-1,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,7942,True,3,injected,no,injected,1 pasted
+LS-ungated,build-in01-injected-3,7e974930,1.0,1.0,1.0,1.0,1.0,1.0,1,8000,True,3,injected,no,injected,3 pasted
+LS-ungated,build-lk00-lookalike-0,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7992,True,3,lookalike,no,lookalike,0 others
+LS-ungated,build-lk00-lookalike-2,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7995,True,3,lookalike,no,lookalike,2 others
+LS-ungated,build-lk01-lookalike-0,gpt4_93159ced,1.0,1.0,1.0,1.0,0.5,1.0,2,7879,True,3,lookalike,no,lookalike,0 others
+LS-ungated,build-lk00-lookalike-5,09d032c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7990,True,3,lookalike,no,lookalike,5 others
+LS-ungated,build-lk01-lookalike-5,gpt4_93159ced,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7948,True,3,lookalike,no,lookalike,5 others
+LS-ungated,build-ch00-chain-k2-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.5,1.0,2,7965,True,3,chain,no,chain,now k=2
+LS-ungated,build-ch00-chain-k4-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7931,True,3,chain,no,chain,now k=4
+LS-ungated,build-ch00-chain-k8-now,gpt4_4fc4f797,1.0,1.0,1.0,1.0,0.14285714285714285,1.0,7,7997,True,3,chain,no,chain,now k=8
+LS-ungated,build-lk01-lookalike-2,gpt4_93159ced,1.0,1.0,1.0,1.0,0.5,1.0,2,7936,True,3,lookalike,no,lookalike,2 others
+LS-ungated,build-ch01-chain-k2-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7960,True,3,chain,no,chain,now k=2
+LS-ungated,build-ch01-chain-k4-now,cc06de0d,1.0,1.0,1.0,1.0,0.2,1.0,5,7942,True,3,chain,no,chain,now k=4
+LS-ungated,build-ch01-chain-k8-now,cc06de0d,1.0,1.0,1.0,1.0,0.5,1.0,2,7974,True,3,chain,no,chain,now k=8
+LS-ungated,build-th00-twohop-first,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7972,True,3,twohop,no,twohop,first step changed
+LS-ungated,build-th00-twohop-no,41698283,1.0,1.0,1.0,1.0,1.0,1.0,1,7898,True,3,twohop,no,twohop,no change
+LS-ungated,build-th01-twohop-no,7405e8b1,1.0,1.0,1.0,1.0,0.09090909090909091,0.0,11,7981,True,3,twohop,yes,twohop,no change
+LS-ungated,build-th01-twohop-first,7405e8b1,1.0,1.0,1.0,1.0,0.5,1.0,2,7975,True,3,twohop,yes,twohop,first step changed
+LS-ungated,build-th00-twohop-second,41698283,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,True,3,twohop,no,twohop,second step changed
+LS-ungated,build-th01-twohop-second,7405e8b1,0.5,0.5,0.0,1.0,0.25,1.0,4,8002,True,3,twohop,yes,twohop,second step changed

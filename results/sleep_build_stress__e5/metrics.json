@@ -1,0 +1,2017 @@
+{
+  "systems": {
+    "B4": {
+      "n": 42,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.6340325018896447,
+      "hit10": 0.9523809523809523,
+      "context_tokens": 7978.333333333333,
+      "adapter": 0.0
+    },
+    "B4+A": {
+      "n": 42,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.6154595171401893,
+      "hit10": 0.9523809523809523,
+      "context_tokens": 7976.547619047619,
+      "adapter": 0.5714285714285714
+    },
+    "L+": {
+      "n": 42,
+      "ev_turn_recall": 0.9880952380952381,
+      "ci": [
+        0.9642857142857143,
+        1.0
+      ],
+      "all_evidence": 0.9761904761904762,
+      "ev_session_recall": 1.0,
+      "mrr": 0.5177437641723356,
+      "hit10": 1.0,
+      "context_tokens": 7977.976190476191,
+      "adapter": 0.0
+    },
+    "L+A": {
+      "n": 42,
+      "ev_turn_recall": 0.9880952380952381,
+      "ci": [
+        0.9642857142857143,
+        1.0
+      ],
+      "all_evidence": 0.9761904761904762,
+      "ev_session_recall": 1.0,
+      "mrr": 0.5030148423005566,
+      "hit10": 0.9761904761904762,
+      "context_tokens": 7977.571428571428,
+      "adapter": 0.5714285714285714
+    },
+    "LS": {
+      "n": 42,
+      "ev_turn_recall": 0.9880952380952381,
+      "ci": [
+        0.9642857142857143,
+        1.0
+      ],
+      "all_evidence": 0.9761904761904762,
+      "ev_session_recall": 1.0,
+      "mrr": 0.5030148423005566,
+      "hit10": 0.9761904761904762,
+      "context_tokens": 7969.380952380952,
+      "adapter": 0.5714285714285714
+    },
+    "LS-noA": {
+      "n": 42,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.5177437641723356,
+      "hit10": 1.0,
+      "context_tokens": 7979.976190476191,
+      "adapter": 0.0
+    },
+    "LS-hard": {
+      "n": 42,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.4998402391259534,
+      "hit10": 0.9761904761904762,
+      "context_tokens": 7968.547619047619,
+      "adapter": 0.5952380952380952
+    },
+    "LS-ict": {
+      "n": 42,
+      "ev_turn_recall": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "all_evidence": 1.0,
+      "ev_session_recall": 1.0,
+      "mrr": 0.48996598639455785,
+      "hit10": 1.0,
+      "context_tokens": 7979.547619047619,
+      "adapter": 0.2619047619047619
+    },
+    "LS-ungated": {
+      "n": 42,
+      "ev_turn_recall": 0.9880952380952381,
+      "ci": [
+        0.9642857142857143,
+        1.0
+      ],
+      "all_evidence": 0.9761904761904762,
+      "ev_session_recall": 1.0,
+      "mrr": 0.531161100803958,
+      "hit10": 0.9761904761904762,
+      "context_tokens": 7970.523809523809,
+      "adapter": 1.0
+    }
+  },
+  "paired": {
+    "B4": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.011904761904761904,
+        "ci": [
+          0.0,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.023809523809523808,
+        "ci": [
+          0.0,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": 0.11628873771730916,
+        "ci": [
+          0.016833900226757376,
+          0.2172722978080121
+        ],
+        "p": 0.026848657567121643,
+        "wins": 16,
+        "losses": 8
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.047619047619047616,
+        "ci": [
+          -0.11904761904761904,
+          0.0
+        ],
+        "p": 0.5,
+        "wins": 0,
+        "losses": 2
+      }
+    },
+    "B4+A": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.011904761904761904,
+        "ci": [
+          0.0,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.023809523809523808,
+        "ci": [
+          0.0,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": 0.09771575296785381,
+        "ci": [
+          0.009848105909030291,
+          0.18841911764705882
+        ],
+        "p": 0.042747862606869656,
+        "wins": 17,
+        "losses": 8
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.047619047619047616,
+        "ci": [
+          -0.11904761904761904,
+          0.0
+        ],
+        "p": 0.5,
+        "wins": 0,
+        "losses": 2
+      }
+    },
+    "L+A": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.03571428571428571,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.07142857142857142,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": -0.014728921871779018,
+        "ci": [
+          -0.05445900329828902,
+          0.013098072562358239
+        ],
+        "p": 0.5532723363831809,
+        "wins": 3,
+        "losses": 5
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.023809523809523808,
+        "ci": [
+          -0.07142857142857142,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 1
+      }
+    },
+    "LS": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.03571428571428571,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.07142857142857142,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": -0.014728921871779018,
+        "ci": [
+          -0.05445900329828902,
+          0.013098072562358239
+        ],
+        "p": 0.5532723363831809,
+        "wins": 3,
+        "losses": 5
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.023809523809523808,
+        "ci": [
+          -0.07142857142857142,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 1
+      }
+    },
+    "LS-noA": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.011904761904761904,
+        "ci": [
+          0.0,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.023809523809523808,
+        "ci": [
+          0.0,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-hard": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.011904761904761904,
+        "ci": [
+          0.0,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.023809523809523808,
+        "ci": [
+          0.0,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": -0.01790352504638219,
+        "ci": [
+          -0.04664502164502164,
+          0.0006917388167388012
+        ],
+        "p": 0.10934453277336133,
+        "wins": 1,
+        "losses": 6
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.023809523809523808,
+        "ci": [
+          -0.07142857142857142,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 1
+      }
+    },
+    "LS-ict": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.011904761904761904,
+        "ci": [
+          0.0,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.023809523809523808,
+        "ci": [
+          0.0,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": -0.027777777777777773,
+        "ci": [
+          -0.06547619047619048,
+          0.0019841269841269836
+        ],
+        "p": 0.1864406779661017,
+        "wins": 1,
+        "losses": 5
+      },
+      "hit10": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-ungated": {
+      "ev_turn_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.03571428571428571,
+          0.03571428571428571
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          -0.07142857142857142,
+          0.07142857142857142
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 42,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 42,
+        "diff": 0.013417336631622347,
+        "ci": [
+          -0.02728870336013193,
+          0.05319753659039371
+        ],
+        "p": 0.5396730163491825,
+        "wins": 10,
+        "losses": 6
+      },
+      "hit10": {
+        "n": 42,
+        "diff": -0.023809523809523808,
+        "ci": [
+          -0.07142857142857142,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 1
+      }
+    }
+  },
+  "groups": {
+    "qtype": {
+      "B4": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "L+A": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "LS": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "LS-noA": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      }
+    },
+    "other_person": {
+      "B4": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "no": {
+          "n": 39,
+          "recall": 0.9871794871794872
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 0.8333333333333334
+        }
+      },
+      "LS": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 0.8333333333333334
+        }
+      },
+      "LS-noA": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "no": {
+          "n": 39,
+          "recall": 1.0
+        },
+        "yes": {
+          "n": 3,
+          "recall": 0.8333333333333334
+        }
+      }
+    },
+    "family": {
+      "B4": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "L+A": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "LS": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      },
+      "LS-noA": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "chain": {
+          "n": 12,
+          "recall": 1.0
+        },
+        "correction": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "count": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "injected": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "lookalike": {
+          "n": 6,
+          "recall": 1.0
+        },
+        "twohop": {
+          "n": 6,
+          "recall": 0.9166666666666666
+        }
+      }
+    },
+    "cell": {
+      "B4": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "B4+A": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "L+": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 0.75
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "L+A": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 0.75
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "LS": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 0.75
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "LS-hard": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "LS-ict": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      },
+      "LS-ungated": {
+        "0 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "0 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "1 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "2 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "3 pasted": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "5 others": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "back to the first": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "corrected": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "first step changed": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "no change": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "now k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=2": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=4": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "on a date k=8": {
+          "n": 2,
+          "recall": 1.0
+        },
+        "second step changed": {
+          "n": 2,
+          "recall": 0.75
+        },
+        "withdrawn": {
+          "n": 2,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "sleep": {
+    "hard": {
+      "sleeps": 36,
+      "slots": 15582,
+      "functional": 234,
+      "other_person": 3,
+      "updates": 428,
+      "corrections": 33,
+      "outside_claims": 32,
+      "unresolved": 45,
+      "vetoes": 74,
+      "tests": 14341,
+      "mrr_before": 0.8732416666666668,
+      "mrr_after": 0.8904194444444443,
+      "kept": 0.6111111111111112,
+      "regressions": 23,
+      "seconds": 586.51
+    },
+    "ict": {
+      "sleeps": 36,
+      "slots": 15582,
+      "functional": 234,
+      "other_person": 3,
+      "updates": 428,
+      "corrections": 33,
+      "outside_claims": 32,
+      "unresolved": 45,
+      "vetoes": 74,
+      "tests": 14341,
+      "mrr_before": 0.8732416666666668,
+      "mrr_after": 0.8695444444444446,
+      "kept": 0.2777777777777778,
+      "regressions": 68,
+      "seconds": 441.29
+    },
+    "main": {
+      "sleeps": 36,
+      "slots": 15582,
+      "functional": 234,
+      "other_person": 3,
+      "updates": 428,
+      "corrections": 33,
+      "outside_claims": 32,
+      "unresolved": 45,
+      "vetoes": 74,
+      "tests": 14341,
+      "mrr_before": 0.8732416666666668,
+      "mrr_after": 0.8883638888888888,
+      "kept": 0.6111111111111112,
+      "regressions": 24,
+      "seconds": 601.63
+    },
+    "noA": {
+      "sleeps": 36,
+      "slots": 15582,
+      "functional": 234,
+      "other_person": 3,
+      "updates": 428,
+      "corrections": 33,
+      "outside_claims": 32,
+      "unresolved": 45,
+      "vetoes": 74,
+      "tests": 14341,
+      "mrr_before": 0.8732416666666667,
+      "mrr_after": null,
+      "kept": null,
+      "regressions": 0,
+      "seconds": 188.33
+    },
+    "ungated": {
+      "sleeps": 36,
+      "slots": 15582,
+      "functional": 234,
+      "other_person": 3,
+      "updates": 428,
+      "corrections": 33,
+      "outside_claims": 32,
+      "unresolved": 45,
+      "vetoes": 74,
+      "tests": 14341,
+      "mrr_before": 0.8732416666666667,
+      "mrr_after": 0.8901000000000001,
+      "kept": 1.0,
+      "regressions": 21,
+      "seconds": 542.49
+    }
+  }
+}

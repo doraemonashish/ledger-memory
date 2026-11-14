@@ -1,0 +1,723 @@
+{
+  "systems": {
+    "L+": {
+      "n": 142,
+      "ev_turn_recall": 0.7176987429628275,
+      "ci": [
+        0.6590507057496494,
+        0.7747227684287543
+      ],
+      "all_evidence": 0.5563380281690141,
+      "ev_session_recall": 0.8474625530963559,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7957.274647887324,
+      "adapter": 0.0
+    },
+    "LS-tl": {
+      "n": 142,
+      "ev_turn_recall": 0.7176987429628275,
+      "ci": [
+        0.6585576051002988,
+        0.7750283868615734
+      ],
+      "all_evidence": 0.5563380281690141,
+      "ev_session_recall": 0.8474625530963559,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7956.401408450704,
+      "adapter": 0.0
+    },
+    "LS-veto": {
+      "n": 142,
+      "ev_turn_recall": 0.7165250340426397,
+      "ci": [
+        0.6560772971160296,
+        0.7755467019287441
+      ],
+      "all_evidence": 0.5563380281690141,
+      "ev_session_recall": 0.8480494075564498,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7957.422535211268,
+      "adapter": 0.0
+    },
+    "LS-noA": {
+      "n": 142,
+      "ev_turn_recall": 0.7165250340426397,
+      "ci": [
+        0.6565864791018841,
+        0.7760026541826718
+      ],
+      "all_evidence": 0.5563380281690141,
+      "ev_session_recall": 0.8480494075564498,
+      "mrr": 0.526424074907543,
+      "hit10": 0.8028169014084507,
+      "context_tokens": 7956.549295774648,
+      "adapter": 0.0
+    }
+  },
+  "paired": {
+    "LS-tl": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-veto": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": -0.0011737089201877939,
+        "ci": [
+          -0.018779342723004695,
+          0.012910798122065727
+        ],
+        "p": 1.0,
+        "wins": 2,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          -0.02112676056338028,
+          0.02112676056338028
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.0005868544600938962,
+        "ci": [
+          -0.018779342723004695,
+          0.014671361502347416
+        ],
+        "p": 1.0,
+        "wins": 3,
+        "losses": 1
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "LS-noA": {
+      "ev_turn_recall": {
+        "n": 142,
+        "diff": -0.0011737089201877939,
+        "ci": [
+          -0.018779342723004695,
+          0.012910798122065727
+        ],
+        "p": 1.0,
+        "wins": 2,
+        "losses": 1
+      },
+      "all_evidence": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          -0.02112676056338028,
+          0.02112676056338028
+        ],
+        "p": 1.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "ev_session_recall": {
+        "n": 142,
+        "diff": 0.0005868544600938962,
+        "ci": [
+          -0.018779342723004695,
+          0.014671361502347416
+        ],
+        "p": 1.0,
+        "wins": 3,
+        "losses": 1
+      },
+      "mrr": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "hit10": {
+        "n": 142,
+        "diff": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "wins": 0,
+        "losses": 0
+      }
+    }
+  },
+  "groups": {
+    "qtype": {
+      "L+": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.42182539682539677
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333334
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424241
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-tl": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.42182539682539677
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333334
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424242
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-veto": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      }
+    },
+    "other_person": {
+      "L+": {
+        "no": {
+          "n": 121,
+          "recall": 0.7106446698388847
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      },
+      "LS-tl": {
+        "no": {
+          "n": 121,
+          "recall": 0.7106446698388847
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      },
+      "LS-veto": {
+        "no": {
+          "n": 121,
+          "recall": 0.7092672593705651
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      },
+      "LS-noA": {
+        "no": {
+          "n": 121,
+          "recall": 0.7092672593705652
+        },
+        "yes": {
+          "n": 21,
+          "recall": 0.7583436404864976
+        }
+      }
+    },
+    "ability": {
+      "L+": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.42182539682539677
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333334
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424241
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-tl": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.8625
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.42182539682539677
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.5520833333333334
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8179924242424242
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-veto": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      },
+      "LS-noA": {
+        "contradiction_resolution": {
+          "n": 16,
+          "recall": 0.89375
+        },
+        "event_ordering": {
+          "n": 16,
+          "recall": 0.4218253968253968
+        },
+        "information_extraction": {
+          "n": 16,
+          "recall": 0.7083333333333333
+        },
+        "instruction_following": {
+          "n": 16,
+          "recall": 0.4895833333333333
+        },
+        "knowledge_update": {
+          "n": 16,
+          "recall": 0.9166666666666666
+        },
+        "multi_session_reasoning": {
+          "n": 16,
+          "recall": 0.8388257575757576
+        },
+        "preference_following": {
+          "n": 16,
+          "recall": 0.7708333333333333
+        },
+        "summarization": {
+          "n": 14,
+          "recall": 0.3649621212121212
+        },
+        "temporal_reasoning": {
+          "n": 16,
+          "recall": 1.0
+        }
+      }
+    },
+    "category": {
+      "L+": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.728042328042328
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8282738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7722222222222221
+        }
+      },
+      "LS-tl": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.728042328042328
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.8282738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7722222222222221
+        }
+      },
+      "LS-veto": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7743386243386243
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7657738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7722222222222221
+        }
+      },
+      "LS-noA": {
+        "Asking Recommendation": {
+          "n": 18,
+          "recall": 0.6414141414141414
+        },
+        "Coding": {
+          "n": 18,
+          "recall": 0.7773148148148148
+        },
+        "Legal and Administrative": {
+          "n": 18,
+          "recall": 0.7743386243386243
+        },
+        "Lifestyle": {
+          "n": 18,
+          "recall": 0.6685185185185185
+        },
+        "Math": {
+          "n": 18,
+          "recall": 0.7250280583613917
+        },
+        "Philosophical or Ethical Discussion": {
+          "n": 18,
+          "recall": 0.6130621693121694
+        },
+        "Therapy and Emotional Support": {
+          "n": 16,
+          "recall": 0.7657738095238095
+        },
+        "Writing Assistant & Learning": {
+          "n": 18,
+          "recall": 0.7722222222222221
+        }
+      }
+    }
+  }
+}
