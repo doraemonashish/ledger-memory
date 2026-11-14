@@ -485,3 +485,8 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 - With that check the certificate's sequence ran on to fast 0.80 (38 build answers, none
   wrong); the e5 fast threshold is 0.80. Requiring cited turns to name the attribute was
   tried and dropped: it cost too many build answers.
+- LS-recall (after the freeze, branch recall): drafts built at question time fix the split
+  chains (book club books in two slots) and the withdrawal answer; the belief witness only
+  helps when the match is as close as two keys of one attribute (slot tau). Shape packing
+  dropped; standing orders kept as opt-in (LS-orders). LS untouched: every addition is a
+  switch that is off in LS, and certified answers were checked identical.

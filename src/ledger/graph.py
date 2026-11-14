@@ -1247,13 +1247,27 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
     tail = vkey.split(BLANK, 1)[1].strip(" .") if BLANK in vkey else ""
     if tail and tail.split()[0].lower() in _PREPS:      # "Lantern Yoga", not "... for yoga"
         tail = ""
-    return {"slot": last["slot"], "value": v["value"], "fid": v["fid"],
-            "src": [t for _, w in path for t in w["src"]],
-            "surface": f"{v['value']} {tail}".strip(), "statement": v["text"],
-            "date": v["date"], "sim": round(top_sim, 4), "margin": round(top_sim - second, 4),
-            "entity": ent, "asof": asof_day,
-            "path": [{"slot": s["slot"], "key": s["key"], "value": w["value"], "fid": w["fid"],
-                      "date": w["date"]} for s, w in path]}
+    hit = {"slot": last["slot"], "value": v["value"], "fid": v["fid"],
+           "src": [t for _, w in path for t in w["src"]],
+           "surface": f"{v['value']} {tail}".strip(), "statement": v["text"],
+           "date": v["date"], "sim": round(top_sim, 4), "margin": round(top_sim - second, 4),
+           "entity": ent, "asof": asof_day,
+           "path": [{"slot": s["slot"], "key": s["key"], "value": w["value"], "fid": w["fid"],
+                     "date": w["date"]} for s, w in path]}
+    if len(path) > 1 and not _names_attribute(path[0][0]["key"], path[0][1]["text"]):
+        hit["weak_first"] = path[0][1]["src"]        # see graph_answer's chain_support
+    return hit
+
+
+def _names_attribute(key: str, text: str) -> bool:
+    """Whether a statement names its slot's attribute ("thesis advisor"), or the slot has no
+    words of its own to name. "The user has a professor in their department named Hugo
+    Marchetti" does not state who the thesis advisor is."""
+    own = {_stem(w) for w in _attribute_words(key)[1]}
+    said = _words(text)
+    return not own or any(c == w or (min(len(c), len(w)) >= 5 and (c.startswith(w)
+                                                                       or w.startswith(c)))
+                          for w in own for c in said)
 
 
 # ---- recall-time reconstruction (drafts the reader checks) --------------------------------
@@ -1370,6 +1384,11 @@ def reconstruct(graph: dict, question: str, qvec: np.ndarray,
         return None
     pick = held[-1]
     value = pick["value"]
+    asked = _asked(question)
+    named = _words(value) | _words(pick["text"]) | set().union(
+        *(_words(graph["slots"][p["slot"]]["key"]) for p in held if p["slot"] in graph["slots"]))
+    if asked and not any(a.startswith(n) or n.startswith(a) for a in asked for n in named):
+        return None            # "In which building ...?" with a timeline of advisors
     others = [p for p in points if p is not pick]
     return {"slot": pick["slot"], "value": value, "fid": pick.get("fid"), "src": pick["src"],
             "surface": value, "statement": pick["text"], "date": pick["date"],
@@ -1407,6 +1426,43 @@ def absence(graph: dict, question: str, qvec: np.ndarray,
             "sim": round(top_sim, 4), "margin": round(gap, 4), "entity": ent, "asof": None,
             "path": [], "kind": "absence", "ended": before[-1]["value"],
             "ended_by": end.get("ended_by"), "doubts": []}
+
+
+# ---- the belief witness for ranking ---------------------------------------------------------
+_FORMS: dict = {}                 # graph id -> (slot list, form vectors, form -> slot index)
+
+
+def belief_turns(graph: dict, question: str, qvec: np.ndarray,
+                 slot_vecs: Callable[[list[str]], np.ndarray], asof_day: str | None,
+                 tau: float, near: float = 0.05) -> tuple[float, list[str]]:
+    """How strongly the question matches a belief, and the turns those beliefs cite: the
+    best similarity of a slot's question form among slots that share one of the question's
+    words, and the cited turns of every slot within `near` of the best (at least `tau`),
+    the version in force on the asked day (now: the current one) first, then the rest
+    newest first. Ranking only: the turns order rounds, they answer nothing."""
+    qwords = _words(question)
+    cands = [s for s in graph.get("slots", {}).values()
+             if qwords & _words(s["key"]) and s["family"] == "state"]
+    if not cands:
+        return 0.0, []
+    forms = [(i, q) for i, s in enumerate(cands) for q in (s.get("questions") or [s["question"]])]
+    fsims = slot_vecs([q for _, q in forms]) @ qvec
+    sims = np.full(len(cands), -9.0)
+    for (i, _), x in zip(forms, fsims):
+        sims[i] = max(sims[i], float(x))
+    best = float(sims.max())
+    if best < tau:
+        return best, []
+    turns: list[str] = []
+    for i in np.argsort(-sims):
+        if sims[i] < max(tau, best - near):
+            break
+        sl = cands[int(i)]
+        live = [v for v in sl["versions"] if v["status"] not in ("outside-claim", "other-person")]
+        first = version_on(sl, asof_day)
+        for v in ([first] if first else []) + sorted(live, key=lambda v: v["date"], reverse=True):
+            turns += [t for t in v["src"] if t not in turns]
+    return best, turns
 
 
 # ---- counting occasions -------------------------------------------------------------------

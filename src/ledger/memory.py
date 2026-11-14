@@ -10,6 +10,7 @@ Read path (per question):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -68,6 +69,21 @@ def _terms(s: str) -> set[str]:
 GRAPH_READ_VERSION = 5
 
 
+# A question about what the assistant said ("What was the name of the app you recommended?"):
+# the raw text ranks it best; facts are mostly about the user.
+_ASKS_ASSISTANT = re.compile(
+    r"\b(?:you (?:said|told|mentioned|recommended|suggested|gave|shared|listed|provided|"
+    r"wrote|explained|described|came up with|helped)|your (?:recommendation|suggestion|advice|"
+    r"answer|list|explanation)|did you|remind me (?:what|of what|which) you|"
+    r"our (?:previous |last |earlier )?(?:chat|conversation))\b", re.I)
+
+
+def _shadow_pick(question: str, question_date: str, share: float) -> bool:
+    """A fixed share of questions, the same ones in every run."""
+    h = int(hashlib.sha256(f"{question}|{question_date}".encode()).hexdigest()[:8], 16)
+    return h % 1000 < share * 1000
+
+
 @dataclass
 class LedgerConfig:
     budget: int = 8000
@@ -115,6 +131,17 @@ class LedgerConfig:
                                       # (draft, cited turns, doubts); a full read if rejected
     draft_tau: float = 0.0            # question-to-slot similarity a draft needs
                                       # (0: fast tau - 0.04)
+    rank_route: bool = False          # ranking only: three witnesses (the raw text as hybrid
+                                      # retrieval ranks it, Ledger's own order, the rounds
+                                      # the question's beliefs cite) fused with weights the
+                                      # question's belief match chooses; the context is
+                                      # still packed from Ledger's own order
+    rank_tau: float = 0.0             # belief match that lets beliefs lead (0: the slot tau,
+                                      # the similarity at which two keys are one attribute)
+    chain_support: bool = False       # the stepping-stone rule (graph_answer)
+    shadow: float = 0.0               # share of the graph's own answers also read in full,
+                                      # to watch its error rate (ledger.bounds); the answer
+                                      # stays the graph's
     recall: bool = False              # with speculate: more drafts, built at question time
                                       # (graph.reconstruct: every slot the question's
                                       # attribute names and the sentences that change it,
@@ -448,6 +475,7 @@ class Ledger:
         has_window = cfg.use_time and (tw.get("start") or tw.get("end"))
         queries = [question] + a["rewrites"]
         qvecs = self.embedder.embed(queries, kind="query")
+        q0 = qvecs[:1]                       # the question's own vector, never adapted
         emb = self.embedder.name
         k_r = cfg.k_rounds * (2 if a["aggregate"] else 1)
         state = None
@@ -463,6 +491,9 @@ class Ledger:
                 fast, spec_note = self._fast_answer(ns, state.graph, question, question_date,
                                                     raw_q, cfg, usage, t0)
                 if fast is not None:
+                    if cfg.shadow and _shadow_pick(question, question_date, cfg.shadow):
+                        fast = self._shadow(ns, question, question_date, fast, budget, cfg,
+                                            reader_note)
                     return fast
 
         # ---- rounds
@@ -579,12 +610,17 @@ class Ledger:
         excerpts = render_excerpts(packed, caps, ref_date=ref, focus=focus)
         context = (mem_text + "\n\n" if mem_text else "") + excerpts
         context_ids = set(packed.turn_ids()) | mem_src
-        ranked_units = [json.loads(all_rounds[rid]["turn_ids"]) for rid in order[:50]]
+        ranked, route = order, None
+        if cfg.rank_route:
+            ranked, route = self._route_rank(ns, question, question_date, order, all_rounds,
+                                             q0, state, cfg)
+        ranked_units = [json.loads(all_rounds[rid]["turn_ids"]) for rid in ranked[:50]]
         if context_only:
             return Answer(text="", claims=[], abstain=False, context_ids=sorted(context_ids),
                           context_tokens=count_tokens(context), usage=usage,
                           latency_ms=(time.time() - t0) * 1000,
                           debug={"context_only": True, "ranked_units": ranked_units,
+                                 **({"route": route} if route else {}),
                                  "excerpt_ids": packed.turn_ids(),
                                  "memory_src_ids": sorted(mem_src),
                                  "memory_text": mem_text,
@@ -659,7 +695,7 @@ class Ledger:
                    "verify": vinfo, "draft": draft, "calc": rr.calc,
                    "provenance_retry": retry, "truncated_units": packed.truncated,
                    "uncited": [] if abstain else uncited_names(text, claims, question),
-                   "ranked_units": ranked_units,
+                   "ranked_units": ranked_units, **({"route": route} if route else {}),
                    **({"sleep_no": state.sleep_no, "adapter": state.adapter is not None}
                       if state is not None else {}),
                    **({"speculation": spec_note} if spec_note else {})},
@@ -682,12 +718,13 @@ class Ledger:
         tau = cfg.fast_tau or default_taus(self.embedder.name)["fast"]
         embed_q = lambda texts: self.embedder.embed(texts, kind="query")  # noqa: E731
         hit = graph_answer(self.store, ns, graph, question, question_date, qvec, embed_q,
-                           tau, cfg.fast_margin)
+                           tau, cfg.fast_margin, chain_support=cfg.chain_support)
         note = None
         if hit is None and cfg.speculate:
             dtau = cfg.draft_tau or tau - 0.04
             hit = graph_answer(self.store, ns, graph, question, question_date, qvec, embed_q,
-                               dtau, cfg.fast_margin, draft=True)
+                               dtau, cfg.fast_margin, draft=True,
+                               chain_support=cfg.chain_support)
             if cfg.recall:
                 hit = self._recall_draft(ns, graph, question, question_date, qvec, embed_q,
                                          dtau, cfg.fast_margin, hit)
@@ -699,6 +736,62 @@ class Ledger:
         if hit is None:
             return None, None
         return self._graph_reply(hit, usage, t0, note), note
+
+    def _shadow(self, ns: str, question: str, question_date: str, fast: Answer,
+                budget: int | None, cfg, reader_note: str) -> Answer:
+        """A shadow read: the reader answers the same question in full, and whether it
+        agrees with the graph is recorded. The answer stays the graph's; the read's cost is
+        counted."""
+        from dataclasses import replace
+
+        from .graph import norm_value
+        full = self.answer(ns, question, question_date, budget=budget,
+                           config=replace(cfg, fast_path=False, shadow=0.0),
+                           reader_note=reader_note)
+        hit = fast.debug["fast_path"]
+        said = norm_value(full.text or "")
+        agree = (str(hit.get("value")) in said if hit.get("count") is not None
+                 else bool(hit.get("value")) and norm_value(hit["value"]) in said)
+        fast.usage.add(full.usage)
+        fast.debug["shadow"] = {"read": (full.text or "")[:300], "agree": agree,
+                                "abstain": full.abstain}
+        return fast
+
+    def _route_rank(self, ns: str, question: str, question_date: str, order: list[str],
+                    all_rounds: dict, q0, state, cfg) -> tuple[list[str], dict]:
+        """Belief-routed ranking. Three witnesses rank the same rounds: the raw text (BM25 and
+        dense over raw rounds, as hybrid retrieval ranks them), Ledger's own order, and the
+        rounds the question's beliefs cite (graph.belief_turns). A question about what the
+        assistant said is led by the raw text; a belief matched as closely as two keys of one
+        attribute (the slot tau) lets beliefs lead; anything else fuses raw text and
+        Ledger's order evenly. On LongMemEval development, beliefs ranked well only at that
+        closeness (MRR 0.89 at 0.90 or more, against 0.33 to 0.65 below)."""
+        from .graph import belief_turns, default_taus
+        raw = rrf(bm25_lists(self.store, ns, "rounds_raw", [question], 50)
+                  + dense_lists(self.store, ns, "round_raw", self.embedder.name, q0, 50))
+        raw = sorted((r for r in raw if r in all_rounds), key=lambda r: -raw[r])
+        sim, turns = 0.0, []
+        graph = state.graph if state is not None else None
+        if graph and not _ASKS_ASSISTANT.search(question):
+            named = dates_in(question, question_date)
+            tau = cfg.rank_tau or default_taus(self.embedder.name)["slot"]
+            sim, turns = belief_turns(graph, question, q0[0],
+                                      lambda t: self.embedder.embed(t, kind="query"),
+                                      named[0] if len(named) == 1 else None, tau)
+        t2r = {t: rid for rid, r in all_rounds.items() for t in json.loads(r["turn_ids"])}
+        beliefs = list(dict.fromkeys(t2r[t] for t in turns if t in t2r))
+        if _ASKS_ASSISTANT.search(question):
+            how, lists = "assistant", [(raw, 2.0), (order, 1.0)]
+        elif beliefs:
+            how, lists = "belief", [(beliefs, 1.0), (order, 1.0), (raw, 1.0)]
+        else:
+            how, lists = "plain", [(raw, 1.0), (order, 1.0)]
+        score: dict[str, float] = {}
+        for lst, w in lists:
+            for i, rid in enumerate(lst[:100]):
+                score[rid] = score.get(rid, 0.0) + w / (61 + i)
+        fused = sorted(score, key=lambda r: -score[r])
+        return fused + [r for r in order if r not in score], {"how": how, "belief_sim": round(sim, 3)}
 
     def _recall_draft(self, ns: str, graph: dict, question: str, question_date: str, qvec,
                       embed_q, tau: float, margin: float, draft: dict | None) -> dict | None:
@@ -912,13 +1005,17 @@ def _without_link(row) -> dict:
 
 
 def graph_answer(store: Store, ns: str, graph: dict, question: str, question_date: str,
-                 qvec, embed_q, tau: float, margin: float, draft: bool = False) -> dict | None:
+                 qvec, embed_q, tau: float, margin: float, draft: bool = False,
+                 chain_support: bool = False) -> dict | None:
     """The fast path's decision (shared with scripts/sleep_calibrate.py): the graph's value
     for a plain lookup, or None. A question about now is declined when one of the best
     keyword-matched rounds, dated after the value was stated, discusses the same attribute
     without naming the value: the memory may have missed a newer statement.
     draft: a draft for speculative answering instead: the checks that would decline it are
-    listed in hit["doubts"] (each with the turn or round behind it) for the reader to weigh."""
+    listed in hit["doubts"] (each with the turn or round behind it) for the reader to weigh.
+    chain_support: the stepping-stone rule. A chain whose first step's statement does not name
+    that step's attribute is not answered alone (a draft notes the doubt): errors compound
+    along a chain, so the step everything else rests on needs the stronger support."""
     from .graph import count_lookup, fast_lookup, newer_mention
     counted = count_lookup(graph, question, _user_turns(store, ns, question_date))
     if counted is not None:
@@ -935,6 +1032,11 @@ def graph_answer(store: Store, ns: str, graph: dict, question: str, question_dat
     if hit is None:
         return None
     doubts = []
+    if chain_support and hit.get("weak_first"):
+        if not draft:
+            return None
+        doubts.append({"why": "the chain's first step does not name its attribute",
+                       "tid": hit["weak_first"][0]})
     for step in hit["path"]:                      # the sleep's audit (graph.audit)
         a = graph["slots"].get(step["slot"], {}).get("audit") or {}
         if a.get("verdict") == "unsupported":
