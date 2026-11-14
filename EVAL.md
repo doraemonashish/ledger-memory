@@ -1112,10 +1112,13 @@ or the fast path stays off. The held-out and fresh configs need the tag `sleep-f
 5. *Adoption*: LS becomes the default only if it is at least level with L+ on held-out
    evidence recall on all three benchmarks and at least level on stress fresh2.
 
-**Predictions** (to be finalised before the tag): the adapter adds 1 to 4 points of evidence
-recall, most on look-alikes; B4+A ≥ B4; FactConsolidation single-hop LS ≥ L+ (the timelines
-put the latest version first); stress fresh2 LS ≥ L+; the gate rejects at least one sleep
-that would have regressed held-out tests.
+**Predictions** (final, 14 Nov, written after the development runs and before the tag):
+the adapter adds 0 to 2 points of evidence recall (development BEAM: +0.9 for LS against
+LS-noA), so rule 1 is not credited; B4+A ≥ B4; the gate rejects at least one sleep that
+would have regressed held-out tests; stress fresh2 LS ahead of L+ by at least 10 points
+(development: +44), and LS-spec within 2 points of LS; FactConsolidation single-hop LS ≥
+L+ (the timelines put the latest version first); answers the graph gives alone on fresh2
+are wrong less than 10% of the time, as certified.
 
 **Local budget** (scale to the measured seconds per call): stress development end to end
 about 150 calls, stress fresh2 about 250, FactConsolidation sample about 300; under 20 hours
@@ -1358,3 +1361,49 @@ get the full read, so LS-spec differs from LS only on drafts. On development wit
 model there are 12 such drafts: 3 right, 9 wrong, and every wrong one carries a doubt
 with the sentence that replaced it, which is what the reader is shown. Kept only if it is
 at least as accurate as LS on the development end-to-end run, with fewer reader seconds.
+
+
+**Development end to end (14 Nov, code 77b4c6a, 50 stress questions, qwen2.5:7b).** LS
+86.0% [76.0, 94.0] right, against 42.0% for L+ and 34.0% for B4: LS is ahead of L+ by 44.0
+points [28.0, 60.0] (24 questions better, 2 worse, p = 1e-5), and in 15 of 32 histories (2
+worse). The run before (code b45a87f, without counting, maintenance, the certificate or
+the audit) had LS at 62.0%. LS's context is 2,548 tokens against 7,983, and over the 50
+questions it sent the reader 165k input tokens in 42 calls, against 494k in 120 for L+. By
+family LS gets chain 76.2% (L+ 19.0), count 100% (9.1), injected 100%, look-alike 100%
+(71.4), two-hop 80% (100) and the one withdrawal question wrong (L+ right). The graph
+answered 34 questions alone, 33 right; the wrong one, "At which pool does my daughter's
+swimming coach coach?", got the coach's name. Of the 16 full reads, 10 are right: five
+dated chain questions the graph declined, where the reader gave the current value or
+declined, and the withdrawal, where the reader named the old property manager next to the
+move that ended it.
+
+**Speculative answering on that run.** LS-spec also scored 86.0% (the same questions). It
+had two drafts, both dated chain values at similarity 0.875 and 0.876 (just under the
+certified 0.88) with no doubt; the reader accepted both on about 300 input tokens each,
+and both were right, so two full reads were saved: 37 calls and 146k input tokens against
+42 and 165k. No draft was rejected on this set, so the reject path has been seen only on
+development without a model. It meets its rule (as accurate as LS, with less reading) and
+goes to the fresh and FactConsolidation runs as a fourth system, at almost no extra cost
+there: its full reads are LS's, cached.
+
+**BEAM development, context only (14 Nov, code 77b4c6a).** Evidence turns in context: LS
+74.3%, L+ 71.8%, B4 66.6% (LS against L+ +2.5 [-0.5, +5.8], p = 0.12); evidence sessions
+LS 87.2%, L+ 84.7%, B4 72.4% (+2.4 [+0.1, +5.2], p = 0.063); MRR LS 0.523 and L+ 0.526 (B4
+0.565). The gate kept the adapter on 1 of 8 conversations (each rejected one broke 4 to 18
+of 400 tests). Kept everywhere, LS-ungated ranks better (MRR 0.560, +0.034 [-0.004,
++0.071] against L+, p = 0.08) but recalls no more evidence sessions (-0.2). The adapter
+stays a secondary result.
+
+**After that run (14 Nov, before the tag).** The fast path now declines when a which/what
+question names a thing that nothing on the answer's path names ("pool" for a slot about a
+swimming coach; "vet" is named by "vets" or "Veterinary"). On the build sets the
+certificate's fixed sequence, which stopped after fast 0.88 before (at the first code with
+the certificate, on a wrong answer at slot 0.90), now certifies down to fast 0.80: 38
+answers, none wrong, p = 0.018, error bound 7.6% (slot 0.92, margin 0.05), so the e5 fast
+threshold becomes 0.80. Development without a model at that setting: 101 graph answers, 98
+right, 2 wrong, 1 undecided (at 0.88 before the check: 99, 94, 2 and 3). Tried and
+dropped: requiring the cited turn to name one of the attribute's own words, which would
+have blocked the two wrong answers left on development (the extractor filed "another
+professor in my department, Hugo Marchetti" as a new thesis advisor). It also made 56 more
+slots unsupported and cost build answers, so that the certified setting fell to fast 0.92
+with 30 answers.

@@ -8,7 +8,7 @@
 #   LS          Ledger Sleeps: adapter, slot timelines, vetoed links, and the graph answering
 #               plain lookups, dated values and short chains itself (fast path). Thresholds
 #               from the build sets with e5 (results/sleep_calibration/e5-small-v2.md),
-#               certified by Learn-then-Test: error under 10% with 95% confidence (34
+#               certified by Learn-then-Test: error under 10% with 95% confidence (38
 #               answers, none wrong); beliefs the sleep's audit contests never answer alone.
 #   LS-spec     LS with speculative answering: a lookup the fast path declines (a looser
 #               match, or a doubt from the audit or a later round) is drafted by the graph

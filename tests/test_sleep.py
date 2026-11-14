@@ -724,7 +724,7 @@ def test_the_audit_checks_each_current_belief_against_the_raw_turns():
     turns = [{"tid": "s1:t0", "date": "2023-03-02", "text": "Daniel Okafor manages our flat."},
              {"tid": "s1:t2", "date": "2023-03-02", "text": "I just started piano lessons."},
              {"tid": "s1:t4", "date": "2023-03-02", "text": "Ravi coaches me at the swim club."},
-             {"tid": "s1:t6", "date": "2023-03-02", "text": "We meet at Hollis Library."},
+             {"tid": "s1:t6", "date": "2023-03-02", "text": "Book club meets at Hollis Library."},
              {"tid": "s1:t8", "date": "2023-03-02", "text": "I signed up at Lantern Yoga."},
              {"tid": "s3:t0", "date": "2023-04-01", "text": "Did yoga at home with Priya's app."},
              {"tid": "s2:t0", "date": "2023-05-10",
@@ -781,3 +781,10 @@ def test_speculation_lets_the_reader_accept_or_reject_a_graph_draft(stub_ledger,
     off, _ = led._fast_answer("asha", {}, "Where do I live now?", "2026-12-01", None,
                               replace(cfg, speculate=False), Usage(), time.time())
     assert off is None and calls[-1] == (0.9, False)
+
+
+def test_the_fast_path_knows_what_a_which_question_asks_for():
+    assert G._asked("At which pool does my daughter's swimming coach coach?") == {"pool"}
+    assert G._asked("Which vet clinic is Biscuit registered at now?") == {"vet", "clinic"}
+    assert G._asked("In which building is my thesis advisor's office?") == {"building"}
+    assert G._asked("What is my yoga studio now?") == set()        # nothing named: no check

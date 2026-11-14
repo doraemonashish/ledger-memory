@@ -99,7 +99,7 @@ def _base_verb(v: str) -> str:
 # on the build sets. (slot: two cloze keys are one slot; veto: an update link between keys
 # less similar than this is vetoed; fast: a question this close to a slot's question form
 # may be answered from the graph.)
-TAUS = {"e5-small-v2": {"slot": 0.92, "veto": 0.78, "fast": 0.88},   # certified on build sets
+TAUS = {"e5-small-v2": {"slot": 0.92, "veto": 0.78, "fast": 0.80},   # certified on build sets
         "text-embedding-3": {"slot": 0.72, "veto": 0.35, "fast": 0.62},
         "hash-512": {"slot": 0.70, "veto": 0.10, "fast": 0.60}}
 
@@ -1110,6 +1110,26 @@ def _about(graph: dict, value: str, seen: set[str]) -> list[dict]:
             and (s["entity"] == ent or pat.search(s["key"]))]
 
 
+_ASK_HEAD = re.compile(r"\b(?:which|what)\s+([a-z' -]+)", re.I)
+_ASK_END = {"is", "was", "are", "were", "does", "did", "do", "has", "had", "have", "will",
+            "would", "can", "could", "should", "i", "i'm", "my", "am", "the", "a", "an", "for",
+            "at", "in", "on", "of", "to", "from", "with", "used", "when", "now", "me"}
+
+
+def _asked(question: str) -> set[str]:
+    """The thing a which/what question asks for ("pool" in "At which pool does my daughter's
+    swimming coach coach?"); empty for "What is ...?"."""
+    m = _ASK_HEAD.search(question)
+    if not m:
+        return set()
+    out = []
+    for w in m.group(1).lower().split():
+        if w in _ASK_END or len(out) == 3:
+            break
+        out.append(w)
+    return _words(" ".join(out))
+
+
 def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callable[[list[str]], np.ndarray],
                 asof_day: str | None, tau: float, margin: float,
                 hop_gain: float = 0.02, max_hops: int = 3) -> dict | None:
@@ -1204,6 +1224,12 @@ def fast_lookup(graph: dict, question: str, qvec: np.ndarray, slot_vecs: Callabl
         # question about the user's own life may word the attribute its own way ("my dog
         # Biscuit's vet clinic"), unless the value has attributes of its own.
         return None
+    asked = _asked(question)
+    named = set().union(*(_words(s["key"]) | _words(w["value"]) | _words(w["text"])
+                          for s, w in path))
+    if asked and not any(a.startswith(n) or n.startswith(a) for a in asked for n in named):
+        return None          # "At which pool ...?" answered by a slot that names a coach
+                             # ("vet" is named by "vets" or "Veterinary")
     last = path[-1][0]
     vkey = v.get("key") or last["key"]           # the answer's own wording
     tail = vkey.split(BLANK, 1)[1].strip(" .") if BLANK in vkey else ""
@@ -1492,15 +1518,15 @@ def audit(graph: dict, turns: list[dict], share: float = 0.75, names: bool = Tru
         cited = " ".join(text_of.get(t, "") for t in cur["src"]).lower()
         vw = [w for w in re.findall(r"[a-z0-9']+", val) if len(w) > 2 and w not in _KEY_STOP]
         cw = re.findall(r"[a-z0-9']+", cited)
+        key = sl["key"].replace(BLANK, " ")
+        words = {w for w in re.findall(r"[a-z0-9']+", key.lower())
+                 if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
+        own = {re.sub(r"'s$", "", w) for w in words} - _CHANGE_FILLER - FRAME_WORDS
         if vw and cited and sum(1 for w in vw if any(_kin(w, c) for c in cw)) * 2 < len(vw):
             sl["audit"] = {"verdict": "unsupported"}
             counts["unsupported"] += 1
             continue
         since = (cur.get("date") or "")[:10]
-        key = sl["key"].replace(BLANK, " ")
-        words = {w for w in re.findall(r"[a-z0-9']+", key.lower())
-                 if w not in _KEY_STOP and len(w) > 2 and w not in ("user's", "assistant's")}
-        own = {re.sub(r"'s$", "", w) for w in words} - _CHANGE_FILLER - FRAME_WORDS
         in_key = {n.lower() for n in _NAME.findall(key)}
         verdict = {"verdict": "audited"}
         for day, tid, text in later:

@@ -479,3 +479,9 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   ("yoga" in "Lantern Yoga") must stay attribute words, or the yoga slot is never checked.
 - Speculative answering added as LS-spec (graph drafts, reader accepts or rejects). It
   needs the local model, so it is measured on the morning development run.
+- Development end to end on 77b4c6a: LS 86.0 against L+ 42.0 and B4 34.0; LS-spec the same,
+  two drafts accepted and right. The graph's one wrong answer named a coach for "which
+  pool": the fast path now checks that the which/what noun is named on the answer's path.
+- With that check the certificate's sequence ran on to fast 0.80 (38 build answers, none
+  wrong); the e5 fast threshold is 0.80. Requiring cited turns to name the attribute was
+  tried and dropped: it cost too many build answers.

@@ -65,7 +65,7 @@ def _terms(s: str) -> set[str]:
 
 # Bumped when the way a sleep's graph is read at answer time changes (timelines, vetoes, fast
 # path): systems that sleep get new hashes, so runs answer again, without sleeping again.
-GRAPH_READ_VERSION = 4
+GRAPH_READ_VERSION = 5
 
 
 @dataclass
