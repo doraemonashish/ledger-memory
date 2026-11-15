@@ -75,6 +75,44 @@
         }
       },
       {
+        "name": "LS-recall",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true,
+          "recall": true,
+          "chain_support": true,
+          "rank_route": true,
+          "shadow": 0.1
+        }
+      },
+      {
+        "name": "LS-orders",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true,
+          "recall": true,
+          "chain_support": true,
+          "rank_route": true,
+          "prefs_always": 5
+        }
+      },
+      {
         "name": "LS-noA",
         "type": "ledger",
         "sleep": {
@@ -152,20 +190,22 @@
     "name_with_embedder": true,
     "systems_from": "sleep_systems.yaml"
   },
-  "git_sha": "77b4c6a69c045a5897ee968f87a312928939f624",
+  "git_sha": "ed127583ef7aad3e473464bcb77f8e4db0b28f33",
   "frozen": true,
   "profile": "openai",
   "system_hashes": {
-    "B4": "ba98d380b40e",
-    "B4+A": "4e798aa3533a",
-    "L+": "e175ee38ab15",
-    "L+A": "2c3929ac8b0b",
-    "LS": "d83aa2493f21",
-    "LS-noA": "542f7dff75b4",
-    "LS-hard": "ecbddf0f3469",
-    "LS-ict": "7fc508cedab2",
-    "LS-ungated": "33724ad32e5e"
+    "B4": "ce16d959ec38",
+    "B4+A": "1d2052f20ce9",
+    "L+": "5266e7f4f46a",
+    "L+A": "8bf539ecea95",
+    "LS": "4be290d55af2",
+    "LS-recall": "d1474bee5732",
+    "LS-orders": "748a2d068977",
+    "LS-noA": "ff15d7fc0958",
+    "LS-hard": "ac1ce3f12db9",
+    "LS-ict": "be35f3b8af8e",
+    "LS-ungated": "ce9565f9608e"
   },
   "n_questions": 160,
-  "started_at": 1794611691.7316794
+  "started_at": 1794730919.4258547
 }

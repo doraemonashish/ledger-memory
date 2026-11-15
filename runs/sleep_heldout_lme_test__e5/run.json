@@ -1,0 +1,250 @@
+{
+  "name": "sleep_heldout_lme_test__e5",
+  "config": {
+    "dataset": "data/raw/longmemeval_s_cleaned.json",
+    "manifest_key": "longmemeval_s",
+    "subset": "data/subset_ids.json",
+    "profile": "openai",
+    "judge_role": "dev_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/longmemeval_s",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "L+",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4+A",
+        "type": "hybrid_rag",
+        "k": 50,
+        "sleep": {
+          "proj": "main"
+        }
+      },
+      {
+        "name": "L+",
+        "type": "ledger",
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "L+A",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true
+        }
+      },
+      {
+        "name": "LS",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-recall",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true,
+          "recall": true,
+          "chain_support": true,
+          "rank_route": true,
+          "shadow": 0.1
+        }
+      },
+      {
+        "name": "LS-orders",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true,
+          "recall": true,
+          "chain_support": true,
+          "rank_route": true,
+          "prefs_always": 5
+        }
+      },
+      {
+        "name": "LS-noA",
+        "type": "ledger",
+        "sleep": {
+          "proj": "noA",
+          "adapter": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-hard",
+        "type": "ledger",
+        "sleep": {
+          "proj": "hard",
+          "negatives": "hard"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ict",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ict",
+          "negatives": "ict"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      },
+      {
+        "name": "LS-ungated",
+        "type": "ledger",
+        "sleep": {
+          "proj": "ungated",
+          "gate": false
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true
+        }
+      }
+    ],
+    "name": "sleep_heldout_lme_test__e5",
+    "split": "test",
+    "freeze_tag": "sleep-frozen",
+    "context_only": true,
+    "existing_stores_only": true,
+    "name_with_embedder": true,
+    "systems_from": "sleep_systems.yaml",
+    "predictions": [
+      {
+        "text": "Sleep training helps Ledger: LS above LS-noA on evidence turns in context",
+        "a": "LS",
+        "b": "LS-noA",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "text": "The adapter adds 1 to 4 points of evidence recall (LS minus LS-noA at least 1)",
+        "a": "LS",
+        "b": "LS-noA",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "text": "The adapter is general: B4+A at least level with B4",
+        "a": "B4+A",
+        "b": "B4",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "B4+A above B4 on MRR",
+        "a": "B4+A",
+        "b": "B4",
+        "op": ">",
+        "value": 0,
+        "metric": "mrr"
+      },
+      {
+        "text": "LS at least level with L+ (adoption rule)",
+        "a": "LS",
+        "b": "L+",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "Counterfactual negatives matter where other people's facts compete: LS above LS-ict",
+        "a": "LS",
+        "b": "LS-ict",
+        "where": {
+          "other_person": "yes"
+        },
+        "op": ">",
+        "value": 0
+      }
+    ]
+  },
+  "git_sha": "ed127583ef7aad3e473464bcb77f8e4db0b28f33",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "ce16d959ec38",
+    "B4+A": "1d2052f20ce9",
+    "L+": "5266e7f4f46a",
+    "L+A": "8bf539ecea95",
+    "LS": "4be290d55af2",
+    "LS-recall": "d1474bee5732",
+    "LS-orders": "748a2d068977",
+    "LS-noA": "ff15d7fc0958",
+    "LS-hard": "ac1ce3f12db9",
+    "LS-ict": "be35f3b8af8e",
+    "LS-ungated": "ce9565f9608e"
+  },
+  "n_questions": 150,
+  "started_at": 1794730710.700326
+}

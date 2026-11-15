@@ -70,6 +70,25 @@
           "fast_path": true,
           "speculate": true
         }
+      },
+      {
+        "name": "LS-recall",
+        "type": "ledger",
+        "sleep": {
+          "proj": "main"
+        },
+        "overrides": {
+          "asof_markers": true,
+          "subject_guard": true,
+          "slot_timelines": true,
+          "graph_vetoes": true,
+          "fast_path": true,
+          "speculate": true,
+          "recall": true,
+          "chain_support": true,
+          "rank_route": true,
+          "shadow": 0.1
+        }
       }
     ],
     "report": "grouped",
@@ -105,6 +124,13 @@
         "b": "LS",
         "op": ">=",
         "value": -2
+      },
+      {
+        "text": "LS-recall at least level with LS (written before LS-recall's first FactConsolidation run)",
+        "a": "LS-recall",
+        "b": "LS",
+        "op": ">=",
+        "value": 0
       }
     ],
     "where": {
@@ -117,18 +143,20 @@
       "B4",
       "L+",
       "LS",
-      "LS-spec"
+      "LS-spec",
+      "LS-recall"
     ]
   },
-  "git_sha": "2872e52888ed680a12e71ee237e5ed6d80aa7b19",
+  "git_sha": "ed127583ef7aad3e473464bcb77f8e4db0b28f33",
   "frozen": true,
   "profile": "local_sleep",
   "system_hashes": {
-    "B4": "ca6cf684492f",
-    "L+": "25eedcefcfba",
-    "LS": "ba48597e5d9c",
-    "LS-spec": "f0331ea5493e"
+    "B4": "cc4a22756dc8",
+    "L+": "752e329398c9",
+    "LS": "8144f05c6aff",
+    "LS-spec": "20bcf1a6193d",
+    "LS-recall": "2a112506a89d"
   },
   "n_questions": 100,
-  "started_at": 1794635623.3671865
+  "started_at": 1794728182.6389506
 }

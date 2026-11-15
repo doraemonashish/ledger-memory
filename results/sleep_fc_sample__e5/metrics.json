@@ -67,6 +67,23 @@
     "usd": 0.0,
     "by_rule": 1.0
   },
+  "LS-recall": {
+    "n": 99,
+    "score": 0.7070707070707071,
+    "ci": [
+      0.6161616161616161,
+      0.797979797979798
+    ],
+    "full_credit": 0.7070707070707071,
+    "abstained": 0.08080808080808081,
+    "evidence_in_context": 0.9381443298969072,
+    "citation_coverage": 1.0,
+    "cite_prec_turn": 0.729381443298969,
+    "cite_prec_session": 0.729381443298969,
+    "context_tokens": 3937.868686868687,
+    "usd": 0.0,
+    "by_rule": 1.0
+  },
   "paired_vs_L+": {
     "B4": {
       "n": 100,
@@ -100,6 +117,17 @@
       "p": 1.3085082173347473e-07,
       "higher": 2,
       "lower": 31
+    },
+    "LS-recall": {
+      "n": 99,
+      "diff": -0.29292929292929293,
+      "ci": [
+        -0.3939393939393939,
+        -0.1919191919191919
+      ],
+      "p": 1.3085082173347473e-07,
+      "higher": 2,
+      "lower": 31
     }
   },
   "error_kinds": {
@@ -116,6 +144,10 @@
       "miss": 11
     },
     "LS-spec": {
+      "stale": 18,
+      "miss": 11
+    },
+    "LS-recall": {
       "stale": 18,
       "miss": 11
     }
@@ -138,6 +170,12 @@
       "observed": -1.010101,
       "n": 99,
       "held": true
+    },
+    {
+      "text": "LS-recall at least level with LS (written before LS-recall's first FactConsolidation run)",
+      "observed": -1.010101,
+      "n": 99,
+      "held": false
     }
   ],
   "by_group": {
@@ -161,6 +199,12 @@
         }
       },
       "LS-spec": {
+        "single": {
+          "n": 99,
+          "score": 0.7070707070707071
+        }
+      },
+      "LS-recall": {
         "single": {
           "n": 99,
           "score": 0.7070707070707071
@@ -207,6 +251,16 @@
           "n": 63,
           "score": 0.5873015873015873
         }
+      },
+      "LS-recall": {
+        "1": {
+          "n": 34,
+          "score": 0.9705882352941176
+        },
+        "2": {
+          "n": 63,
+          "score": 0.5873015873015873
+        }
       }
     },
     "length": {
@@ -233,6 +287,12 @@
           "n": 99,
           "score": 0.7070707070707071
         }
+      },
+      "LS-recall": {
+        "32k": {
+          "n": 99,
+          "score": 0.7070707070707071
+        }
       }
     },
     "hop x versions": {
@@ -252,6 +312,11 @@
         "single | None": 0.0
       },
       "LS-spec": {
+        "single | 1": 0.9705882352941176,
+        "single | 2": 0.5873015873015873,
+        "single | None": 0.0
+      },
+      "LS-recall": {
         "single | 1": 0.9705882352941176,
         "single | 2": 0.5873015873015873,
         "single | None": 0.0

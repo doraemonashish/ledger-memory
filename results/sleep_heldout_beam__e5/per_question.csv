@@ -1,0 +1,319 @@
+system,qid,history,score,ev_turn_recall,all_evidence,ev_session_recall,mrr,hit10,first_rank,context_tokens,adapter,sleep_no,qtype,other_person,ability,category
+B4,beam-100k-c1-contradiction_resolution-0,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,8011,False,0,contradiction_resolution,yes,contradiction_resolution,Coding
+B4,beam-100k-c11-contradiction_resolution-0,beam-100k-c11,0.5,0.5,0.0,0.5,0.25,1.0,4,7997,False,0,contradiction_resolution,yes,contradiction_resolution,Philosophical or Ethical Discussion
+B4,beam-100k-c15-contradiction_resolution-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8006,False,0,contradiction_resolution,no,contradiction_resolution,Asking Recommendation
+B4,beam-100k-c16-contradiction_resolution-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7992,False,0,contradiction_resolution,no,contradiction_resolution,Lifestyle
+B4,beam-100k-c20-contradiction_resolution-0,beam-100k-c20,0.5,0.5,0.0,0.5,1.0,1.0,1,7904,False,0,contradiction_resolution,no,contradiction_resolution,Legal and Administrative
+B4,beam-100k-c3-contradiction_resolution-0,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,False,0,contradiction_resolution,no,contradiction_resolution,Coding
+B4,beam-100k-c5-contradiction_resolution-0,beam-100k-c5,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,0,contradiction_resolution,no,contradiction_resolution,Math
+B4,beam-100k-c8-contradiction_resolution-0,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7897,False,0,contradiction_resolution,yes,contradiction_resolution,Writing Assistant & Learning
+B4,beam-100k-c1-contradiction_resolution-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,7900,False,0,contradiction_resolution,no,contradiction_resolution,Coding
+B4,beam-100k-c11-contradiction_resolution-1,beam-100k-c11,0.3333333333333333,0.3333333333333333,0.0,1.0,0.5,1.0,2,8003,False,0,contradiction_resolution,no,contradiction_resolution,Philosophical or Ethical Discussion
+B4,beam-100k-c15-contradiction_resolution-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8042,False,0,contradiction_resolution,no,contradiction_resolution,Asking Recommendation
+B4,beam-100k-c16-contradiction_resolution-1,beam-100k-c16,0.5,0.5,0.0,1.0,1.0,1.0,1,7885,False,0,contradiction_resolution,no,contradiction_resolution,Lifestyle
+B4,beam-100k-c20-contradiction_resolution-1,beam-100k-c20,0.5,0.5,0.0,0.5,1.0,1.0,1,7911,False,0,contradiction_resolution,no,contradiction_resolution,Legal and Administrative
+B4,beam-100k-c3-contradiction_resolution-1,beam-100k-c3,0.5,0.5,0.0,0.5,1.0,1.0,1,7961,False,0,contradiction_resolution,no,contradiction_resolution,Coding
+B4,beam-100k-c5-contradiction_resolution-1,beam-100k-c5,0.6,0.6,0.0,1.0,1.0,1.0,1,7999,False,0,contradiction_resolution,no,contradiction_resolution,Math
+B4,beam-100k-c8-contradiction_resolution-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7904,False,0,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4,beam-100k-c1-event_ordering-0,beam-100k-c1,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.2,1.0,5,7919,False,0,event_ordering,no,event_ordering,Coding
+B4,beam-100k-c11-event_ordering-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.02631578947368421,0.0,38,7971,False,0,event_ordering,no,event_ordering,Philosophical or Ethical Discussion
+B4,beam-100k-c15-event_ordering-0,beam-100k-c15,0.25,0.25,0.0,0.25,0.07142857142857142,0.0,14,8034,False,0,event_ordering,no,event_ordering,Asking Recommendation
+B4,beam-100k-c16-event_ordering-0,beam-100k-c16,0.5,0.5,0.0,0.5,0.14285714285714285,1.0,7,7905,False,0,event_ordering,no,event_ordering,Lifestyle
+B4,beam-100k-c20-event_ordering-0,beam-100k-c20,0.16666666666666666,0.16666666666666666,0.0,0.3333333333333333,0.25,1.0,4,7909,False,0,event_ordering,no,event_ordering,Legal and Administrative
+B4,beam-100k-c3-event_ordering-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.0,0.0,,7909,False,0,event_ordering,no,event_ordering,Coding
+B4,beam-100k-c5-event_ordering-0,beam-100k-c5,0.16666666666666666,0.16666666666666666,0.0,0.2222222222222222,0.2,1.0,5,7958,False,0,event_ordering,no,event_ordering,Math
+B4,beam-100k-c8-event_ordering-0,beam-100k-c8,0.4,0.4,0.0,0.4,1.0,1.0,1,7935,False,0,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4,beam-100k-c1-event_ordering-1,beam-100k-c1,0.0,0.0,0.0,0.0,0.0625,0.0,16,7866,False,0,event_ordering,no,event_ordering,Coding
+B4,beam-100k-c11-event_ordering-1,beam-100k-c11,0.4,0.4,0.0,0.3333333333333333,1.0,1.0,1,7873,False,0,event_ordering,no,event_ordering,Philosophical or Ethical Discussion
+B4,beam-100k-c15-event_ordering-1,beam-100k-c15,0.4,0.4,0.0,0.4,1.0,1.0,1,7965,False,0,event_ordering,no,event_ordering,Asking Recommendation
+B4,beam-100k-c16-event_ordering-1,beam-100k-c16,0.125,0.125,0.0,0.25,0.5,1.0,2,8016,False,0,event_ordering,no,event_ordering,Lifestyle
+B4,beam-100k-c20-event_ordering-1,beam-100k-c20,0.2,0.2,0.0,0.25,0.16666666666666666,1.0,6,7948,False,0,event_ordering,no,event_ordering,Legal and Administrative
+B4,beam-100k-c3-event_ordering-1,beam-100k-c3,0.6666666666666666,0.6666666666666666,0.0,0.6666666666666666,1.0,1.0,1,7971,False,0,event_ordering,no,event_ordering,Coding
+B4,beam-100k-c5-event_ordering-1,beam-100k-c5,0.0,0.0,0.0,0.0,0.05555555555555555,0.0,18,8024,False,0,event_ordering,no,event_ordering,Math
+B4,beam-100k-c8-event_ordering-1,beam-100k-c8,0.2,0.2,0.0,0.2,0.1111111111111111,1.0,9,8024,False,0,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4,beam-100k-c1-information_extraction-0,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7887,False,0,information_extraction,no,information_extraction,Coding
+B4,beam-100k-c11-information_extraction-0,beam-100k-c11,1.0,1.0,1.0,1.0,0.25,1.0,4,7898,False,0,information_extraction,yes,information_extraction,Philosophical or Ethical Discussion
+B4,beam-100k-c15-information_extraction-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,7953,False,0,information_extraction,no,information_extraction,Asking Recommendation
+B4,beam-100k-c16-information_extraction-0,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7977,False,0,information_extraction,no,information_extraction,Lifestyle
+B4,beam-100k-c20-information_extraction-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7911,False,0,information_extraction,yes,information_extraction,Legal and Administrative
+B4,beam-100k-c3-information_extraction-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7875,False,0,information_extraction,no,information_extraction,Coding
+B4,beam-100k-c5-information_extraction-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.0,0.0,,7881,False,0,information_extraction,no,information_extraction,Math
+B4,beam-100k-c8-information_extraction-0,beam-100k-c8,1.0,1.0,1.0,1.0,0.5,1.0,2,7968,False,0,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4,beam-100k-c1-information_extraction-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7903,False,0,information_extraction,no,information_extraction,Coding
+B4,beam-100k-c11-information_extraction-1,beam-100k-c11,0.0,0.0,0.0,0.0,0.02631578947368421,0.0,38,7886,False,0,information_extraction,no,information_extraction,Philosophical or Ethical Discussion
+B4,beam-100k-c15-information_extraction-1,beam-100k-c15,0.0,0.0,0.0,0.0,0.0,0.0,,7880,False,0,information_extraction,no,information_extraction,Asking Recommendation
+B4,beam-100k-c16-information_extraction-1,beam-100k-c16,0.0,0.0,0.0,0.0,0.0,0.0,,7993,False,0,information_extraction,no,information_extraction,Lifestyle
+B4,beam-100k-c20-information_extraction-1,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,8018,False,0,information_extraction,yes,information_extraction,Legal and Administrative
+B4,beam-100k-c3-information_extraction-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7978,False,0,information_extraction,no,information_extraction,Coding
+B4,beam-100k-c5-information_extraction-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7991,False,0,information_extraction,no,information_extraction,Math
+B4,beam-100k-c8-information_extraction-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7967,False,0,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4,beam-100k-c9-contradiction_resolution-0,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,8032,False,0,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4,beam-100k-c9-contradiction_resolution-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7943,False,0,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4,beam-100k-c9-event_ordering-0,beam-100k-c9,0.3333333333333333,0.3333333333333333,0.0,0.25,0.25,1.0,4,7876,False,0,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4,beam-100k-c9-event_ordering-1,beam-100k-c9,0.6,0.6,0.0,0.6,1.0,1.0,1,8024,False,0,event_ordering,yes,event_ordering,Writing Assistant & Learning
+B4,beam-100k-c9-information_extraction-0,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7911,False,0,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4,beam-100k-c9-information_extraction-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.07142857142857142,0.0,14,7992,False,0,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4,beam-100k-c1-instruction_following-0,beam-100k-c1,0.5,0.5,0.0,1.0,0.16666666666666666,1.0,6,7989,False,0,instruction_following,no,instruction_following,Coding
+B4,beam-100k-c11-instruction_following-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.037037037037037035,0.0,27,8029,False,0,instruction_following,no,instruction_following,Philosophical or Ethical Discussion
+B4,beam-100k-c15-instruction_following-0,beam-100k-c15,0.0,0.0,0.0,0.0,0.0,0.0,,7945,False,0,instruction_following,no,instruction_following,Asking Recommendation
+B4,beam-100k-c16-instruction_following-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7921,False,0,instruction_following,no,instruction_following,Lifestyle
+B4,beam-100k-c20-instruction_following-0,beam-100k-c20,0.0,0.0,0.0,0.0,0.0,0.0,,7969,False,0,instruction_following,no,instruction_following,Legal and Administrative
+B4,beam-100k-c3-instruction_following-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.03333333333333333,0.0,30,7935,False,0,instruction_following,no,instruction_following,Coding
+B4,beam-100k-c5-instruction_following-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.0,0.0,,7967,False,0,instruction_following,no,instruction_following,Math
+B4,beam-100k-c8-instruction_following-0,beam-100k-c8,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7923,False,0,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4,beam-100k-c9-instruction_following-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.2,1.0,5,7960,False,0,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4,beam-100k-c1-instruction_following-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7961,False,0,instruction_following,no,instruction_following,Coding
+B4,beam-100k-c11-instruction_following-1,beam-100k-c11,1.0,1.0,1.0,1.0,0.1,1.0,10,7978,False,0,instruction_following,no,instruction_following,Philosophical or Ethical Discussion
+B4,beam-100k-c15-instruction_following-1,beam-100k-c15,1.0,1.0,1.0,1.0,0.2,1.0,5,8026,False,0,instruction_following,no,instruction_following,Asking Recommendation
+B4,beam-100k-c16-instruction_following-1,beam-100k-c16,0.0,0.0,0.0,0.0,0.030303030303030304,0.0,33,7903,False,0,instruction_following,no,instruction_following,Lifestyle
+B4,beam-100k-c20-instruction_following-1,beam-100k-c20,0.5,0.5,0.0,1.0,0.07142857142857142,0.0,14,8021,False,0,instruction_following,no,instruction_following,Legal and Administrative
+B4,beam-100k-c3-instruction_following-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7992,False,0,instruction_following,no,instruction_following,Coding
+B4,beam-100k-c5-instruction_following-1,beam-100k-c5,1.0,1.0,1.0,1.0,0.25,1.0,4,8009,False,0,instruction_following,no,instruction_following,Math
+B4,beam-100k-c8-instruction_following-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.5,1.0,2,8026,False,0,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4,beam-100k-c9-instruction_following-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.08333333333333333,0.0,12,8000,False,0,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4,beam-100k-c1-knowledge_update-0,beam-100k-c1,0.5,0.5,0.0,0.5,0.5,1.0,2,7919,False,0,knowledge_update,no,knowledge_update,Coding
+B4,beam-100k-c11-knowledge_update-0,beam-100k-c11,1.0,1.0,1.0,1.0,1.0,1.0,1,7885,False,0,knowledge_update,no,knowledge_update,Philosophical or Ethical Discussion
+B4,beam-100k-c15-knowledge_update-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8025,False,0,knowledge_update,no,knowledge_update,Asking Recommendation
+B4,beam-100k-c16-knowledge_update-0,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,8011,False,0,knowledge_update,no,knowledge_update,Lifestyle
+B4,beam-100k-c20-knowledge_update-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,8019,False,0,knowledge_update,no,knowledge_update,Legal and Administrative
+B4,beam-100k-c3-knowledge_update-0,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8009,False,0,knowledge_update,no,knowledge_update,Coding
+B4,beam-100k-c5-knowledge_update-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7999,False,0,knowledge_update,no,knowledge_update,Math
+B4,beam-100k-c8-knowledge_update-0,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7937,False,0,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4,beam-100k-c9-knowledge_update-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.5,1.0,2,7955,False,0,knowledge_update,yes,knowledge_update,Writing Assistant & Learning
+B4,beam-100k-c1-knowledge_update-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,0,knowledge_update,no,knowledge_update,Coding
+B4,beam-100k-c11-knowledge_update-1,beam-100k-c11,0.5,0.5,0.0,1.0,1.0,1.0,1,7895,False,0,knowledge_update,no,knowledge_update,Philosophical or Ethical Discussion
+B4,beam-100k-c15-knowledge_update-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,0,knowledge_update,no,knowledge_update,Asking Recommendation
+B4,beam-100k-c16-knowledge_update-1,beam-100k-c16,1.0,1.0,1.0,1.0,0.25,1.0,4,7957,False,0,knowledge_update,no,knowledge_update,Lifestyle
+B4,beam-100k-c20-knowledge_update-1,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7937,False,0,knowledge_update,no,knowledge_update,Legal and Administrative
+B4,beam-100k-c3-knowledge_update-1,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7936,False,0,knowledge_update,no,knowledge_update,Coding
+B4,beam-100k-c5-knowledge_update-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7868,False,0,knowledge_update,no,knowledge_update,Math
+B4,beam-100k-c8-knowledge_update-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7966,False,0,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4,beam-100k-c9-knowledge_update-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8022,False,0,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4,beam-100k-c1-multi_session_reasoning-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,8011,False,0,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4,beam-100k-c11-multi_session_reasoning-0,beam-100k-c11,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7952,False,0,multi_session_reasoning,no,multi_session_reasoning,Philosophical or Ethical Discussion
+B4,beam-100k-c15-multi_session_reasoning-0,beam-100k-c15,0.5,0.5,0.0,0.5,0.16666666666666666,1.0,6,7883,False,0,multi_session_reasoning,no,multi_session_reasoning,Asking Recommendation
+B4,beam-100k-c16-multi_session_reasoning-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.5,1.0,2,8001,False,0,multi_session_reasoning,no,multi_session_reasoning,Lifestyle
+B4,beam-100k-c20-multi_session_reasoning-0,beam-100k-c20,0.5,0.5,0.0,0.5,0.07692307692307693,0.0,13,7978,False,0,multi_session_reasoning,no,multi_session_reasoning,Legal and Administrative
+B4,beam-100k-c3-multi_session_reasoning-0,beam-100k-c3,0.5,0.5,0.0,0.5,1.0,1.0,1,7950,False,0,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4,beam-100k-c5-multi_session_reasoning-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,8025,False,0,multi_session_reasoning,no,multi_session_reasoning,Math
+B4,beam-100k-c8-multi_session_reasoning-0,beam-100k-c8,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.16666666666666666,1.0,6,7879,False,0,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4,beam-100k-c9-multi_session_reasoning-0,beam-100k-c9,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.25,1.0,4,7969,False,0,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4,beam-100k-c1-multi_session_reasoning-1,beam-100k-c1,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.3333333333333333,1.0,3,7922,False,0,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4,beam-100k-c11-multi_session_reasoning-1,beam-100k-c11,0.4,0.4,0.0,0.6666666666666666,0.2,1.0,5,8015,False,0,multi_session_reasoning,yes,multi_session_reasoning,Philosophical or Ethical Discussion
+B4,beam-100k-c15-multi_session_reasoning-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,7900,False,0,multi_session_reasoning,no,multi_session_reasoning,Asking Recommendation
+B4,beam-100k-c16-multi_session_reasoning-1,beam-100k-c16,0.4,0.4,0.0,0.6666666666666666,1.0,1.0,1,7995,False,0,multi_session_reasoning,yes,multi_session_reasoning,Lifestyle
+B4,beam-100k-c20-multi_session_reasoning-1,beam-100k-c20,0.8,0.8,0.0,0.6666666666666666,0.5,1.0,2,7907,False,0,multi_session_reasoning,no,multi_session_reasoning,Legal and Administrative
+B4,beam-100k-c3-multi_session_reasoning-1,beam-100k-c3,0.8,0.8,0.0,0.6666666666666666,0.5,1.0,2,7977,False,0,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4,beam-100k-c5-multi_session_reasoning-1,beam-100k-c5,0.6666666666666666,0.6666666666666666,0.0,0.6666666666666666,0.5,1.0,2,8018,False,0,multi_session_reasoning,no,multi_session_reasoning,Math
+B4,beam-100k-c8-multi_session_reasoning-1,beam-100k-c8,0.25,0.25,0.0,0.3333333333333333,1.0,1.0,1,7961,False,0,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4,beam-100k-c9-multi_session_reasoning-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,8043,False,0,multi_session_reasoning,yes,multi_session_reasoning,Writing Assistant & Learning
+B4,beam-100k-c1-preference_following-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8003,False,0,preference_following,no,preference_following,Coding
+B4,beam-100k-c11-preference_following-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.0,0.0,,8021,False,0,preference_following,no,preference_following,Philosophical or Ethical Discussion
+B4,beam-100k-c15-preference_following-0,beam-100k-c15,0.0,0.0,0.0,0.0,0.02631578947368421,0.0,38,7978,False,0,preference_following,no,preference_following,Asking Recommendation
+B4,beam-100k-c16-preference_following-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.1,1.0,10,7918,False,0,preference_following,no,preference_following,Lifestyle
+B4,beam-100k-c20-preference_following-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,8014,False,0,preference_following,no,preference_following,Legal and Administrative
+B4,beam-100k-c3-preference_following-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7969,False,0,preference_following,yes,preference_following,Coding
+B4,beam-100k-c5-preference_following-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.024390243902439025,0.0,41,7896,False,0,preference_following,no,preference_following,Math
+B4,beam-100k-c8-preference_following-0,beam-100k-c8,0.0,0.0,0.0,0.0,0.025,0.0,40,8024,False,0,preference_following,no,preference_following,Writing Assistant & Learning
+B4,beam-100k-c9-preference_following-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.1111111111111111,1.0,9,7897,False,0,preference_following,no,preference_following,Writing Assistant & Learning
+B4,beam-100k-c1-preference_following-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.1111111111111111,1.0,9,7945,False,0,preference_following,no,preference_following,Coding
+B4,beam-100k-c11-preference_following-1,beam-100k-c11,1.0,1.0,1.0,1.0,1.0,1.0,1,8026,False,0,preference_following,no,preference_following,Philosophical or Ethical Discussion
+B4,beam-100k-c15-preference_following-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8038,False,0,preference_following,no,preference_following,Asking Recommendation
+B4,beam-100k-c16-preference_following-1,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7943,False,0,preference_following,no,preference_following,Lifestyle
+B4,beam-100k-c20-preference_following-1,beam-100k-c20,0.0,0.0,0.0,0.0,0.029411764705882353,0.0,34,7876,False,0,preference_following,no,preference_following,Legal and Administrative
+B4,beam-100k-c3-preference_following-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,0,preference_following,no,preference_following,Coding
+B4,beam-100k-c5-preference_following-1,beam-100k-c5,0.0,0.0,0.0,0.0,0.04,0.0,25,8016,False,0,preference_following,no,preference_following,Math
+B4,beam-100k-c8-preference_following-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7958,False,0,preference_following,no,preference_following,Writing Assistant & Learning
+B4,beam-100k-c1-summarization-0,beam-100k-c1,0.4,0.4,0.0,0.4,0.5,1.0,2,8000,False,0,summarization,no,summarization,Coding
+B4,beam-100k-c11-summarization-0,beam-100k-c11,0.25,0.25,0.0,0.5,0.16666666666666666,1.0,6,7911,False,0,summarization,no,summarization,Philosophical or Ethical Discussion
+B4,beam-100k-c15-summarization-0,beam-100k-c15,0.0,0.0,0.0,0.25,0.041666666666666664,0.0,24,7884,False,0,summarization,no,summarization,Asking Recommendation
+B4,beam-100k-c16-summarization-0,beam-100k-c16,0.3333333333333333,0.3333333333333333,0.0,0.4,0.5,1.0,2,7935,False,0,summarization,yes,summarization,Lifestyle
+B4,beam-100k-c3-summarization-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.06666666666666667,0.0,15,8014,False,0,summarization,no,summarization,Coding
+B4,beam-100k-c5-summarization-0,beam-100k-c5,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.16666666666666666,1.0,6,8023,False,0,summarization,no,summarization,Math
+B4,beam-100k-c8-summarization-0,beam-100k-c8,0.2,0.2,0.0,0.25,0.5,1.0,2,8022,False,0,summarization,no,summarization,Writing Assistant & Learning
+B4,beam-100k-c9-summarization-0,beam-100k-c9,0.0,0.0,0.0,0.0,0.058823529411764705,0.0,17,7924,False,0,summarization,no,summarization,Writing Assistant & Learning
+B4,beam-100k-c1-summarization-1,beam-100k-c1,0.0,0.0,0.0,0.0,0.030303030303030304,0.0,33,7972,False,0,summarization,no,summarization,Coding
+B4,beam-100k-c11-summarization-1,beam-100k-c11,0.8,0.8,0.0,1.0,1.0,1.0,1,7919,False,0,summarization,no,summarization,Philosophical or Ethical Discussion
+B4,beam-100k-c15-summarization-1,beam-100k-c15,0.125,0.125,0.0,0.25,0.1111111111111111,1.0,9,7925,False,0,summarization,no,summarization,Asking Recommendation
+B4,beam-100k-c16-summarization-1,beam-100k-c16,0.0,0.0,0.0,0.0,0.038461538461538464,0.0,26,7936,False,0,summarization,no,summarization,Lifestyle
+B4,beam-100k-c3-summarization-1,beam-100k-c3,0.2857142857142857,0.2857142857142857,0.0,0.2,0.2,1.0,5,7961,False,0,summarization,no,summarization,Coding
+B4,beam-100k-c5-summarization-1,beam-100k-c5,0.1,0.1,0.0,0.16666666666666666,0.5,1.0,2,7972,False,0,summarization,no,summarization,Math
+B4,beam-100k-c8-summarization-1,beam-100k-c8,0.0,0.0,0.0,0.0,0.02040816326530612,0.0,49,8022,False,0,summarization,no,summarization,Writing Assistant & Learning
+B4,beam-100k-c9-summarization-1,beam-100k-c9,0.4,0.4,0.0,0.4,1.0,1.0,1,7981,False,0,summarization,no,summarization,Writing Assistant & Learning
+B4,beam-100k-c1-temporal_reasoning-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7993,False,0,temporal_reasoning,no,temporal_reasoning,Coding
+B4,beam-100k-c11-temporal_reasoning-0,beam-100k-c11,1.0,1.0,1.0,1.0,1.0,1.0,1,7922,False,0,temporal_reasoning,yes,temporal_reasoning,Philosophical or Ethical Discussion
+B4,beam-100k-c15-temporal_reasoning-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,7948,False,0,temporal_reasoning,no,temporal_reasoning,Asking Recommendation
+B4,beam-100k-c16-temporal_reasoning-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,0,temporal_reasoning,no,temporal_reasoning,Lifestyle
+B4,beam-100k-c20-temporal_reasoning-0,beam-100k-c20,0.5,0.5,0.0,0.5,1.0,1.0,1,8024,False,0,temporal_reasoning,no,temporal_reasoning,Legal and Administrative
+B4,beam-100k-c3-temporal_reasoning-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7984,False,0,temporal_reasoning,no,temporal_reasoning,Coding
+B4,beam-100k-c5-temporal_reasoning-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,8015,False,0,temporal_reasoning,no,temporal_reasoning,Math
+B4,beam-100k-c8-temporal_reasoning-0,beam-100k-c8,0.5,0.5,0.0,0.5,1.0,1.0,1,7966,False,0,temporal_reasoning,no,temporal_reasoning,Writing Assistant & Learning
+B4,beam-100k-c9-temporal_reasoning-0,beam-100k-c9,0.5,0.5,0.0,0.5,0.3333333333333333,1.0,3,7981,False,0,temporal_reasoning,no,temporal_reasoning,Writing Assistant & Learning
+B4,beam-100k-c1-temporal_reasoning-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,7910,False,0,temporal_reasoning,no,temporal_reasoning,Coding
+B4,beam-100k-c11-temporal_reasoning-1,beam-100k-c11,1.0,1.0,1.0,1.0,0.5,1.0,2,7986,False,0,temporal_reasoning,yes,temporal_reasoning,Philosophical or Ethical Discussion
+B4,beam-100k-c15-temporal_reasoning-1,beam-100k-c15,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7962,False,0,temporal_reasoning,no,temporal_reasoning,Asking Recommendation
+B4,beam-100k-c16-temporal_reasoning-1,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7904,False,0,temporal_reasoning,no,temporal_reasoning,Lifestyle
+B4,beam-100k-c20-temporal_reasoning-1,beam-100k-c20,0.5,0.5,0.0,0.5,0.5,1.0,2,7999,False,0,temporal_reasoning,yes,temporal_reasoning,Legal and Administrative
+B4,beam-100k-c3-temporal_reasoning-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,0,temporal_reasoning,no,temporal_reasoning,Coding
+B4,beam-100k-c5-temporal_reasoning-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,0,temporal_reasoning,no,temporal_reasoning,Math
+B4,beam-100k-c8-temporal_reasoning-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.5,1.0,2,7987,False,0,temporal_reasoning,yes,temporal_reasoning,Writing Assistant & Learning
+B4,beam-100k-c9-temporal_reasoning-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7883,False,0,temporal_reasoning,yes,temporal_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c1-contradiction_resolution-0,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,8011,False,1,contradiction_resolution,yes,contradiction_resolution,Coding
+B4+A,beam-100k-c11-contradiction_resolution-0,beam-100k-c11,0.5,0.5,0.0,0.5,0.16666666666666666,1.0,6,7997,True,1,contradiction_resolution,yes,contradiction_resolution,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-contradiction_resolution-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8014,True,1,contradiction_resolution,no,contradiction_resolution,Asking Recommendation
+B4+A,beam-100k-c16-contradiction_resolution-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7954,True,1,contradiction_resolution,no,contradiction_resolution,Lifestyle
+B4+A,beam-100k-c20-contradiction_resolution-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7883,True,1,contradiction_resolution,no,contradiction_resolution,Legal and Administrative
+B4+A,beam-100k-c3-contradiction_resolution-0,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8016,False,1,contradiction_resolution,no,contradiction_resolution,Coding
+B4+A,beam-100k-c5-contradiction_resolution-0,beam-100k-c5,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,1,contradiction_resolution,no,contradiction_resolution,Math
+B4+A,beam-100k-c8-contradiction_resolution-0,beam-100k-c8,1.0,1.0,1.0,1.0,0.5,1.0,2,7994,True,1,contradiction_resolution,yes,contradiction_resolution,Writing Assistant & Learning
+B4+A,beam-100k-c1-contradiction_resolution-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,7900,False,1,contradiction_resolution,no,contradiction_resolution,Coding
+B4+A,beam-100k-c11-contradiction_resolution-1,beam-100k-c11,0.3333333333333333,0.3333333333333333,0.0,1.0,0.5,1.0,2,7967,True,1,contradiction_resolution,no,contradiction_resolution,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-contradiction_resolution-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8033,True,1,contradiction_resolution,no,contradiction_resolution,Asking Recommendation
+B4+A,beam-100k-c16-contradiction_resolution-1,beam-100k-c16,0.5,0.5,0.0,1.0,1.0,1.0,1,7992,True,1,contradiction_resolution,no,contradiction_resolution,Lifestyle
+B4+A,beam-100k-c20-contradiction_resolution-1,beam-100k-c20,0.5,0.5,0.0,0.5,1.0,1.0,1,7876,True,1,contradiction_resolution,no,contradiction_resolution,Legal and Administrative
+B4+A,beam-100k-c3-contradiction_resolution-1,beam-100k-c3,0.5,0.5,0.0,0.5,1.0,1.0,1,7961,False,1,contradiction_resolution,no,contradiction_resolution,Coding
+B4+A,beam-100k-c5-contradiction_resolution-1,beam-100k-c5,0.6,0.6,0.0,1.0,1.0,1.0,1,7999,False,1,contradiction_resolution,no,contradiction_resolution,Math
+B4+A,beam-100k-c8-contradiction_resolution-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7966,True,1,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4+A,beam-100k-c1-event_ordering-0,beam-100k-c1,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.2,1.0,5,7919,False,1,event_ordering,no,event_ordering,Coding
+B4+A,beam-100k-c11-event_ordering-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.027777777777777776,0.0,36,7875,True,1,event_ordering,no,event_ordering,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-event_ordering-0,beam-100k-c15,0.0,0.0,0.0,0.0,0.03225806451612903,0.0,31,7940,True,1,event_ordering,no,event_ordering,Asking Recommendation
+B4+A,beam-100k-c16-event_ordering-0,beam-100k-c16,0.25,0.25,0.0,0.25,0.2,1.0,5,7983,True,1,event_ordering,no,event_ordering,Lifestyle
+B4+A,beam-100k-c20-event_ordering-0,beam-100k-c20,0.16666666666666666,0.16666666666666666,0.0,0.3333333333333333,0.16666666666666666,1.0,6,7977,True,1,event_ordering,no,event_ordering,Legal and Administrative
+B4+A,beam-100k-c3-event_ordering-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.0,0.0,,7909,False,1,event_ordering,no,event_ordering,Coding
+B4+A,beam-100k-c5-event_ordering-0,beam-100k-c5,0.16666666666666666,0.16666666666666666,0.0,0.2222222222222222,0.2,1.0,5,7958,False,1,event_ordering,no,event_ordering,Math
+B4+A,beam-100k-c8-event_ordering-0,beam-100k-c8,0.4,0.4,0.0,0.4,1.0,1.0,1,7999,True,1,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4+A,beam-100k-c1-event_ordering-1,beam-100k-c1,0.0,0.0,0.0,0.0,0.0625,0.0,16,7866,False,1,event_ordering,no,event_ordering,Coding
+B4+A,beam-100k-c11-event_ordering-1,beam-100k-c11,0.4,0.4,0.0,0.3333333333333333,1.0,1.0,1,7894,True,1,event_ordering,no,event_ordering,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-event_ordering-1,beam-100k-c15,0.4,0.4,0.0,0.4,0.25,1.0,4,7944,True,1,event_ordering,no,event_ordering,Asking Recommendation
+B4+A,beam-100k-c16-event_ordering-1,beam-100k-c16,0.375,0.375,0.0,0.5,1.0,1.0,1,8031,True,1,event_ordering,no,event_ordering,Lifestyle
+B4+A,beam-100k-c20-event_ordering-1,beam-100k-c20,0.2,0.2,0.0,0.25,0.25,1.0,4,8001,True,1,event_ordering,no,event_ordering,Legal and Administrative
+B4+A,beam-100k-c3-event_ordering-1,beam-100k-c3,0.6666666666666666,0.6666666666666666,0.0,0.6666666666666666,1.0,1.0,1,7971,False,1,event_ordering,no,event_ordering,Coding
+B4+A,beam-100k-c5-event_ordering-1,beam-100k-c5,0.0,0.0,0.0,0.0,0.05555555555555555,0.0,18,8024,False,1,event_ordering,no,event_ordering,Math
+B4+A,beam-100k-c8-event_ordering-1,beam-100k-c8,0.2,0.2,0.0,0.2,0.1111111111111111,1.0,9,7912,True,1,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4+A,beam-100k-c1-information_extraction-0,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7887,False,1,information_extraction,no,information_extraction,Coding
+B4+A,beam-100k-c11-information_extraction-0,beam-100k-c11,1.0,1.0,1.0,1.0,0.2,1.0,5,8030,True,1,information_extraction,yes,information_extraction,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-information_extraction-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8021,True,1,information_extraction,no,information_extraction,Asking Recommendation
+B4+A,beam-100k-c16-information_extraction-0,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7984,True,1,information_extraction,no,information_extraction,Lifestyle
+B4+A,beam-100k-c20-information_extraction-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7915,True,1,information_extraction,yes,information_extraction,Legal and Administrative
+B4+A,beam-100k-c3-information_extraction-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7875,False,1,information_extraction,no,information_extraction,Coding
+B4+A,beam-100k-c5-information_extraction-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.0,0.0,,7881,False,1,information_extraction,no,information_extraction,Math
+B4+A,beam-100k-c8-information_extraction-0,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7948,True,1,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4+A,beam-100k-c1-information_extraction-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7903,False,1,information_extraction,no,information_extraction,Coding
+B4+A,beam-100k-c11-information_extraction-1,beam-100k-c11,0.0,0.0,0.0,0.0,0.02040816326530612,0.0,49,7943,True,1,information_extraction,no,information_extraction,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-information_extraction-1,beam-100k-c15,0.0,0.0,0.0,0.0,0.0,0.0,,8030,True,1,information_extraction,no,information_extraction,Asking Recommendation
+B4+A,beam-100k-c16-information_extraction-1,beam-100k-c16,0.0,0.0,0.0,0.0,0.0,0.0,,7893,True,1,information_extraction,no,information_extraction,Lifestyle
+B4+A,beam-100k-c20-information_extraction-1,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7919,True,1,information_extraction,yes,information_extraction,Legal and Administrative
+B4+A,beam-100k-c3-information_extraction-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7978,False,1,information_extraction,no,information_extraction,Coding
+B4+A,beam-100k-c5-information_extraction-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7991,False,1,information_extraction,no,information_extraction,Math
+B4+A,beam-100k-c8-information_extraction-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.2,1.0,5,8030,True,1,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4+A,beam-100k-c9-contradiction_resolution-0,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,8032,False,1,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4+A,beam-100k-c9-contradiction_resolution-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7943,False,1,contradiction_resolution,no,contradiction_resolution,Writing Assistant & Learning
+B4+A,beam-100k-c9-event_ordering-0,beam-100k-c9,0.3333333333333333,0.3333333333333333,0.0,0.25,0.25,1.0,4,7876,False,1,event_ordering,no,event_ordering,Writing Assistant & Learning
+B4+A,beam-100k-c9-event_ordering-1,beam-100k-c9,0.6,0.6,0.0,0.6,1.0,1.0,1,8024,False,1,event_ordering,yes,event_ordering,Writing Assistant & Learning
+B4+A,beam-100k-c9-information_extraction-0,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7911,False,1,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4+A,beam-100k-c9-information_extraction-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.07142857142857142,0.0,14,7992,False,1,information_extraction,no,information_extraction,Writing Assistant & Learning
+B4+A,beam-100k-c1-instruction_following-0,beam-100k-c1,0.5,0.5,0.0,1.0,0.16666666666666666,1.0,6,7989,False,1,instruction_following,no,instruction_following,Coding
+B4+A,beam-100k-c11-instruction_following-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.037037037037037035,0.0,27,7954,True,1,instruction_following,no,instruction_following,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-instruction_following-0,beam-100k-c15,0.0,0.0,0.0,0.0,0.02040816326530612,0.0,49,7999,True,1,instruction_following,no,instruction_following,Asking Recommendation
+B4+A,beam-100k-c16-instruction_following-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.2,1.0,5,7897,True,1,instruction_following,no,instruction_following,Lifestyle
+B4+A,beam-100k-c20-instruction_following-0,beam-100k-c20,0.0,0.0,0.0,0.0,0.022727272727272728,0.0,44,8006,True,1,instruction_following,no,instruction_following,Legal and Administrative
+B4+A,beam-100k-c3-instruction_following-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.03333333333333333,0.0,30,7935,False,1,instruction_following,no,instruction_following,Coding
+B4+A,beam-100k-c5-instruction_following-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.0,0.0,,7967,False,1,instruction_following,no,instruction_following,Math
+B4+A,beam-100k-c8-instruction_following-0,beam-100k-c8,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7892,True,1,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4+A,beam-100k-c9-instruction_following-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.2,1.0,5,7960,False,1,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4+A,beam-100k-c1-instruction_following-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7961,False,1,instruction_following,no,instruction_following,Coding
+B4+A,beam-100k-c11-instruction_following-1,beam-100k-c11,1.0,1.0,1.0,1.0,0.09090909090909091,0.0,11,8002,True,1,instruction_following,no,instruction_following,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-instruction_following-1,beam-100k-c15,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7922,True,1,instruction_following,no,instruction_following,Asking Recommendation
+B4+A,beam-100k-c16-instruction_following-1,beam-100k-c16,0.0,0.0,0.0,0.0,0.05,0.0,20,7976,True,1,instruction_following,no,instruction_following,Lifestyle
+B4+A,beam-100k-c20-instruction_following-1,beam-100k-c20,0.5,0.5,0.0,1.0,0.07142857142857142,0.0,14,7978,True,1,instruction_following,no,instruction_following,Legal and Administrative
+B4+A,beam-100k-c3-instruction_following-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7992,False,1,instruction_following,no,instruction_following,Coding
+B4+A,beam-100k-c5-instruction_following-1,beam-100k-c5,1.0,1.0,1.0,1.0,0.25,1.0,4,8009,False,1,instruction_following,no,instruction_following,Math
+B4+A,beam-100k-c8-instruction_following-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.5,1.0,2,8000,True,1,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4+A,beam-100k-c9-instruction_following-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.08333333333333333,0.0,12,8000,False,1,instruction_following,no,instruction_following,Writing Assistant & Learning
+B4+A,beam-100k-c1-knowledge_update-0,beam-100k-c1,0.5,0.5,0.0,0.5,0.5,1.0,2,7919,False,1,knowledge_update,no,knowledge_update,Coding
+B4+A,beam-100k-c11-knowledge_update-0,beam-100k-c11,1.0,1.0,1.0,1.0,1.0,1.0,1,7905,True,1,knowledge_update,no,knowledge_update,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-knowledge_update-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8033,True,1,knowledge_update,no,knowledge_update,Asking Recommendation
+B4+A,beam-100k-c16-knowledge_update-0,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7926,True,1,knowledge_update,no,knowledge_update,Lifestyle
+B4+A,beam-100k-c20-knowledge_update-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,8019,True,1,knowledge_update,no,knowledge_update,Legal and Administrative
+B4+A,beam-100k-c3-knowledge_update-0,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8009,False,1,knowledge_update,no,knowledge_update,Coding
+B4+A,beam-100k-c5-knowledge_update-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7999,False,1,knowledge_update,no,knowledge_update,Math
+B4+A,beam-100k-c8-knowledge_update-0,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7882,True,1,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4+A,beam-100k-c9-knowledge_update-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.5,1.0,2,7955,False,1,knowledge_update,yes,knowledge_update,Writing Assistant & Learning
+B4+A,beam-100k-c1-knowledge_update-1,beam-100k-c1,1.0,1.0,1.0,1.0,1.0,1.0,1,7982,False,1,knowledge_update,no,knowledge_update,Coding
+B4+A,beam-100k-c11-knowledge_update-1,beam-100k-c11,0.5,0.5,0.0,1.0,1.0,1.0,1,8003,True,1,knowledge_update,no,knowledge_update,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-knowledge_update-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8017,True,1,knowledge_update,no,knowledge_update,Asking Recommendation
+B4+A,beam-100k-c16-knowledge_update-1,beam-100k-c16,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,8037,True,1,knowledge_update,no,knowledge_update,Lifestyle
+B4+A,beam-100k-c20-knowledge_update-1,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7882,True,1,knowledge_update,no,knowledge_update,Legal and Administrative
+B4+A,beam-100k-c3-knowledge_update-1,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7936,False,1,knowledge_update,no,knowledge_update,Coding
+B4+A,beam-100k-c5-knowledge_update-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7868,False,1,knowledge_update,no,knowledge_update,Math
+B4+A,beam-100k-c8-knowledge_update-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7964,True,1,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4+A,beam-100k-c9-knowledge_update-1,beam-100k-c9,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8022,False,1,knowledge_update,no,knowledge_update,Writing Assistant & Learning
+B4+A,beam-100k-c1-multi_session_reasoning-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,8011,False,1,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4+A,beam-100k-c11-multi_session_reasoning-0,beam-100k-c11,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,7972,True,1,multi_session_reasoning,no,multi_session_reasoning,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-multi_session_reasoning-0,beam-100k-c15,0.5,0.5,0.0,0.5,0.1111111111111111,1.0,9,8024,True,1,multi_session_reasoning,no,multi_session_reasoning,Asking Recommendation
+B4+A,beam-100k-c16-multi_session_reasoning-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.5,1.0,2,8003,True,1,multi_session_reasoning,no,multi_session_reasoning,Lifestyle
+B4+A,beam-100k-c20-multi_session_reasoning-0,beam-100k-c20,0.5,0.5,0.0,0.5,0.06666666666666667,0.0,15,8002,True,1,multi_session_reasoning,no,multi_session_reasoning,Legal and Administrative
+B4+A,beam-100k-c3-multi_session_reasoning-0,beam-100k-c3,0.5,0.5,0.0,0.5,1.0,1.0,1,7950,False,1,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4+A,beam-100k-c5-multi_session_reasoning-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,8025,False,1,multi_session_reasoning,no,multi_session_reasoning,Math
+B4+A,beam-100k-c8-multi_session_reasoning-0,beam-100k-c8,0.0,0.0,0.0,0.0,0.043478260869565216,0.0,23,7948,True,1,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c9-multi_session_reasoning-0,beam-100k-c9,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.25,1.0,4,7969,False,1,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c1-multi_session_reasoning-1,beam-100k-c1,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.3333333333333333,1.0,3,7922,False,1,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4+A,beam-100k-c11-multi_session_reasoning-1,beam-100k-c11,0.6,0.6,0.0,0.6666666666666666,0.5,1.0,2,7879,True,1,multi_session_reasoning,yes,multi_session_reasoning,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-multi_session_reasoning-1,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,7883,True,1,multi_session_reasoning,no,multi_session_reasoning,Asking Recommendation
+B4+A,beam-100k-c16-multi_session_reasoning-1,beam-100k-c16,0.4,0.4,0.0,0.6666666666666666,1.0,1.0,1,8005,True,1,multi_session_reasoning,yes,multi_session_reasoning,Lifestyle
+B4+A,beam-100k-c20-multi_session_reasoning-1,beam-100k-c20,0.8,0.8,0.0,0.6666666666666666,0.25,1.0,4,8010,True,1,multi_session_reasoning,no,multi_session_reasoning,Legal and Administrative
+B4+A,beam-100k-c3-multi_session_reasoning-1,beam-100k-c3,0.8,0.8,0.0,0.6666666666666666,0.5,1.0,2,7977,False,1,multi_session_reasoning,no,multi_session_reasoning,Coding
+B4+A,beam-100k-c5-multi_session_reasoning-1,beam-100k-c5,0.6666666666666666,0.6666666666666666,0.0,0.6666666666666666,0.5,1.0,2,8018,False,1,multi_session_reasoning,no,multi_session_reasoning,Math
+B4+A,beam-100k-c8-multi_session_reasoning-1,beam-100k-c8,0.25,0.25,0.0,0.3333333333333333,0.5,1.0,2,8022,True,1,multi_session_reasoning,no,multi_session_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c9-multi_session_reasoning-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,8043,False,1,multi_session_reasoning,yes,multi_session_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c1-preference_following-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.16666666666666666,1.0,6,8003,False,1,preference_following,no,preference_following,Coding
+B4+A,beam-100k-c11-preference_following-0,beam-100k-c11,0.0,0.0,0.0,0.0,0.0,0.0,,7964,True,1,preference_following,no,preference_following,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-preference_following-0,beam-100k-c15,0.5,0.5,0.0,1.0,0.09090909090909091,0.0,11,8035,True,1,preference_following,no,preference_following,Asking Recommendation
+B4+A,beam-100k-c16-preference_following-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.09090909090909091,0.0,11,8024,True,1,preference_following,no,preference_following,Lifestyle
+B4+A,beam-100k-c20-preference_following-0,beam-100k-c20,1.0,1.0,1.0,1.0,1.0,1.0,1,7873,True,1,preference_following,no,preference_following,Legal and Administrative
+B4+A,beam-100k-c3-preference_following-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7969,False,1,preference_following,yes,preference_following,Coding
+B4+A,beam-100k-c5-preference_following-0,beam-100k-c5,0.0,0.0,0.0,0.0,0.024390243902439025,0.0,41,7896,False,1,preference_following,no,preference_following,Math
+B4+A,beam-100k-c8-preference_following-0,beam-100k-c8,0.0,0.0,0.0,0.0,0.02631578947368421,0.0,38,8025,True,1,preference_following,no,preference_following,Writing Assistant & Learning
+B4+A,beam-100k-c9-preference_following-0,beam-100k-c9,1.0,1.0,1.0,1.0,0.1111111111111111,1.0,9,7897,False,1,preference_following,no,preference_following,Writing Assistant & Learning
+B4+A,beam-100k-c1-preference_following-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.1111111111111111,1.0,9,7945,False,1,preference_following,no,preference_following,Coding
+B4+A,beam-100k-c11-preference_following-1,beam-100k-c11,1.0,1.0,1.0,1.0,0.5,1.0,2,7870,True,1,preference_following,no,preference_following,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-preference_following-1,beam-100k-c15,1.0,1.0,1.0,1.0,0.5,1.0,2,8012,True,1,preference_following,no,preference_following,Asking Recommendation
+B4+A,beam-100k-c16-preference_following-1,beam-100k-c16,1.0,1.0,1.0,1.0,0.5,1.0,2,7979,True,1,preference_following,no,preference_following,Lifestyle
+B4+A,beam-100k-c20-preference_following-1,beam-100k-c20,0.0,0.0,0.0,0.0,0.037037037037037035,0.0,27,7887,True,1,preference_following,no,preference_following,Legal and Administrative
+B4+A,beam-100k-c3-preference_following-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,8004,False,1,preference_following,no,preference_following,Coding
+B4+A,beam-100k-c5-preference_following-1,beam-100k-c5,0.0,0.0,0.0,0.0,0.04,0.0,25,8016,False,1,preference_following,no,preference_following,Math
+B4+A,beam-100k-c8-preference_following-1,beam-100k-c8,1.0,1.0,1.0,1.0,1.0,1.0,1,7916,True,1,preference_following,no,preference_following,Writing Assistant & Learning
+B4+A,beam-100k-c1-summarization-0,beam-100k-c1,0.4,0.4,0.0,0.4,0.5,1.0,2,8000,False,1,summarization,no,summarization,Coding
+B4+A,beam-100k-c11-summarization-0,beam-100k-c11,0.125,0.125,0.0,0.16666666666666666,0.1,1.0,10,7996,True,1,summarization,no,summarization,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-summarization-0,beam-100k-c15,0.2,0.2,0.0,0.25,0.07142857142857142,0.0,14,8010,True,1,summarization,no,summarization,Asking Recommendation
+B4+A,beam-100k-c16-summarization-0,beam-100k-c16,0.3333333333333333,0.3333333333333333,0.0,0.4,0.5,1.0,2,7910,True,1,summarization,yes,summarization,Lifestyle
+B4+A,beam-100k-c3-summarization-0,beam-100k-c3,0.0,0.0,0.0,0.0,0.06666666666666667,0.0,15,8014,False,1,summarization,no,summarization,Coding
+B4+A,beam-100k-c5-summarization-0,beam-100k-c5,0.3333333333333333,0.3333333333333333,0.0,0.3333333333333333,0.16666666666666666,1.0,6,8023,False,1,summarization,no,summarization,Math
+B4+A,beam-100k-c8-summarization-0,beam-100k-c8,0.2,0.2,0.0,0.25,0.14285714285714285,1.0,7,8003,True,1,summarization,no,summarization,Writing Assistant & Learning
+B4+A,beam-100k-c9-summarization-0,beam-100k-c9,0.0,0.0,0.0,0.0,0.058823529411764705,0.0,17,7924,False,1,summarization,no,summarization,Writing Assistant & Learning
+B4+A,beam-100k-c1-summarization-1,beam-100k-c1,0.0,0.0,0.0,0.0,0.030303030303030304,0.0,33,7972,False,1,summarization,no,summarization,Coding
+B4+A,beam-100k-c11-summarization-1,beam-100k-c11,0.8,0.8,0.0,1.0,1.0,1.0,1,7918,True,1,summarization,no,summarization,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-summarization-1,beam-100k-c15,0.25,0.25,0.0,0.25,0.1,1.0,10,8002,True,1,summarization,no,summarization,Asking Recommendation
+B4+A,beam-100k-c16-summarization-1,beam-100k-c16,0.2,0.2,0.0,0.25,0.2,1.0,5,7879,True,1,summarization,no,summarization,Lifestyle
+B4+A,beam-100k-c3-summarization-1,beam-100k-c3,0.2857142857142857,0.2857142857142857,0.0,0.2,0.2,1.0,5,7961,False,1,summarization,no,summarization,Coding
+B4+A,beam-100k-c5-summarization-1,beam-100k-c5,0.1,0.1,0.0,0.16666666666666666,0.5,1.0,2,7972,False,1,summarization,no,summarization,Math
+B4+A,beam-100k-c8-summarization-1,beam-100k-c8,0.0,0.0,0.0,0.0,0.0,0.0,,7998,True,1,summarization,no,summarization,Writing Assistant & Learning
+B4+A,beam-100k-c9-summarization-1,beam-100k-c9,0.4,0.4,0.0,0.4,1.0,1.0,1,7981,False,1,summarization,no,summarization,Writing Assistant & Learning
+B4+A,beam-100k-c1-temporal_reasoning-0,beam-100k-c1,1.0,1.0,1.0,1.0,0.3333333333333333,1.0,3,7993,False,1,temporal_reasoning,no,temporal_reasoning,Coding
+B4+A,beam-100k-c11-temporal_reasoning-0,beam-100k-c11,1.0,1.0,1.0,1.0,1.0,1.0,1,7958,True,1,temporal_reasoning,yes,temporal_reasoning,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-temporal_reasoning-0,beam-100k-c15,1.0,1.0,1.0,1.0,1.0,1.0,1,8004,True,1,temporal_reasoning,no,temporal_reasoning,Asking Recommendation
+B4+A,beam-100k-c16-temporal_reasoning-0,beam-100k-c16,1.0,1.0,1.0,1.0,0.5,1.0,2,7997,True,1,temporal_reasoning,no,temporal_reasoning,Lifestyle
+B4+A,beam-100k-c20-temporal_reasoning-0,beam-100k-c20,0.5,0.5,0.0,0.5,1.0,1.0,1,8013,True,1,temporal_reasoning,no,temporal_reasoning,Legal and Administrative
+B4+A,beam-100k-c3-temporal_reasoning-0,beam-100k-c3,1.0,1.0,1.0,1.0,1.0,1.0,1,7984,False,1,temporal_reasoning,no,temporal_reasoning,Coding
+B4+A,beam-100k-c5-temporal_reasoning-0,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,8015,False,1,temporal_reasoning,no,temporal_reasoning,Math
+B4+A,beam-100k-c8-temporal_reasoning-0,beam-100k-c8,0.5,0.5,0.0,0.5,1.0,1.0,1,8016,True,1,temporal_reasoning,no,temporal_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c9-temporal_reasoning-0,beam-100k-c9,0.5,0.5,0.0,0.5,0.3333333333333333,1.0,3,7981,False,1,temporal_reasoning,no,temporal_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c1-temporal_reasoning-1,beam-100k-c1,1.0,1.0,1.0,1.0,0.5,1.0,2,7910,False,1,temporal_reasoning,no,temporal_reasoning,Coding
+B4+A,beam-100k-c11-temporal_reasoning-1,beam-100k-c11,0.5,0.5,0.0,1.0,0.5,1.0,2,8000,True,1,temporal_reasoning,yes,temporal_reasoning,Philosophical or Ethical Discussion
+B4+A,beam-100k-c15-temporal_reasoning-1,beam-100k-c15,1.0,1.0,1.0,1.0,0.5,1.0,2,7943,True,1,temporal_reasoning,no,temporal_reasoning,Asking Recommendation
+B4+A,beam-100k-c16-temporal_reasoning-1,beam-100k-c16,1.0,1.0,1.0,1.0,1.0,1.0,1,7891,True,1,temporal_reasoning,no,temporal_reasoning,Lifestyle
+B4+A,beam-100k-c20-temporal_reasoning-1,beam-100k-c20,0.5,0.5,0.0,0.5,0.5,1.0,2,8026,True,1,temporal_reasoning,yes,temporal_reasoning,Legal and Administrative
+B4+A,beam-100k-c3-temporal_reasoning-1,beam-100k-c3,1.0,1.0,1.0,1.0,0.5,1.0,2,7970,False,1,temporal_reasoning,no,temporal_reasoning,Coding
+B4+A,beam-100k-c5-temporal_reasoning-1,beam-100k-c5,1.0,1.0,1.0,1.0,1.0,1.0,1,7989,False,1,temporal_reasoning,no,temporal_reasoning,Math
+B4+A,beam-100k-c8-temporal_reasoning-1,beam-100k-c8,1.0,1.0,1.0,1.0,0.25,1.0,4,7967,True,1,temporal_reasoning,yes,temporal_reasoning,Writing Assistant & Learning
+B4+A,beam-100k-c9-temporal_reasoning-1,beam-100k-c9,1.0,1.0,1.0,1.0,1.0,1.0,1,7883,False,1,temporal_reasoning,yes,temporal_reasoning,Writing Assistant & Learning

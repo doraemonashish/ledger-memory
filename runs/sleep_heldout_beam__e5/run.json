@@ -1,0 +1,90 @@
+{
+  "name": "sleep_heldout_beam__e5",
+  "config": {
+    "dataset": "data/hard/beam_100k.json",
+    "manifest_key": "hard_beam_100k",
+    "subset": "data/hard_subsets.json",
+    "profile": "openai",
+    "judge_role": "beam_judge",
+    "cache": "cache/llm_cache.db",
+    "store_dir": "stores/sleep_beam_fresh2",
+    "question_workers": 8,
+    "extract_workers": 6,
+    "budgets": [
+      8000
+    ],
+    "main_budget": 8000,
+    "reference": "B4",
+    "ledger_file": "keep.yaml",
+    "ledger": {
+      "use_facts": true,
+      "use_time": true,
+      "use_supersession": true,
+      "use_verifier": true,
+      "verify_lexical": true,
+      "use_query_analysis": false,
+      "use_programs": false,
+      "use_provenance": true,
+      "reader_mode": "cn"
+    },
+    "systems": [
+      {
+        "name": "B4",
+        "type": "hybrid_rag",
+        "k": 50
+      },
+      {
+        "name": "B4+A",
+        "type": "hybrid_rag",
+        "k": 50,
+        "sleep": {
+          "proj": "main"
+        }
+      }
+    ],
+    "report": "grouped",
+    "name": "sleep_heldout_beam__e5",
+    "split": "beam_100k_fresh2",
+    "scorer": "nugget",
+    "groups": [
+      "ability",
+      "category"
+    ],
+    "score_name": "Rubric score",
+    "about": "BEAM asks 20 questions per conversation, two for each of ten memory abilities. Each question has a rubric; a judge model gives every rubric item 1, 0.5 or 0 and the score is the mean. Event-ordering questions are scored by the order of the listed items (Kendall tau-b, rescaled to 0..1), as in BEAM's code. A session here is one thread of the conversation: a main question and its follow-ups.\n",
+    "freeze_tag": "sleep-frozen",
+    "context_only": true,
+    "name_with_embedder": true,
+    "systems_from": "sleep_systems.yaml",
+    "systems_only": [
+      "B4",
+      "B4+A"
+    ],
+    "predictions": [
+      {
+        "text": "B4+A at least level with B4 on evidence turns in context",
+        "a": "B4+A",
+        "b": "B4",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "text": "B4+A at least level with B4 on MRR",
+        "a": "B4+A",
+        "b": "B4",
+        "op": ">=",
+        "value": 0,
+        "metric": "mrr"
+      }
+    ]
+  },
+  "git_sha": "2872e52888ed680a12e71ee237e5ed6d80aa7b19",
+  "frozen": true,
+  "profile": "openai",
+  "system_hashes": {
+    "B4": "ba98d380b40e",
+    "B4+A": "f87b549fa630"
+  },
+  "n_questions": 180,
+  "started_at": 1794637456.369859
+}
