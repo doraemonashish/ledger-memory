@@ -72,12 +72,38 @@ Both are on by default now (`configs/ledger.yaml`). The version evaluated in the
 before is `configs/experiments/keep.yaml`, and the branch `longmemeval-final` keeps the code
 as it was before the fixes.
 
-**In development: Ledger Sleeps** (EVAL.md section 15). Between conversations the memory
-builds a graph of who holds which value when, turns every value into a retrieval test,
-trains a small per-user adapter for its own retriever on what the graph knows are
-near-misses (someone else's version of the same fact, a pasted value), and keeps the
-adapter only if a held-out part of that exam improves. No language model is called. The
-protocol and decision rules are written; no results yet.
+## Ledger Sleeps: a memory that works on itself between conversations
+
+Between conversations Ledger sleeps, with no language-model call (EVAL.md section 15). It
+builds a graph of which value each attribute of the user's life held when; ends facts
+whose support ended ("Daniel is the property manager for my flat" stops when the user
+moves out of the flat); checks each belief against the raw conversation; and certifies,
+with a statistical test on build sets, when the graph may answer on its own (error under
+10% at 95% confidence). At question time a certified belief answers alone with its
+citation, and everything else goes to the reader with the graph's timelines.
+
+Tested once, after a freeze, end to end, with a local 7B reader (qwen2.5:7b) for every
+system:
+
+| Held-out test (questions) | Ledger Sleeps | Ledger | Hybrid retrieval |
+|---|---|---|---|
+| Stress fresh2: 24 histories no run had used (84) | **90.5%** | 72.6% | 69.0% |
+| of which chains of updates (24) | **83.3%** | 45.8% | 50.0% |
+| FactConsolidation, 32k (99) | **71.7%** | 42.0% | 60.0% |
+| of which facts that changed (63) | **60.3%** | 17.5% | 44.4% |
+
+Ledger Sleeps is ahead of Ledger by 17.9 points on fresh2 [+8.3, +27.4] and 30.3 on
+FactConsolidation [+20.2, +40.4], and ahead of hybrid retrieval by 21.4 [+11.9, +31.0] and
+12.1 [+2.0, +22.2]; every prediction written before the runs held. The graph answered
+about half the questions alone, and the reader read about half as many tokens.
+
+Where it is not better: on LongMemEval (held out, context only) it finds as much evidence
+as Ledger (97.7% of evidence turns against 97.6%) but ranks it worse than hybrid retrieval
+(MRR 0.66 against 0.74); the per-user retrieval adapter the sleep trains did not measurably
+help; and its memory costs more to build than plain retrieval (extraction, then the sleep
+pass on the CPU).
+
+LS_RECALL_PARAGRAPH
 
 ## What worked and what didn't
 
@@ -168,6 +194,8 @@ uv run mem graph --user asha                 # each attribute's versions and how
 uv run mem exam --user asha                  # the self-exam and the tests that still fail
 uv run mem ask "Where do I live now?" --user asha --sleep   # answer from the sleep state
 uv run mem chat --user asha --sleep          # and sleep again after the session is saved
+uv run python scripts/demo_sleep.py          # walkthrough: four stress questions, what one sleep
+                                             # builds and how each is answered (--reader: Ollama)
 ```
 
 A session file is `{"date": "2026-10-03T19:10", "turns": [{"role": "user", "content": "..."}, ...]}`

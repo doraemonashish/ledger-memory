@@ -1008,7 +1008,7 @@ points above L+ on BEAM and not more than 2 points behind L+ on the stress quest
 the LongMemEval-S development guard it loses no more than one question net to L+. Its
 comparison with hybrid retrieval is reported with the paired test either way.
 
-## 15. Ledger Sleeps: a memory that improves its own retrieval between conversations (development in progress)
+## 15. Ledger Sleeps: a memory that improves its own retrieval between conversations (final results in 15.2)
 
 Written before any run on real data with a real embedding model; results will be added
 under it. Only the plumbing has been run so far (below).
@@ -1450,6 +1450,43 @@ regressions and costs a little recall, a small effect either way.
 *Rule 5, adoption:* LS is at least level with L+ on held-out evidence recall on both
 LongMemEval sets (+0.1, +1.2). BEAM's held-out set has no facts, so it says nothing about
 LS; the stress fresh2 part waits for that run.
+
+### 15.2 Final held-out results, end to end (15 Nov, frozen LS)
+
+Both end-to-end held-out tests were run once, after the tag sleep-frozen, with the local
+reader (qwen2.5:7b) for every system. Ledger Sleeps leads on both.
+
+**Stress fresh2** (84 questions on 24 histories no run had used; stores built with
+gpt-4o-mini as for every other store, $0.87). LS 90.5% [83.3, 96.4] right, L+ 72.6%, B4
+69.0%. LS against L+: +17.9 points [+8.3, +27.4] (17 questions better, 2 worse, p =
+0.0007; by history +14.6 [+2.8, +27.8]); against B4: +21.4 [+11.9, +31.0] (19 better, 1
+worse, p = 0.00004). By family LS gets chains of updates 83.3% (L+ 45.8, B4 50.0),
+counting 100% (both 50.0), look-alikes 91.7% (83.3, 66.7), pasted claims 100%, two-hop
+100%, corrections 75.0% (83.3, 75.0); with half the context (4,174 tokens against about
+7,980). All five predictions held, including LS ahead of L+ by at least 10 points. LS-spec
+matched LS exactly (90.5%).
+
+**FactConsolidation sample** (100 single-hop questions at 32k, scored by substring). LS
+71.7% [62.6, 80.8] (99 answered: one question raised an error and has no answer), B4
+60.0%, L+ 42.0%. LS against L+: +30.3 [+20.2, +40.4] (32 better, 2 worse, p = 7e-8);
+against B4: +12.1 [+2.0, +22.2] (21 better, 9 worse, p = 0.04). On facts that changed (two
+versions) LS gets 60.3% against 44.4% and 17.5%; on facts stated once, 97.1% against 88.6%
+and 82.9%. The graph answered 45 of the 99 alone; LS declined 8.1% of questions against
+3.0% for B4. All three predictions held; LS-spec scored 70.7% (-1.0, within its 2 points).
+
+**Decision rules.** Rule 4 (LS against both baselines end to end on fresh data) holds on
+both tests. Rule 5 (adoption): LS is at least level with L+ on held-out evidence recall on
+both LongMemEval sets and ahead on fresh2; BEAM's held-out conversations have no facts, so
+LS could not run there, and that part is untested. Rule 1 (sleep training helps) is not
+credited (15.1, held-out context runs): the gains come from the graph and the read path,
+not from the adapter. Rule 2 (counterfactual negatives) is not credited: LS-ict was not
+run end to end, and on LongMemEval LS and LS-ict are level.
+
+**What this does and does not show.** On questions where facts change over time, Ledger
+Sleeps answers clearly better than both baselines on two held-out tests, at about half the
+context. It does not rank evidence as well as hybrid retrieval (MRR 0.66 against 0.74 on
+LongMemEval test), it was not run end to end on LongMemEval, and its memory costs more to
+build than plain retrieval (extraction at ingestion, a sleep pass on the CPU).
 
 ## 16. LS-recall: what Ledger Sleeps does not yet use (after the freeze)
 
