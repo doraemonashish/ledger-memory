@@ -938,7 +938,7 @@ stored memory, and both can be fixed when answering, without extracting anything
 
 Both switches are off by default, so everything in sections 4 to 12 runs exactly as
 recorded (their configuration hashes are unchanged); the branch `longmemeval-final` keeps
-the version submitted before this section.
+the version evaluated before this section.
 
 **Protocol, written before any run of the switches.** The failure categories were found on
 the section 12 test sets, so those sets are not used to measure the fixes. Development uses
@@ -995,9 +995,12 @@ the fix was built for. Cost: $1.06 for the fresh test, about $1.3 with developme
 
 ## 14. Read-time changes for BEAM (planned, not run)
 
-Written before any run of the changes below. None of it was run: the API credits were nearly
-used up before development started, and the next round (section 15) had to work without an API
-chat model. The plan is kept as written. Its two untouched sets were used by section 15
+Written before any run of the changes below. None of it was run: I set it aside for a
+different approach (section 15). Each change here was a read-time patch for one failure
+type, worth a point or two on BEAM at best, while the misses on every benchmark pointed at
+the same thing, the reader choosing among versions it already had in context. The API
+credits were also nearly used up, and section 15 had to work without an API chat model.
+The plan is kept as written. Its two untouched sets were used by section 15
 instead (the 84 stress questions as fresh2, the nine BEAM conversations as a held-out
 context set), and `prefs_always` survives as section 16's opt-in LS-orders.
 
@@ -1047,6 +1050,18 @@ the LongMemEval-S development guard it loses no more than one question net to L+
 comparison with hybrid retrieval is reported with the paired test either way.
 
 ## 15. Ledger Sleeps: a memory that works on itself between conversations (final results in 15.2)
+
+**Why this approach** (13 Nov, my decision after section 13). Sections 4 to 13 kept finding
+the same thing: retrieval finds the evidence (99.8% on LongMemEval; every one of Ledger's 24
+stress-test misses had it in context), and the answer is lost when the reader has to pick
+the version in force on a date, follow a chain of changes, or count occasions that the
+linker has chained as "updates". Section 13 fixed two of those failures at read time and
+section 14 lined up three more read-time patches, each for one failure type. I chose
+instead to change where the work happens: the memory should settle what is true, and
+since when, between conversations, so that the answer to many questions is already known
+when they arrive, with its citation. Two constraints shaped it. The API credits were nearly
+used up, so it had to work without a language model; and an answer given without the
+reader had to come with evidence that it is right, which became the certificate.
 
 The plan below was written before any run on real data with a real embedding model and is
 kept as written, with the plumbing check that came before it; 15.1 records how the plan

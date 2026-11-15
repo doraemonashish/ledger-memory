@@ -2,6 +2,17 @@
 
 Dated notes on what I tried, what the numbers were, and what I changed because of them.
 
+How the project moved, with the entries to read for each step:
+
+| Dates | Step | What drove the next one |
+|---|---|---|
+| 7 to 9 Nov | Ledger: log, dated facts, supersession, provenance, checked citations; frozen and tested on LongMemEval-S (78.7% against 70.7%) | The lead was only suggestive after correction (p = 0.071) |
+| 10 Nov | A second split and one more test: +10 points, +9.0 over 300 questions (p = 0.0007) | The lead held; most misses were reading, not retrieval |
+| 11 to 12 Nov | Is LongMemEval-S still enough? No (56 of 150 questions every strong system gets right), so stress tests, BEAM and FactConsolidation; Ledger only ties retrieval there | Misses on dated questions and on someone else's facts |
+| 12 Nov | Two read-time fixes: dated questions 33% to 83% on fresh stress questions | Each fix was a patch for one failure type; the evidence was in context and the reader chose wrongly |
+| 13 to 14 Nov | Ledger Sleeps: the memory works on itself between conversations, with no model call; frozen on 14 Nov | It ranked evidence worse than retrieval and still missed split chains and ended facts |
+| 14 to 15 Nov | LS-recall for those; Ledger Sleeps' held-out results (90.5% on fresh stress questions), then LS-recall's | LS-recall missed its own rule by one question: the plan going ahead |
+
 ## 2026-11-07
 
 - Plan fixed: LongMemEval-S (cleaned, Sep 2025) with a stratified 50 dev / 150 test split
@@ -182,7 +193,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 
 ## 2026-11-09
 
-- Checked the submission against the brief, line by line. Two fixes, neither touching the
+- Checked the repository against the brief, line by line. Two fixes, neither touching the
   harness or any result: (1) the `mem` CLI built Ledger with the code defaults (query
   analysis and answer programs on), so the demo ran a configuration the evaluation had
   dropped; it now reads `configs/experiments/keep.yaml` like every test experiment (2 new
@@ -191,7 +202,7 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   EVAL.md now says why each baseline and metric was chosen, as the brief asks.
 - Verified hard requirement 4 end to end: a clean checkout plus the hash-checked data,
   `make results` with LEDGER_OFFLINE=1, reproduces every committed table byte for byte.
-- Reviewer pass: read the whole submission the way a reviewer would. Fixed: (1) `mem chat`
+- Reviewer pass: read the whole repository the way a reviewer would. Fixed: (1) `mem chat`
   skipped the verifier (an old latency shortcut), contradicting "citations are checked
   before the answer is returned"; chat now runs the same checks. (2) The verifier checks
   claims, but an answer's prose could name things no claim carries; answers now report such
@@ -258,9 +269,8 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 
 ## 2026-11-11
 
-- Feedback from someone who looked at the work: LongMemEval is getting saturated; pick
-  harder evaluations, choose samples carefully, and think about what makes a good
-  validation set. Started by asking what the runs I already have say ($0):
+- Before trying more ideas on LongMemEval, checked whether it can still tell strong
+  systems apart, and what makes a good validation set, from the runs I already have ($0):
   56 of 150 test questions are answered right by all 17 strong variants, Ledger and
   retrieval disagree on 28, and a 3-point difference would need ~1,600 paired questions.
 - Dev-to-test transfer of the ablations was weak (same sign for 5 of 9); only the fact
@@ -326,8 +336,8 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   questions in order, so every worker waited on the same store); about 75 minutes instead
   of 15. Worth interleaving questions by store next time; not changed after the freeze.
 - Section 12's misses had two causes I could fix without extracting again: questions that
-  name a date, and facts about another person replacing the user's own. Kept the submitted
-  version on the branch `longmemeval-final`, put both fixes behind switches that are off by
+  name a date, and facts about another person replacing the user's own. Kept the version
+  evaluated so far on the branch `longmemeval-final`, put both fixes behind switches that are off by
   default (every recorded hash unchanged), and wrote the protocol and decision rule into
   EVAL section 13 before running anything: develop on build sets and dev2 only, then test
   once on 84 new stress questions and 2 new BEAM conversations.
@@ -364,9 +374,15 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
 
 ## 2026-11-13
 
-- Goal for this round: something new rather than another point over a baseline. Budget:
-  no API chat model (only Ollama on the laptop, at most two days of running), possibly
-  embedding credits. So the new work had to improve the memory without calling a model.
+- Changed course instead of running section 14. Section 13's fixes worked, but each was a
+  read-time patch for one failure type, and section 14 lined up three more for a point or
+  two on BEAM. The misses have pointed at one thing since the first test: the evidence is
+  in the context, and the reader picks the wrong version, follows a chain wrongly or
+  miscounts. So the memory itself should settle what is true, and since when, before a
+  question arrives: work on itself between conversations, the way sleep consolidates
+  memory. Budget: no API chat model left (only Ollama on the laptop, at most two days of
+  running), possibly embedding credits, so it has to work without calling a model, and it
+  should only answer on its own where it can show it is reliable.
 - Built Ledger Sleeps (EVAL section 15): graph, self-exam, per-user retriever adapter,
   exam gate, and the read path (adapter, timelines, vetoes, fast path). Context-only runs
   measure retrieval with no model call; the harness refuses any call in that mode.

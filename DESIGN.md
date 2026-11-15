@@ -184,6 +184,13 @@ blunt for a strong reader; its confidence should flag, not delete.
 
 ## 7. Ledger Sleeps (EVAL.md sections 15 and 16)
 
+**Why a sleep.** Ledger's misses were rarely retrieval: the evidence was in the context, and
+the reader picked the wrong version, followed a chain wrongly or miscounted (section 6;
+EVAL.md sections 8 and 12). The fixes of EVAL.md section 13 patched two of those failures
+at question time. Rather than add a patch per failure type, the sleep settles what is true,
+and since when, between conversations, so that many answers are known, with their
+citations, before the question arrives.
+
 Between conversations, `ledger.sleep` reads what the day wrote and changes nothing in it. It
 builds a temporal graph (`graph.py`): cloze keys from the stored facts, entities, slots
 joined by key similarity and by the linker's own unvetoed links, versions with how each
