@@ -215,86 +215,88 @@ disagreed 8 times in 18, and the graph was right all 8 times.
 
 ### System One models in the pipeline
 
-Several steps in Ledger and Ledger Sleeps are typed decisions, not writing: is this sentence
-a change to a stored fact, is it about the user or someone else, are two keys the same
-attribute, does a later sentence contradict a belief, does this draft hold on that date,
-does this question need memory at all. Today hand-written English rules make them, or the
-7B reader answers a yes-or-no prompt. System One decision models are built for exactly this:
-given a state and typed questions, they return calibrated probabilities over a fixed set of
-answers in one forward pass, with no text to parse. [Laya](https://aiweekly.co/alerts/convai-ships-laya-a-421m-modernbert-decision-model-apache-20)
-(Convai Innovations; open weights, 33 to 40 ms a decision on a T4 GPU, a multilingual
-checkpoint for 100+ languages) and [Jev](https://infoq.com/news/2026/10/typesafe-ai-jev-released)
-(TypeSafe AI; hosted) are two. Where they would go, most valuable first:
+Many steps in Ledger and Ledger Sleeps are typed decisions rather than writing: is this
+sentence a change to a stored fact, is it about the user or someone else, are two keys the
+same attribute, does a later sentence contradict a belief, does a draft hold on the asked
+date, does a question need memory at all. Right now hand-written English rules make these,
+or the 7B reader answers a yes-or-no prompt. System One decision models are made for this
+kind of question: you give them a state and typed questions, and they return calibrated
+probabilities over a fixed set of answers in one forward pass, with no text to parse. The
+two I know are [Laya](https://aiweekly.co/alerts/convai-ships-laya-a-421m-modernbert-decision-model-apache-20)
+from Convai Innovations (open weights, 33 to 40 ms per decision on a T4 GPU, and a
+multilingual checkpoint for 100+ languages) and
+[Jev](https://infoq.com/news/2026/10/typesafe-ai-jev-released) from TypeSafe AI (hosted).
 
-1. **Checking drafts.** The one FactConsolidation loss and the shadow reads (the 7B reader
-   disagreed with the graph 8 times in 18, and the graph was right all 8) both say the
-   reader is the weak judge. A calibrated probability that the cited turns support the draft
-   on the asked date, thresholded with the same Learn-then-Test procedure as the graph,
-   would accept a draft only where the error bound holds and send the rest to a full read.
-2. **Change cues and whose fact it is.** One typed decision per sentence (new fact, update,
-   correction, withdrawal, someone else's, hypothetical) in place of the hand-written rules,
-   which were developed on one generator. A multilingual checkpoint would also cover
-   Hindi, Tamil or code-mixed Hinglish conversations, where English rules simply miss.
-3. **Joining split chains.** "Is 'the book club is reading' the same attribute as 'book club
-   pick'?" decides whether a chain is split across two slots, which today rests on one
-   embedding-similarity threshold.
-4. **What a belief rests on.** Belief maintenance needs "does the property manager depend
-   on the flat?"; a typed decision can propose such dependencies for the audit to check.
-5. **Triage for cost.** Whether a session holds anything lasting decides whether it is
-   extracted at all, the largest cost line, and whether a question needs memory decides
-   whether retrieval runs. Each is a decision in tens of milliseconds instead of a model
-   call.
+Where I would use them, roughly in order of value:
 
-Why not in this version: Laya is a fast base to fine-tune rather than a zero-shot judge
-(its card reports 0.362 zero-shot against 0.766 fine-tuned on a typed-decision benchmark),
-so each decision needs a few hundred labels; running it next to the Ollama reader on one
-laptop would have slowed every evaluation run I could afford; and Jev is hosted behind a
-waitlist. The labels already exist: the stress build sets know, by construction, which
-written sentences change a fact and whose fact each one is, and the certificate code
-already turns scores into thresholds with an error bound. The first experiment is to
-fine-tune Laya on those labels for change cues and owners, compare it with the rules on
-development data, and keep it only if it holds on fresh questions. Counts stay in code:
-TypeSafe [lists counting](https://www.sanity.io/glossary/jev-typesafe-ai-model) as a
-weakness of Jev.
+1. Checking drafts. The one FactConsolidation loss and the shadow reads (the 7B reader
+   disagreed with the graph 8 times in 18, and the graph was right all 8 times) both point
+   at the reader as the weak judge. A calibrated probability that the cited turns support
+   the draft on the asked date, with its threshold set by the same Learn-then-Test
+   procedure as the graph's, would accept drafts only where the error bound holds and send
+   the rest to a full read.
+2. Change cues and whose fact it is: one decision per sentence (new fact, update,
+   correction, withdrawal, someone else's, hypothetical) instead of the hand-written rules,
+   which were developed on one generator. The multilingual checkpoint would also handle
+   Hindi, Tamil or Hinglish conversations, where English rules just don't fire.
+3. Joining split chains. Whether "the book club is reading" and "book club pick" are the
+   same attribute currently comes down to one embedding-similarity threshold.
+4. Dependencies for belief maintenance ("does the property manager depend on the flat?"),
+   proposed by the model and checked by the audit.
+5. Triage, for cost: whether a session has anything worth extracting (extraction is the
+   biggest cost) and whether a question needs memory at all, in tens of milliseconds
+   instead of a model call.
+
+I left them out of this version for three reasons. Laya is a base to fine-tune rather
+than a zero-shot judge (its card reports 0.362 zero-shot against 0.766 fine-tuned on a
+typed-decision benchmark), so each decision type needs a few hundred labels. Running it
+next to the Ollama reader on one laptop would have slowed every evaluation run I could
+afford. And Jev is behind a waitlist. Most of the labels exist already: the stress build
+sets know which written sentences change a fact and whose fact each one is, and the
+certificate code already turns scores into thresholds with an error bound. The first
+experiment would be to fine-tune Laya on those labels for change cues and owners, compare
+it with the rules on development data, and keep it only if it holds up on fresh
+questions. Counting stays in code either way; TypeSafe
+[lists counting](https://www.sanity.io/glossary/jev-typesafe-ai-model) as one of Jev's
+weak spots.
 
 ### Further directions
 
-- **Nightmares.** The dreaming audit replays the conversation as it was; a nightmare pass
-  replays it as it might have been: two updates swapped, a fact handed to a look-alike
-  person, a change cue reworded. A belief that flips under a small perturbation loses its
-  certificate. This is metamorphic testing applied to one user's memory, and it needs no
-  labels. First test: does a belief's fragility predict the graph's held-out errors (3 of
-  45 on FactConsolidation)?
-- **Beliefs with half-lives.** Some facts expire without being contradicted: the book a
-  club is reading lasts weeks, a job lasts years. Survival curves per kind of attribute,
-  fitted to the timelines the graph already holds, would let a belief say "probably still
-  true, last said nine months ago", and let the assistant ask to reconfirm instead of
-  answering stale. Pooled across users, only counts need to leave a device.
-- **What did the assistant believe, and when.** Each value already carries two dates: when
-  it was true and when it was said. A third, when the memory believed it, makes the memory
-  bitemporal: "why did you tell me X last month?" gets an answer, and a correction can
-  trigger a retroactive notice ("on 3 July I named Daniel as your property manager; that
-  had ended on 22 June").
-- **Belief pull requests.** Every sleep produces a diff: new, changed, ended and contested
-  beliefs, each with its citation. Shown to the user as a change list to accept or reject,
-  it makes the memory inspectable and correctable, and every decision becomes a label for
-  the System One models and the certificate.
-- **Sleep as an economic decision.** When to sleep, how much of the graph to re-check, and
-  where to spend shadow reads should follow expected demand and the cost model above:
-  minimise CPU plus reader tokens plus the expected cost of wrong answers, user by user.
-- **Provenance as a trust boundary.** Beliefs carry who said them: the user, the
-  assistant, a pasted page, a tool. A pasted page cannot overwrite the user's own
-  statement, and the audit flags a belief whose only support is low-trust text, so the
-  memory resists injected claims by construction (the stress tests' pasted-claim family
-  is the start).
-- **Forgetting with a receipt.** `mem forget` deletes everything derived from a user's
-  turns. A stronger promise for a single turn: rerun the sleep without it and check that no
-  remaining belief, count or timeline still depends on it, a replay diff that serves as a
-  machine-checkable receipt for the erasure.
-- **The sleep on the phone.** The sleep needs no language model and the graph is a few
-  megabytes, so it can run on the user's device overnight. With a small on-device extractor,
-  or a System One model for the typed parts, the memory never leaves the device and the
-  server pays only for the questions that need a full read.
+Ideas I would like to try after that. None of them is built.
+
+- Perturbation tests for beliefs, which I have been calling nightmares, as the other side
+  of the dreaming audit. Replay the conversation with small changes: two updates swapped,
+  a fact given to a look-alike person, a change cue reworded. A belief that flips under a
+  small change should lose its certificate, and this needs no labels. The first check is
+  whether the fragile beliefs are the ones the graph got wrong on held-out data (3 of 45
+  on FactConsolidation).
+- Half-lives for beliefs. Some facts go stale without anyone contradicting them: the book
+  a club is reading changes every few weeks, a job lasts years. Survival curves per kind
+  of attribute, fitted to the timelines the graph already has, would let a belief say
+  "probably still true, last mentioned nine months ago", and the assistant could ask
+  instead of answering with something stale. Pooled across users, only counts would need
+  to leave the device.
+- Recording when the memory believed something. Values already carry two dates, when they
+  were true and when they were said. A third, when the memory held the belief, would let
+  it answer "why did you tell me X last month?", and send a correction after the fact
+  ("on 3 July I said Daniel was your property manager, but that had ended on 22 June").
+- Showing the user what each sleep changed: new, changed, ended and contested beliefs,
+  with citations, as a list to accept or reject. The memory becomes something people can
+  inspect and fix, and every accept or reject is a label for the System One models and
+  the certificate.
+- Deciding when to sleep, and how much of the graph to re-check, from expected demand and
+  the cost model above, per user, instead of on a fixed schedule.
+- Tracking who said what: the user, the assistant, a pasted page, a tool. A pasted page
+  should not be able to overwrite something the user said, and the audit could flag
+  beliefs whose only support is low-trust text. The pasted-claim family in the stress
+  tests is a start.
+- A check that forgetting worked. `mem forget` already deletes everything derived from a
+  user's turns. For a single turn, I would rerun the sleep without it and confirm that no
+  belief, count or timeline still depends on it.
+- Running the sleep on the user's phone. It needs no language model and the graph is a
+  few megabytes, so it could run overnight on the device. With a small on-device
+  extractor, or a System One model for the typed parts, the memory would never leave the
+  device, and the server would pay only for full reads.
 
 ## The foundation: Ledger
 
@@ -548,36 +550,36 @@ the judge prompts against the official LongMemEval and BEAM code.
 
 ### What it would cost to run
 
-In a product the cost per user decides as much as accuracy does, so I costed Ledger Sleeps
-from the stored runs. `make cost` (scripts/cost_model.py) recomputes every number here with
-no model call and writes [results/cost_model.md](results/cost_model.md). Token counts come
-from the held-out end-to-end runs; those used the local 7B reader, and the prompts would be
-the same for gpt-4o-mini, so the counts carry over. Prices are gpt-4o-mini's ($0.15 in,
-$0.60 out per million tokens) unless stated.
+I wanted to know what this would cost per user as a product, so `make cost`
+(scripts/cost_model.py) works it out from the stored runs, with no model calls, and writes
+[results/cost_model.md](results/cost_model.md). The held-out runs used the local 7B
+reader, but gpt-4o-mini would get the same prompts, so I reuse their token counts. Prices
+are gpt-4o-mini's ($0.15 in, $0.60 out per million tokens) unless I say otherwise.
 
-**Reading, per question** (stress fresh2, 84 questions):
+Reading cost per question on stress fresh2 (84 questions):
 
 | System | Tokens in | Model calls | Answered with no model call | Per 1,000 questions, gpt-4o-mini | With gpt-4o as the reader |
 |---|---|---|---|---|---|
 | Hybrid retrieval | 8,773 | 1.00 | 0% | $1.43 | $23.79 |
 | Ledger | 9,642 | 2.36 | 0% | $1.58 | $26.29 |
-| **Ledger Sleeps** | **5,120** | **1.25** | **48%** | **$0.83** | **$13.80** |
+| Ledger Sleeps | 5,120 | 1.25 | 48% | $0.83 | $13.80 |
 | LS-recall | 3,547 | 1.23 | 48% | $0.57 | $9.57 |
 
-On FactConsolidation the same rows cost $1.56, $1.92, $1.01 and $1.04 per 1,000.
+On FactConsolidation the same four rows come to $1.56, $1.92, $1.01 and $1.04 per 1,000
+questions.
 
-**Writing and sleeping.** Extraction at ingest costs $0.0013 per LongMemEval session
-(3,809 tokens in and 1,169 out, over the 7,093 sessions of the main test), about $0.06 for
-a 47-session history; output is 55% of it. Ledger pays this too; hybrid retrieval does not.
-The sleep makes no model call: a median 40 seconds of CPU per 115k-token history (148 s at
-most, over 300 held-out histories), about $0.001 if it occupies a 2-vCPU on-demand cloud
-machine ($0.0892 an hour for a c7i.large). A store takes a median 10 MB per 115k-token
-history, about 16 times the raw text in the one I broke down: full-text indexes are 41% of
-it and embeddings 31%.
+Writing to memory costs $0.0013 per LongMemEval session (3,809 tokens in and 1,169 out,
+averaged over the 7,093 sessions of the main test), so about $0.06 for a 47-session
+history, and 55% of that is output. Ledger pays the same; hybrid retrieval only embeds, so
+it pays nothing here. The sleep makes no model call. It takes a median 40 seconds of CPU
+per 115k-token history (148 s at most, over 300 held-out histories), which is about $0.001
+on a 2-vCPU on-demand machine (a c7i.large, $0.0892 an hour). A store is a median 10 MB
+per 115k-token history; in the one I broke down that is 16 times the raw text, mostly
+full-text indexes (41%) and embeddings (31%).
 
-**When the sleep pays for itself.** The reader tokens it saves cover one sleep after 1.1
-to 1.8 memory questions with gpt-4o-mini as the reader, and after a tenth of a question
-with gpt-4o. A month per user, under assumed usage:
+So a sleep has paid for itself after 1.1 to 1.8 memory questions with gpt-4o-mini, or
+after a tenth of a question with gpt-4o. For a month per user I assumed three levels of
+use (these are guesses, not measurements):
 
 | User (sessions, memory questions, sleeps a month) | Hybrid retrieval | Ledger | Ledger Sleeps |
 |---|---|---|---|
@@ -585,54 +587,50 @@ with gpt-4o. A month per user, under assumed usage:
 | regular (30, 60, 30) | $0.086 | $0.13 | $0.12 |
 | heavy (60, 300, 30) | $0.43 | $0.55 | $0.35 |
 
-So for a light user Ledger Sleeps costs what Ledger costs and about twice plain retrieval,
-because extraction is paid on every session whether or not memory is ever asked about; for
-a heavy user it is the cheapest of the three as well as the most accurate.
+For a light user Ledger Sleeps costs about what Ledger does and roughly twice plain
+retrieval, because extraction is paid on every session even if memory is never used. For
+a heavy user it is the cheapest of the three, as well as the most accurate.
 
-**What drives the cost, and what I would change first:**
+What I would change first, given these numbers:
 
-- **Writes are paid up front, reads on demand.** The ratio of memory questions to
-  sessions decides which system is cheapest, so it is the first number to measure in a
-  real product. Output tokens are 55% of extraction, so a tighter fact schema, extracting
-  only what changed, and skipping sessions with nothing lasting (a cheap typed decision,
-  see [System One models](#system-one-models-in-the-pipeline)) cut the largest line.
-  Extraction can also wait for the nightly sleep, since the raw turns stay searchable
-  until then, which makes it eligible for OpenAI's Batch API at half price. And OpenAI
-  bills a repeated prompt prefix at half the input price, so the extraction prompt's fixed
-  instructions belong at its start (the model above prices every token at the full rate).
-- **Sleep by demand, not by session.** A sleep pays for itself only if a question
-  follows, so sleep a user when new sessions have arrived and a question is likely
-  (nightly, or on the first question), not after every session. The sleep also rebuilds
-  the whole graph each time, so its cost grows with the history; re-checking only the slots
-  that new sessions touched is the scaling fix. The graph itself (build, raw re-read and
-  audit) took 11 to 12 seconds per stress history on the laptop in the walkthrough demo,
-  against the 40-second median of the full sleep, which also runs the self-exam and trains
-  the retrieval adapter. The adapter did not measurably help, so it is the first thing to
-  cut, once both are timed on one machine.
-- **Answers without a model call save time as well as money.** About half the questions
-  never reach the reader: milliseconds instead of seconds, and fewer tokens against the
-  account's tokens-per-minute limit, which is what set wall-clock time in this project.
-- **Drafts are not free.** A rejected draft pays for the check and then the full read: on
-  FactConsolidation LS-recall read more tokens per question than Ledger Sleeps (6,520
-  against 6,334) because 7 of its 12 drafts were rejected. A draft is worth sending only
-  when it is likely to be accepted.
-- **The reader multiplies everything.** With gpt-4o instead of gpt-4o-mini, reading costs
-  17 times more and every answer the graph gives alone is worth 17 times more. With a
-  local 7B reader tokens are free but GPU time is not (a full read took one to four
-  minutes on the laptop), and the graph saves those minutes instead.
-- **Monitoring has a price.** Shadow reads (LS-recall reads a tenth of the graph's own
-  answers in full) add about a tenth of a full read for every graph answer: a known,
-  budgetable cost for knowing the error rate.
-- **Storage is the cost that never stops.** Per-question costs end when a user goes quiet;
-  storage grows with every session. One full-text index instead of four and 8-bit
-  embeddings would roughly halve the 10 MB, and cold histories can be compressed.
-- **Changing models re-bills the past.** The raw turns are kept, so a better extractor can
-  be applied later, but that means paying ingest again (about $0.06 per 47-session
-  history). Config hashes make it explicit which stores need it, so it can be done lazily,
-  user by user.
-- **A wrong answer has a cost too.** The certificate trades coverage for error. Its
-  thresholds were set for an error bound of 10%; in a product they should come from what a
-  confident wrong memory costs against the price of one more full read.
+1. Measure how many memory questions real users ask per session. That ratio decides which
+   system is cheapest.
+2. Cut extraction, the biggest line. Output is 55% of it, so a tighter fact schema helps,
+   and so does skipping sessions with nothing worth keeping (a cheap typed decision, see
+   [System One models](#system-one-models-in-the-pipeline)). Extraction can also wait for
+   the nightly sleep, since the raw turns are searchable until then, which makes it
+   eligible for OpenAI's Batch API at half price. OpenAI also bills a repeated prompt
+   prefix at half the input price, so the fixed instructions should come first in the
+   extraction prompt. The numbers above assume neither discount.
+3. Sleep when the sleep will be used: nightly, or on the first question after new
+   sessions, not after every session. Make it incremental too: right now every sleep
+   rebuilds the whole graph, so its cost grows with the history. And drop the retrieval
+   adapter. The graph alone (build, raw re-read and audit) took 11 to 12 seconds per stress
+   history on my laptop in the walkthrough demo, against the 40-second median for the full
+   sleep, which also runs the self-exam and trains the adapter, and the adapter did not
+   measurably help. I haven't timed the two on the same machine yet.
+4. Send a draft only when it is likely to be accepted. A rejected draft pays for the check
+   and then for the full read anyway: on FactConsolidation LS-recall read more tokens per
+   question than Ledger Sleeps (6,520 against 6,334) because 7 of its 12 drafts were
+   rejected.
+5. Shrink storage. Per-question costs stop when a user goes quiet; storage doesn't. One
+   full-text index instead of four and 8-bit embeddings would roughly halve the 10 MB, and
+   cold histories can be compressed.
+
+Some other things that matter for cost but are not in the tables:
+
+- About half the questions never reach the reader. That saves latency as well as money
+  (milliseconds instead of seconds), and fewer tokens count against the tokens-per-minute
+  limit, which is what actually set wall-clock time in this project.
+- The reader scales everything. With gpt-4o, reading costs 17 times more, so each answer
+  the graph gives alone saves 17 times more. With a local 7B reader the tokens are free,
+  but a full read took one to four minutes on my laptop, so there the graph saves GPU time.
+- Shadow reads (LS-recall reads a tenth of the graph's own answers in full) add a tenth of
+  a full read per graph answer. That is the price of knowing the error rate.
+- A new extractor means re-extracting old sessions, about $0.06 per 47-session history.
+  Config hashes show which stores need it, so it can happen lazily, user by user.
+- The certificate's thresholds were set for a 10% error bound. In a product they should
+  come from what a confident wrong answer costs compared with one more full read.
 
 ### What this project cost
 
