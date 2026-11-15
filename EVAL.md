@@ -1551,6 +1551,18 @@ closes the gap was not tested (no API budget). The one hint is on development da
 as Ledger (without section 13's date markers) and 64% given exactly the evidence sessions
 (`results/stress_test`), against 92% for LS with the 7B reader.
 
+**Failure analysis** (LS's wrong answers in the same runs). Fresh2: 8 wrong, all full
+reads, the graph having declined each. Four are dated chains, where the reader gave the
+current value or declined although the timeline was in its context; three are
+corrections, where it named the replaced or the withdrawn value; one is a look-alike, where
+it named another person's running club. LS-recall's drafts fixed three of them (two dated
+chains and the look-alike, 16.1). FactConsolidation: 28 wrong, 25 of them on facts stated
+twice. 25 are full reads (16 older values chosen, 9 misses, 8 of them declines) and 3 are
+the graph's own answers out of 45 (one older value, two values the benchmark's substring
+rule does not accept). The pattern mirrors the gain: where the graph declines, the 7B
+reader still struggles to pick the newer of two versions, even with the timeline in front
+of it.
+
 **Decision rules.** Rule 4 (LS against both baselines end to end on fresh data) holds on
 both tests. Rule 5 (adoption): LS is at least level with L+ on held-out evidence recall on
 both LongMemEval sets and ahead on fresh2; BEAM's held-out conversations have no facts, so

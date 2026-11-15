@@ -127,7 +127,7 @@ tokens. Everything else goes to a full read, with the graph's timelines in the c
 
 Each piece has a precedent (truth maintenance, the event calculus, Learn-then-Test); what is
 new is putting them together into a sleep pass with no model call whose answers carry a
-certificate (DESIGN.md section 7, with sources).
+certificate (DESIGN.md section 4, with sources at its end).
 
 ### Where the gain comes from, and where it is not better
 
@@ -364,7 +364,12 @@ LongMemEval history's store with the written sessions extracted on top by gpt-4o
 ingest lines under "Runtime and cost"), and the end-to-end runs need Ollama with
 qwen2.5:7b. Without either, `demo/sleep_walkthrough.txt` is the output of `make
 sleep-demo` on four stress histories, and every answer, judgement and sleep report of every
-run is in `runs/` (one JSON line per question and system).
+run is in `runs/` (one JSON line per question and system). `scripts/show_answer.py` prints
+any of them, with the path each Ledger Sleeps answer took:
+
+```bash
+uv run python scripts/show_answer.py sleep_fresh_stress__e5 large-ch04-chain-k2-asof
+```
 
 ## Using the memory
 
@@ -503,7 +508,8 @@ scripts/        data download, splits, preflight, cost estimate, scenario checks
                 rules, citation audit, judge validation, the unattended local suite, and for
                 section 12: benchmark download and conversion, stress-test generation,
                 validation-set study, subset check; for Ledger Sleeps: threshold
-                calibration and certificate, context diffs, the walkthrough demo
+                calibration and certificate, context diffs, the walkthrough demo,
+                show_answer.py (any recorded answer, offline)
 data/           split ids, pinned hashes, benchmark sources and subsets, stress tests
 tests/          unit, persistence, provenance, regression and end-to-end harness tests,
                 and a fake OpenAI server for the paid code paths
