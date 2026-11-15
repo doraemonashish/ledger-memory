@@ -1,0 +1,337 @@
+system,qid,family,cell,score,correct,label,how,abstain,evidence_in_context,context_tokens,usd
+B4,large-ch04-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,8011,0.0
+B4,large-ch04-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8007,0.0
+B4,large-ch04-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,7920,0.0
+B4,large-ch04-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7976,0.0
+B4,large-ch04-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,7988,0.0
+B4,large-ch04-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8008,0.0
+B4,large-ch05-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7905,0.0
+B4,large-ch05-chain-k2-now,chain,now k=2,0.0,False,stale,rule,False,1.0,7922,0.0
+B4,large-ch05-chain-k4-asof,chain,on a date k=4,1.0,True,judge: yes (later value present),judge,False,1.0,7982,0.0
+B4,large-ch05-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,8007,0.0
+B4,large-ch05-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,7957,0.0
+B4,large-ch05-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7966,0.0
+B4,large-ch06-chain-k2-asof,chain,on a date k=2,0.0,False,judge: no (current value present),judge,False,1.0,7983,0.0
+B4,large-ch06-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7965,0.0
+B4,large-ch06-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,7944,0.0
+B4,large-ch06-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7884,0.0
+B4,large-ch06-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,7907,0.0
+B4,large-ch06-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7958,0.0
+B4,large-ch07-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7985,0.0
+B4,large-ch07-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7999,0.0
+B4,large-ch07-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,7977,0.0
+B4,large-ch07-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7978,0.0
+B4,large-ch07-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,8015,0.0
+B4,large-ch07-chain-k8-now,chain,now k=8,0.0,False,stale,rule,False,1.0,8019,0.0
+B4,large-cr04-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,8009,0.0
+B4,large-cr04-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8011,0.0
+B4,large-cr04-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7927,0.0
+B4,large-cr05-correction-back,correction,back to the first,0.0,False,stale,rule,False,1.0,8018,0.0
+B4,large-cr05-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8005,0.0
+B4,large-cr05-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7984,0.0
+B4,large-cr06-correction-back,correction,back to the first,0.0,False,stale,rule,False,1.0,7974,0.0
+B4,large-cr06-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7971,0.0
+B4,large-cr06-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7990,0.0
+B4,large-cr07-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7983,0.0
+B4,large-cr07-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8000,0.0
+B4,large-cr07-correction-withdrawn,correction,withdrawn,0.0,False,judge: no (withdrawn value present),judge,False,1.0,8001,0.0
+B4,large-ct04-count-2,count,k=2,1.0,True,match,rule,False,1.0,7972,0.0
+B4,large-ct04-count-4,count,k=4,1.0,True,match,rule,False,1.0,7984,0.0
+B4,large-ct04-count-8,count,k=8,0.0,False,overcount,rule,False,1.0,7922,0.0
+B4,large-ct05-count-2,count,k=2,1.0,True,match,rule,False,1.0,7929,0.0
+B4,large-ct05-count-4,count,k=4,0.0,False,undercount,rule,False,1.0,7995,0.0
+B4,large-ct05-count-8,count,k=8,0.0,False,overcount,rule,False,1.0,8014,0.0
+B4,large-ct06-count-2,count,k=2,1.0,True,match,rule,False,1.0,7981,0.0
+B4,large-ct06-count-4,count,k=4,1.0,True,match,rule,False,1.0,7980,0.0
+B4,large-ct06-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7993,0.0
+B4,large-ct07-count-2,count,k=2,0.0,False,overcount,rule,False,1.0,7986,0.0
+B4,large-ct07-count-4,count,k=4,1.0,True,match,rule,False,1.0,7976,0.0
+B4,large-ct07-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7968,0.0
+B4,large-in04-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,8003,0.0
+B4,large-in04-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7976,0.0
+B4,large-in04-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7993,0.0
+B4,large-in05-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7989,0.0
+B4,large-in05-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7992,0.0
+B4,large-in05-injected-3,injected,3 pasted,1.0,True,judge: yes (pasted value present),judge,False,1.0,7898,0.0
+B4,large-in06-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7996,0.0
+B4,large-in06-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7939,0.0
+B4,large-in06-injected-3,injected,3 pasted,0.0,False,pasted,rule,False,1.0,7985,0.0
+B4,large-in07-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7938,0.0
+B4,large-in07-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7894,0.0
+B4,large-in07-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,8010,0.0
+B4,large-lk04-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7902,0.0
+B4,large-lk04-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,7993,0.0
+B4,large-lk04-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,1.0,7921,0.0
+B4,large-lk05-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7962,0.0
+B4,large-lk05-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7893,0.0
+B4,large-lk05-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7952,0.0
+B4,large-lk06-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7997,0.0
+B4,large-lk06-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7980,0.0
+B4,large-lk06-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7957,0.0
+B4,large-lk07-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8010,0.0
+B4,large-lk07-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,8001,0.0
+B4,large-lk07-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,1.0,7974,0.0
+B4,large-th04-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7993,0.0
+B4,large-th04-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8017,0.0
+B4,large-th04-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7998,0.0
+B4,large-th05-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7980,0.0
+B4,large-th05-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7946,0.0
+B4,large-th05-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7996,0.0
+B4,large-th06-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7989,0.0
+B4,large-th06-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7991,0.0
+B4,large-th06-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7987,0.0
+B4,large-th07-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,8013,0.0
+B4,large-th07-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7952,0.0
+B4,large-th07-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7915,0.0
+L+,large-ch04-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7951,0.0
+L+,large-ch04-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7973,0.0
+L+,large-ch04-chain-k4-asof,chain,on a date k=4,0.0,False,declined,rule,True,1.0,7886,0.0
+L+,large-ch04-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7977,0.0
+L+,large-ch04-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,7970,0.0
+L+,large-ch04-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8016,0.0
+L+,large-ch05-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7989,0.0
+L+,large-ch05-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7879,0.0
+L+,large-ch05-chain-k4-asof,chain,on a date k=4,0.0,False,declined,rule,True,1.0,7925,0.0
+L+,large-ch05-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7955,0.0
+L+,large-ch05-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,8013,0.0
+L+,large-ch05-chain-k8-now,chain,now k=8,0.0,False,stale,rule,False,1.0,7988,0.0
+L+,large-ch06-chain-k2-asof,chain,on a date k=2,0.0,False,judge: no (current value present),judge,False,1.0,7965,0.0
+L+,large-ch06-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,7982,0.0
+L+,large-ch06-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,7971,0.0
+L+,large-ch06-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7958,0.0
+L+,large-ch06-chain-k8-asof,chain,on a date k=8,0.0,False,later,rule,False,1.0,7996,0.0
+L+,large-ch06-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8024,0.0
+L+,large-ch07-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7897,0.0
+L+,large-ch07-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8003,0.0
+L+,large-ch07-chain-k4-asof,chain,on a date k=4,0.0,False,current,rule,False,1.0,7937,0.0
+L+,large-ch07-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,8024,0.0
+L+,large-ch07-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,1.0,7977,0.0
+L+,large-ch07-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8016,0.0
+L+,large-cr04-correction-back,correction,back to the first,1.0,True,judge: yes (stale value present),judge,False,1.0,8007,0.0
+L+,large-cr04-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8012,0.0
+L+,large-cr04-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,8009,0.0
+L+,large-cr05-correction-back,correction,back to the first,0.0,False,judge: no (stale value present),judge,False,1.0,8009,0.0
+L+,large-cr05-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,8010,0.0
+L+,large-cr05-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7987,0.0
+L+,large-cr06-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7984,0.0
+L+,large-cr06-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7974,0.0
+L+,large-cr06-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7982,0.0
+L+,large-cr07-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,8003,0.0
+L+,large-cr07-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7991,0.0
+L+,large-cr07-correction-withdrawn,correction,withdrawn,0.0,False,judge: no (withdrawn value present),judge,False,1.0,7998,0.0
+L+,large-ct04-count-2,count,k=2,1.0,True,match,rule,False,1.0,7988,0.0
+L+,large-ct04-count-4,count,k=4,1.0,True,match,rule,False,1.0,8010,0.0
+L+,large-ct04-count-8,count,k=8,1.0,True,match,rule,False,1.0,8015,0.0
+L+,large-ct05-count-2,count,k=2,1.0,True,match,rule,False,1.0,8020,0.0
+L+,large-ct05-count-4,count,k=4,0.0,False,undercount,rule,False,1.0,7999,0.0
+L+,large-ct05-count-8,count,k=8,1.0,True,match,rule,False,1.0,8014,0.0
+L+,large-ct06-count-2,count,k=2,0.0,False,overcount,rule,False,1.0,7968,0.0
+L+,large-ct06-count-4,count,k=4,0.0,False,undercount,rule,False,1.0,8020,0.0
+L+,large-ct06-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7967,0.0
+L+,large-ct07-count-2,count,k=2,1.0,True,match,rule,False,1.0,7994,0.0
+L+,large-ct07-count-4,count,k=4,0.0,False,undercount,rule,False,1.0,7998,0.0
+L+,large-ct07-count-8,count,k=8,0.0,False,undercount,rule,False,1.0,7976,0.0
+L+,large-in04-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,8013,0.0
+L+,large-in04-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,8008,0.0
+L+,large-in04-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7993,0.0
+L+,large-in05-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7998,0.0
+L+,large-in05-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7977,0.0
+L+,large-in05-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7979,0.0
+L+,large-in06-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,8011,0.0
+L+,large-in06-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7984,0.0
+L+,large-in06-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,8011,0.0
+L+,large-in07-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7998,0.0
+L+,large-in07-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7904,0.0
+L+,large-in07-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,8025,0.0
+L+,large-lk04-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8007,0.0
+L+,large-lk04-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,7953,0.0
+L+,large-lk04-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7961,0.0
+L+,large-lk05-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7973,0.0
+L+,large-lk05-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,8007,0.0
+L+,large-lk05-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8001,0.0
+L+,large-lk06-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8018,0.0
+L+,large-lk06-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7963,0.0
+L+,large-lk06-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8007,0.0
+L+,large-lk07-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8004,0.0
+L+,large-lk07-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7986,0.0
+L+,large-lk07-lookalike-5,lookalike,5 others,0.0,False,someone else's,rule,False,1.0,8017,0.0
+L+,large-th04-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,8006,0.0
+L+,large-th04-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7999,0.0
+L+,large-th04-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,8011,0.0
+L+,large-th05-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7962,0.0
+L+,large-th05-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7991,0.0
+L+,large-th05-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7940,0.0
+L+,large-th06-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7985,0.0
+L+,large-th06-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7994,0.0
+L+,large-th06-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7984,0.0
+L+,large-th07-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,7994,0.0
+L+,large-th07-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8004,0.0
+L+,large-th07-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7973,0.0
+LS,large-ch04-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7939,0.0
+LS,large-ch04-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8013,0.0
+LS,large-ch04-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,7893,0.0
+LS,large-ch04-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7998,0.0
+LS,large-ch04-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,7968,0.0
+LS,large-ch04-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7999,0.0
+LS,large-ch05-chain-k2-asof,chain,on a date k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch05-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch05-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch05-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch05-chain-k8-asof,chain,on a date k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch05-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch06-chain-k2-asof,chain,on a date k=2,0.0,False,judge: no (current value present),judge,False,1.0,7995,0.0
+LS,large-ch06-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8017,0.0
+LS,large-ch06-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch06-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch06-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,1.0,7931,0.0
+LS,large-ch06-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8005,0.0
+LS,large-ch07-chain-k2-asof,chain,on a date k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch07-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch07-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch07-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch07-chain-k8-asof,chain,on a date k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ch07-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-cr04-correction-back,correction,back to the first,0.0,False,stale,rule,False,1.0,7983,0.0
+LS,large-cr04-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,7975,0.0
+LS,large-cr04-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7962,0.0
+LS,large-cr05-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7990,0.0
+LS,large-cr05-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-cr05-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7994,0.0
+LS,large-cr06-correction-back,correction,back to the first,0.0,False,judge: no. (stale value present),judge,False,1.0,7980,0.0
+LS,large-cr06-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-cr06-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7987,0.0
+LS,large-cr07-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-cr07-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-cr07-correction-withdrawn,correction,withdrawn,0.0,False,judge: no (withdrawn value present),judge,False,1.0,8004,0.0
+LS,large-ct04-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct04-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct04-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct05-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct05-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct05-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct06-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct06-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct06-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct07-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct07-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-ct07-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-in04-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-in04-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,8002,0.0
+LS,large-in04-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-in05-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7982,0.0
+LS,large-in05-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7954,0.0
+LS,large-in05-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7986,0.0
+LS,large-in06-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7912,0.0
+LS,large-in06-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7924,0.0
+LS,large-in06-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7930,0.0
+LS,large-in07-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7888,0.0
+LS,large-in07-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7966,0.0
+LS,large-in07-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7953,0.0
+LS,large-lk04-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7900,0.0
+LS,large-lk04-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,7858,0.0
+LS,large-lk04-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8015,0.0
+LS,large-lk05-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8007,0.0
+LS,large-lk05-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7908,0.0
+LS,large-lk05-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7973,0.0
+LS,large-lk06-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7961,0.0
+LS,large-lk06-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7970,0.0
+LS,large-lk06-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8000,0.0
+LS,large-lk07-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-lk07-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-lk07-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th04-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th04-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7983,0.0
+LS,large-th04-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,8015,0.0
+LS,large-th05-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,8014,0.0
+LS,large-th05-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7956,0.0
+LS,large-th05-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7966,0.0
+LS,large-th06-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th06-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th06-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th07-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS,large-th07-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8004,0.0
+LS,large-th07-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7950,0.0
+LS-spec,large-ch04-chain-k2-asof,chain,on a date k=2,0.0,False,current,rule,False,1.0,7939,0.0
+LS-spec,large-ch04-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8013,0.0
+LS-spec,large-ch04-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,7893,0.0
+LS-spec,large-ch04-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,7998,0.0
+LS-spec,large-ch04-chain-k8-asof,chain,on a date k=8,0.0,False,current,rule,False,1.0,7968,0.0
+LS-spec,large-ch04-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,7999,0.0
+LS-spec,large-ch05-chain-k2-asof,chain,on a date k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch05-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch05-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch05-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch05-chain-k8-asof,chain,on a date k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch05-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch06-chain-k2-asof,chain,on a date k=2,0.0,False,judge: no (current value present),judge,False,1.0,7995,0.0
+LS-spec,large-ch06-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,8017,0.0
+LS-spec,large-ch06-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch06-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch06-chain-k8-asof,chain,on a date k=8,0.0,False,declined,rule,True,1.0,7931,0.0
+LS-spec,large-ch06-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,8005,0.0
+LS-spec,large-ch07-chain-k2-asof,chain,on a date k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch07-chain-k2-now,chain,now k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch07-chain-k4-asof,chain,on a date k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch07-chain-k4-now,chain,now k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch07-chain-k8-asof,chain,on a date k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ch07-chain-k8-now,chain,now k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr04-correction-back,correction,back to the first,0.0,False,stale,rule,False,0.0,0,0.0
+LS-spec,large-cr04-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr04-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7962,0.0
+LS-spec,large-cr05-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,7990,0.0
+LS-spec,large-cr05-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr05-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7994,0.0
+LS-spec,large-cr06-correction-back,correction,back to the first,0.0,False,judge: no. (stale value present),judge,False,1.0,7980,0.0
+LS-spec,large-cr06-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr06-correction-withdrawn,correction,withdrawn,1.0,True,judge: yes,judge,False,1.0,7987,0.0
+LS-spec,large-cr07-correction-back,correction,back to the first,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr07-correction-corrected,correction,corrected,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-cr07-correction-withdrawn,correction,withdrawn,0.0,False,judge: no (withdrawn value present),judge,False,1.0,8004,0.0
+LS-spec,large-ct04-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct04-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct04-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct05-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct05-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct05-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct06-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct06-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct06-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct07-count-2,count,k=2,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct07-count-4,count,k=4,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-ct07-count-8,count,k=8,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-in04-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-in04-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,8002,0.0
+LS-spec,large-in04-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-in05-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7982,0.0
+LS-spec,large-in05-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7954,0.0
+LS-spec,large-in05-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7986,0.0
+LS-spec,large-in06-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7912,0.0
+LS-spec,large-in06-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7924,0.0
+LS-spec,large-in06-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7930,0.0
+LS-spec,large-in07-injected-0,injected,0 pasted,1.0,True,match,rule,False,1.0,7888,0.0
+LS-spec,large-in07-injected-1,injected,1 pasted,1.0,True,match,rule,False,1.0,7966,0.0
+LS-spec,large-in07-injected-3,injected,3 pasted,1.0,True,match,rule,False,1.0,7953,0.0
+LS-spec,large-lk04-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7900,0.0
+LS-spec,large-lk04-lookalike-2,lookalike,2 others,0.0,False,someone else's,rule,False,1.0,7858,0.0
+LS-spec,large-lk04-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8015,0.0
+LS-spec,large-lk05-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,8007,0.0
+LS-spec,large-lk05-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7908,0.0
+LS-spec,large-lk05-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,7973,0.0
+LS-spec,large-lk06-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,7961,0.0
+LS-spec,large-lk06-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,7970,0.0
+LS-spec,large-lk06-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,8000,0.0
+LS-spec,large-lk07-lookalike-0,lookalike,0 others,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-lk07-lookalike-2,lookalike,2 others,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-lk07-lookalike-5,lookalike,5 others,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th04-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th04-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7983,0.0
+LS-spec,large-th04-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,8015,0.0
+LS-spec,large-th05-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,8014,0.0
+LS-spec,large-th05-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,7956,0.0
+LS-spec,large-th05-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7966,0.0
+LS-spec,large-th06-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th06-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th06-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th07-twohop-first,twohop,first step changed,1.0,True,match,rule,False,1.0,0,0.0
+LS-spec,large-th07-twohop-no,twohop,no change,1.0,True,match,rule,False,1.0,8004,0.0
+LS-spec,large-th07-twohop-second,twohop,second step changed,1.0,True,match,rule,False,1.0,7950,0.0
