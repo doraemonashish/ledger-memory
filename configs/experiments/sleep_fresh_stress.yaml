@@ -2,7 +2,7 @@
 # stores on 24 histories no result has used). Every system answers with qwen2.5:7b through
 # Ollama. The stores come from stress_fresh2's own build, done once beforehand with
 #   uv run python -m memeval.run configs/experiments/stress_fresh2.yaml --ingest-only
-# (gpt-4o-mini extracts the appended sessions, as for every other store; about $0.50).
+# (gpt-4o-mini extracts the appended sessions, as for every other store; $0.87).
 # Without an API key, sleep_fresh_stress_local.yaml extracts them locally instead.
 # Run once, after the tag sleep-frozen.
 extends: stress_fresh2.yaml

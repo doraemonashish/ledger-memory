@@ -179,7 +179,7 @@ blunt for a strong reader; its confidence should flag, not delete.
   and preferences into a small profile that is always in the context, outside the budget
   given to retrieval.
 
-## 7. Sleep (in development, EVAL.md section 15)
+## 7. Sleep (EVAL.md sections 15 and 16)
 
 Between conversations, `ledger.sleep` reads what the day wrote and changes nothing in it. It
 builds a temporal graph (`graph.py`): cloze keys from the stored facts, entities, slots
@@ -192,10 +192,26 @@ if the held-out tests improve and almost nothing that passed breaks. State is st
 user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
 
 The sleep also re-reads the user's raw turns for statements of one value that the extractor
-missed, and orders every version by when it was said, down to the sentence. A key joins a slot only if it
-is close to the slot's mean key and names the same attribute in its words, and a stored
-update link joins two slots only when one value replaces another; otherwise frames like
-"The user is interested in ___" chain dozens of unrelated facts into one slot.
+missed, and orders every version by when it was said, down to the sentence. A key joins a
+slot only if it is close to the slot's mean key and names the same attribute in its words,
+and a stored update link joins two slots only when one value replaces another; otherwise
+frames like "The user is interested in ___" chain dozens of unrelated facts into one slot.
+
+Three passes then work on the beliefs, still without a model:
+
+- **Belief maintenance** (truth maintenance with event-calculus style endings). A belief
+  ends when what it rests on ends, without being contradicted: the Spanish tutor when the
+  Spanish lessons stop, the property manager of a flat the user moved out of. Only a
+  statement whose own main verb ends something closes a slot, and a slot restated
+  afterwards stays open.
+- **The dreaming audit.** Each current belief of the user is checked against the raw turns:
+  its cited turns must name its value, and no later user sentence may name its attribute
+  with a different name ("I moved my yoga membership over to Tidewater Yoga"). A belief
+  that fails is contested from that date and never answers alone.
+- **The certificate.** Which settings the graph may answer under is decided once, on the
+  build sets, by Learn-then-Test: each setting is the hypothesis "its error rate is above
+  10%", tested in an order fixed in advance; the frozen setting has 38 build answers, none
+  wrong (error under 10% with 95% confidence).
 
 At answer time the adapter changes only the query vector; the graph adds timelines, link
 vetoes and a fast path for plain lookups and short chains ("my advisor's office") that
@@ -203,9 +219,26 @@ declines whenever it could be wrong (an unclear match, a word of the question no
 explains, a value the user did not state of themself or withdrew, a later sentence about
 the same attribute). It also counts occasions ("how many classes at Mudlark have I told you
 about") as the sessions in which the user said one happened, which a reader shown linked
-"updates" cannot. The design choice behind all of it: the language model is the scarce
-resource (locally a minute or two per call), embeddings and CPU are not, so self-improvement
-has to work without the model, and has to prove itself on its own exam before it is used.
+"updates" cannot. With speculative answering, a lookup the certificate does not cover is
+drafted by the graph and accepted or rejected by the reader on a few hundred tokens, with
+the turns behind any doubt; rejected, the full read runs. The design choice behind all of
+it: the language model is the scarce resource (locally a minute or two per call),
+embeddings and CPU are not, so self-improvement has to work without the model, and has to
+prove itself on its own exam and certificate before it is used.
+
+**LS-recall** (section 16) adds four switches, all off in the frozen system. Drafts are also
+built at question time: every slot the question's attribute names and the later sentences
+that change it go on one dated line, so a chain the sleep split into two slots is rebuilt
+for that question, and a belief maintenance closed is drafted as an absence. The
+stepping-stone rule keeps a chain from answering alone when its first step does not name
+its attribute, because errors compound along a chain. Belief-routed ranking ranks the
+rounds with three witnesses (the raw text as hybrid retrieval ranks it, Ledger's own
+order, the rounds the question's beliefs cite) and lets the graph's match decide which
+leads; the context is still packed from Ledger's order, so evidence in context cannot
+change. Shadow reads re-answer a fixed tenth of the graph's own answers with the reader and
+keep an anytime-valid bound on disagreement (`bounds.py`, a Clopper-Pearson bound at level
+δ/(n(n+1))); measured, disagreement with a 7B reader turned out to be the reader's error,
+so this needs a stronger judge before it can move a threshold.
 
 ## Related systems and sources
 
@@ -221,3 +254,10 @@ citations are the evidence actually used. Also drawn on: LongMemEval (Wu et al.,
 cleaned Sep 2025), Chain-of-Note (Yu et al., 2023), reciprocal rank fusion (Cormack et al.,
 2009), MINJA (Dong et al., NeurIPS 2025), Wallat et al. (2024) on citation faithfulness,
 TReMu (ACL Findings 2025) and MemR3 (2025).
+
+The sleep draws on older ideas: truth maintenance (Doyle, 1979) for beliefs that end with
+their support, the event calculus (Kowalski and Sergot, 1986) for what holds when, and
+Learn-then-Test (Angelopoulos et al., 2021) with Clopper-Pearson bounds (1934) for the
+certificate. Sleep-time compute (Lin et al., 2025) also works between interactions, but
+spends language-model calls there to anticipate questions; Ledger Sleeps makes none, and
+answers alone only where a statistical test allows it.

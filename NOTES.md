@@ -490,3 +490,23 @@ Dated notes on what I tried, what the numbers were, and what I changed because o
   helps when the match is as close as two keys of one attribute (slot tau). Shape packing
   dropped; standing orders kept as opt-in (LS-orders). LS untouched: every addition is a
   switch that is off in LS, and certified answers were checked identical.
+
+## 2026-11-15
+
+- Stress fresh2 had no stores: extraction is gpt-4o-mini, as for every other store, so the
+  last of the credits ($0.87) built them with `stress_fresh2.yaml --ingest-only`; nothing
+  else in this round used the API.
+- Fresh2, once, frozen LS: 90.5% against 72.6% (L+) and 69.0% (B4); all five predictions
+  held. FactConsolidation sample: 71.7% against 42.0% and 60.0%. One FactConsolidation
+  question has no LS answer: Ollama stopped a repeating output (counted wrong, 71.0%).
+- LS-recall, run once on the same sets: 94.0% on development and on fresh2, none worse than
+  LS; on FactConsolidation one worse, the question LS-spec also loses (the reader accepted
+  "English" although the draft carried the doubt that a later round discusses the
+  attribute). Its rule needed it level on all three, so LS stays the frozen system.
+- Ranking: LS-recall above B4 on both held-out LongMemEval sets (0.771 and 0.745 against
+  0.737 and 0.708) and BEAM development, with evidence identical to LS on every question.
+- Shadow reads: the 7B reader disagreed with the graph 8 times in 18, and the graph was
+  right every time. Disagreement with a weaker reader is not an error signal; pooled the
+  bound stays under 10%, but development alone would have raised a false alarm.
+- The context-only tables wrote CRLF line endings, so `make results` left those CSVs
+  showing as changed on Linux (same content); now LF like the other tables.

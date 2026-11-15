@@ -11,6 +11,12 @@ Answers are built from a small, budgeted slice of that, and each claim's citatio
 checked before the answer goes out. The `memeval` harness in this repo compares it with nine
 baselines and an oracle on LongMemEval.
 
+Between conversations, Ledger Sleeps reorganises the memory with no model call: a graph of
+what held when, beliefs that end when what they rest on ends, an audit against the raw
+turns, and a statistical certificate for when the graph may answer alone. On two held-out
+tests with a local 7B reader it answers 90.5% and 71.7% correctly, against 69.0% and 60.0%
+for hybrid retrieval ([below](#ledger-sleeps-a-memory-that-works-on-itself-between-conversations)).
+
 Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Lab notebook:
 [NOTES.md](NOTES.md) · Walkthrough video: _link_
 
@@ -72,12 +78,68 @@ Both are on by default now (`configs/ledger.yaml`). The version evaluated in the
 before is `configs/experiments/keep.yaml`, and the branch `longmemeval-final` keeps the code
 as it was before the fixes.
 
-**In development: Ledger Sleeps** (EVAL.md section 15). Between conversations the memory
-builds a graph of who holds which value when, turns every value into a retrieval test,
-trains a small per-user adapter for its own retriever on what the graph knows are
-near-misses (someone else's version of the same fact, a pasted value), and keeps the
-adapter only if a held-out part of that exam improves. No language model is called. The
-protocol and decision rules are written; no results yet.
+## Ledger Sleeps: a memory that works on itself between conversations
+
+Between conversations Ledger sleeps, with no language-model call (EVAL.md section 15). It
+builds a graph of which value each attribute of the user's life held when; ends facts
+whose support ended ("Daniel is the property manager for my flat" stops when the user
+moves out of the flat); checks each belief against the raw conversation; and certifies,
+with a statistical test on build sets, when the graph may answer on its own (error under
+10% at 95% confidence). At question time a certified belief answers alone with its
+citation, and everything else goes to the reader with the graph's timelines.
+
+Tested once, after a freeze, end to end, with a local 7B reader (qwen2.5:7b) for every
+system:
+
+| Held-out test (questions) | Ledger Sleeps | Ledger | Hybrid retrieval |
+|---|---|---|---|
+| Stress fresh2: 24 histories no run had used (84) | **90.5%** | 72.6% | 69.0% |
+| of which chains of updates (24) | **83.3%** | 45.8% | 50.0% |
+| FactConsolidation, 32k, single-hop (100)\* | **71.7%** | 42.0% | 60.0% |
+| of which facts that changed (63) | **60.3%** | 17.5% | 44.4% |
+
+\*One 32k history whose questions section 12 had used, never used to develop Ledger Sleeps,
+so a boundary check rather than a fresh test. The local reader stopped on a repeating
+output for one question, so Ledger Sleeps' score (and LS-recall's below) is over 99 (71.0%
+with that question counted wrong).
+
+Ledger Sleeps is ahead of Ledger by 17.9 points on fresh2 [+8.3, +27.4] and 30.3 on
+FactConsolidation [+20.2, +40.4], and ahead of hybrid retrieval by 21.4 [+11.9, +31.0] and
+12.1 [+2.0, +22.2]; every prediction written before the runs held. The graph answered
+about half the questions alone, and the reader read about half as many tokens.
+
+Where it is not better: on LongMemEval (held out, context only) it finds as much evidence
+as Ledger (97.7% of evidence turns against 97.6%) but ranks it worse than hybrid retrieval
+(MRR 0.66 against 0.74; LS-recall, below, fixes this); the per-user retrieval adapter the
+sleep trains did not measurably help; and its memory costs more to build than plain
+retrieval (extraction, then the sleep pass on the CPU).
+
+**LS-recall** (EVAL.md section 16) is Ledger Sleeps plus four additions built after the
+freeze, each behind a switch that is off in Ledger Sleeps: drafts built at question time
+(a chain the sleep split is rebuilt on one dated line; a fact that ended is drafted as
+"none now"), a stepping-stone rule for chains, belief-routed ranking, and shadow reads.
+
+| Test (questions) | Ledger Sleeps | LS-recall | Hybrid retrieval |
+|---|---|---|---|
+| Stress fresh2 (84) | 90.5% | **94.0%** | 69.0% |
+| FactConsolidation (100)\* | **71.7%** | 70.7% | 60.0% |
+| LongMemEval test, ranking (MRR, 141) | 0.664 | **0.771** | 0.737 |
+| LongMemEval test2, ranking (MRR, 141) | 0.657 | **0.745** | 0.708 |
+
+On the stress questions LS-recall gains three questions on fresh2 and one on development
+(94.0% against 92.0%) and loses none. On FactConsolidation it loses one question, the one
+speculative answering also loses: the reader accepted an old value the graph had flagged
+as possibly replaced. The rule written before its runs (at least level with Ledger Sleeps
+on stress development, fresh2 and FactConsolidation) therefore fails by one question, and
+Ledger Sleeps stays the frozen system.
+
+Belief-routed ranking removes Ledger Sleeps' ranking weakness: on both LongMemEval sets it
+ranks above hybrid retrieval (+0.036 MRR over the 282 questions [+0.010, +0.063]; BEAM
+development 0.598 against 0.565) with exactly the same evidence in context as Ledger
+Sleeps. The LongMemEval sets had been looked at after the freeze, so this is a second look,
+not a fresh test. Shadow reads (the reader re-answers a tenth of the graph's own answers)
+showed that a 7B reader is a poor check on the graph: it disagreed 8 times in 18, and the
+graph was right all 8 times.
 
 ## What worked and what didn't
 
@@ -93,11 +155,15 @@ protocol and decision rules are written; no results yet.
 | Later: more raw text for questions about what the assistant said | +1 question on dev, dropped |
 | Later: show each date's distance from the question date, computed in code | +6 on dev, but no gain on test (2 questions down on the fresh test2, 2 up on the main test): it helps counting and date questions, but the reader stops refusing questions it can't answer |
 | Keyword search for Hindi and other Indic scripts | Was broken (words split at vowel signs, Indic query words dropped); fixed |
+| Sleep: the graph's read path (certified answers, timelines, belief maintenance, the audit, counting sessions in code) | Carries Ledger Sleeps' gains: stress counting questions 100% (Ledger 50%), chains of updates 83.3% (45.8%) |
+| Sleep: a per-user retrieval adapter trained on the graph's own exam | No measurable gain on held-out evidence or ranking; the exam was easier than real questions (EVAL.md 15.1) |
+| Shadow reads judged by the 7B reader | A poor alarm: every disagreement was the reader's mistake (EVAL.md 16.1) |
 
-What I would try next: count items in code instead of asking the model to count, and check
-that a question's premise exists in memory before answering. Those two would address most of
-the remaining errors and would let the date offsets help without the refusals problem.
-Details in [EVAL.md](EVAL.md), sections 5, 8 and 11.
+What I would try next: check that a question's premise exists in memory before answering;
+extract each fact's subject as its own field, checked against the turn; and send any
+speculative draft that a later round doubts to the full read. Counting in code, the other
+idea from the LongMemEval failures, is now done by the sleep's graph. Details in
+[EVAL.md](EVAL.md), sections 5, 8, 11 and 16.
 
 ## Quickstart
 
@@ -168,6 +234,9 @@ uv run mem graph --user asha                 # each attribute's versions and how
 uv run mem exam --user asha                  # the self-exam and the tests that still fail
 uv run mem ask "Where do I live now?" --user asha --sleep   # answer from the sleep state
 uv run mem chat --user asha --sleep          # and sleep again after the session is saved
+uv run python scripts/demo_sleep.py          # walkthrough: four stress questions, what one sleep
+                                             # builds and how each is answered (--reader: Ollama;
+                                             # needs the stress stores, see its message)
 ```
 
 A session file is `{"date": "2026-10-03T19:10", "turns": [{"role": "user", "content": "..."}, ...]}`
@@ -206,7 +275,8 @@ print(ans.text, [(c.text, c.cites, c.verdict) for c in ans.claims])
 | 8 | `make valset` | What the existing runs say about validation sets and choosing questions (`results/valset/`, no model calls) |
 | 9 | `make hard-setup`, `make hard-cost`, `make hard-build`, `make hard-freeze`, `make hard-test` | The evaluations beyond LongMemEval-S (EVAL.md section 12): download and convert FactConsolidation and BEAM, check the stress tests, show the cost, run the build sets, freeze, run each test once. `make hard-more` runs the rest when more credits are available |
 | 10 | `make general-dev`, `git tag general-frozen`, `make general-test` | The two fixes of EVAL.md section 13: development on build sets and LongMemEval-S dev2, then the fresh test once |
-| 11 | `make next-dev`, `git tag next-frozen`, `make next-test` | Read-time changes for BEAM (EVAL.md section 14): development on questions chosen from earlier runs, then a fresh test once |
+| 11 | `make next-dev`, `git tag next-frozen`, `make next-test` | Read-time changes for BEAM (EVAL.md section 14): written down but not run; its two untouched sets went to step 12 instead |
+| 12 | `make sleep-calibrate`, `make sleep-build`, `make sleep-dev`, `make sleep-dev-e2e`, `make sleep-freeze`, `make sleep-heldout`, `make sleep-fresh` | Ledger Sleeps and LS-recall (EVAL.md sections 15 and 16): thresholds and the certificate from the build sets, development runs, the freeze (tag `sleep-frozen`, published as branch `frozen-sleep`), then the held-out context runs and the end-to-end runs with the local reader (Ollama). The fresh2 stores are built once beforehand with `stress_fresh2.yaml --ingest-only` ($0.87) |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
 `ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus
@@ -223,8 +293,8 @@ the judge prompts against the official LongMemEval and BEAM code.
 
 ## Runtime and cost
 
-Everything in EVAL.md cost **$41.17** by the usage log (the log runs about 5% above what
-OpenAI bills):
+Sections 1 to 11 of EVAL.md cost **$41.17** by the usage log (the log runs about 5% above
+what OpenAI bills):
 
 | Item | Cost |
 |---|---|
@@ -250,19 +320,23 @@ limit, not by money: `scripts/preflight.py --profile openai` reads your real lim
 The evaluations beyond LongMemEval-S (EVAL.md section 12) cost $5.08 in all: build sets
 $0.96, stress test $1.43, BEAM $1.92, FactConsolidation $0.77. `make hard-cost` prints the
 estimate from exact token counts before anything is spent; the remaining systems and the
-larger sets would cost about $17 more. The two fixes in section 13 cost about $1.3 to develop and test.
+larger sets would cost about $17 more. The two fixes in section 13 cost about $1.3 to
+develop and test; section 14 was not run. Ledger Sleeps and LS-recall (sections 15 and 16)
+cost $0.87, for gpt-4o-mini to extract the fresh2 stores; everything else ran on a laptop
+(e5 embeddings on the CPU, qwen2.5:7b through Ollama). In all, about $48.4.
 
 ## Repository map
 
 ```text
 src/ledger/     the memory: store, ingest, retrieval, reader, verifier, CLI; sleep (graph.py,
-                exam.py, adapter.py, sleep.py)
+                exam.py, adapter.py, sleep.py, bounds.py)
 src/memeval/    the harness: data, systems (B0-B6, oracle, Ledger), judge, metrics, stats, report
 configs/        model profiles and experiment configs
 scripts/        data download, splits, preflight, cost estimate, scenario checks, keep-or-drop
                 rules, citation audit, judge validation, the unattended local suite, and for
                 section 12: benchmark download and conversion, stress-test generation,
-                validation-set study, subset check
+                validation-set study, subset check; for Ledger Sleeps: threshold
+                calibration and certificate, context diffs, the walkthrough demo
 data/           split ids, pinned hashes, benchmark sources and subsets, stress tests
 tests/          unit, persistence, provenance, regression and end-to-end harness tests,
                 and a fake OpenAI server for the paid code paths
