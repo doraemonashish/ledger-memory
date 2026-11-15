@@ -1,9 +1,12 @@
-# Ledger: design
+# Ledger Sleeps and Ledger: design
 
 Ledger is a memory layer for a conversational agent. It keeps every past session, answers
 questions about them days later, and backs each claim in an answer with the exact
 conversation turns it rests on. Those citations are checked before the answer is returned.
-Measured results are in EVAL.md.
+Ledger Sleeps, the main contribution, works on that memory between conversations with no
+model call: a temporal belief graph, belief maintenance, an audit against the raw turns,
+and a certificate for when the graph may answer alone (section 7). Sections 1 to 6
+describe Ledger, which it builds on. Measured results are in EVAL.md.
 
 ## 1. Requirements and how they shape the design
 
@@ -179,7 +182,7 @@ blunt for a strong reader; its confidence should flag, not delete.
   and preferences into a small profile that is always in the context, outside the budget
   given to retrieval.
 
-## 7. Sleep (EVAL.md sections 15 and 16)
+## 7. Ledger Sleeps (EVAL.md sections 15 and 16)
 
 Between conversations, `ledger.sleep` reads what the day wrote and changes nothing in it. It
 builds a temporal graph (`graph.py`): cloze keys from the stored facts, entities, slots
@@ -190,6 +193,19 @@ retrieval test (`exam.py`), trains a query-side adapter for this user on the stu
 with the graph's near-misses as negatives (`adapter.py`, numpy), and keeps the adapter only
 if the held-out tests improve and almost nothing that passed breaks. State is stored per
 user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
+
+```text
+ sleep, between conversations (no model call)     answer, per question
+ ────────────────────────────────────────────     ──────────────────────────────────────────
+ stored facts + the user's raw turns              question ─► the belief it asks about
+   ─► cloze slots with dated versions (graph)        │
+   ─► raw turns re-read for missed values            ├─ certified, uncontested ─► answer alone,
+   ─► belief maintenance: endings                    │                           with citation
+   ─► dreaming audit: contested beliefs              ├─ a draft (looser match or a doubt)
+   ─► exam, adapter, gate (secondary)                │     ─► the reader accepts or rejects it
+                                                     └─ otherwise ─► full read, with timelines
+ certificate: Learn-then-Test on the build sets fixes the thresholds once, before any test
+```
 
 The sleep also re-reads the user's raw turns for statements of one value that the extractor
 missed, and orders every version by when it was said, down to the sentence. A key joins a
@@ -238,7 +254,8 @@ leads; the context is still packed from Ledger's order, so evidence in context c
 change. Shadow reads re-answer a fixed tenth of the graph's own answers with the reader and
 keep an anytime-valid bound on disagreement (`bounds.py`, a Clopper-Pearson bound at level
 δ/(n(n+1))); measured, disagreement with a 7B reader turned out to be the reader's error,
-so this needs a stronger judge before it can move a threshold.
+so this needs a stronger judge before it can move a threshold. LS-recall is the plan going
+ahead rather than the reported system: its own rule failed by one question (EVAL.md 16.2).
 
 ## Related systems and sources
 

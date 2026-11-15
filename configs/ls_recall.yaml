@@ -1,0 +1,21 @@
+# LS-recall for the `mem` CLI (EVAL.md section 16): configs/ledger.yaml plus LS-recall's
+# answering switches. Use it with --sleep, which adds the sleep's timelines, vetoes and
+# certified answers:
+#   LEDGER_CONFIG=configs/ls_recall.yaml uv run mem ask "Where do I live now?" --user asha --sleep
+# Shadow reads are left off here: they watch the graph's error rate during an evaluation.
+ledger:
+  use_facts: true
+  use_time: true
+  use_supersession: true
+  use_verifier: true
+  verify_lexical: true
+  use_query_analysis: false
+  use_programs: false
+  use_provenance: true
+  reader_mode: cn
+  asof_markers: true
+  subject_guard: true
+  speculate: true
+  recall: true
+  chain_support: true
+  rank_route: true

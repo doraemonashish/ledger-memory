@@ -1,7 +1,7 @@
 [project]
 name = "ledger-memory"
 version = "0.1.0"
-description = "Ledger: provenance-first agent memory across sessions, with a LongMemEval evaluation harness"
+description = "Ledger Sleeps: provenance-first agent memory that works on itself between sessions, with an evaluation harness"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Ashish Goel" }]

@@ -34,3 +34,19 @@ def test_cli_config_override_and_fallback(tmp_path, monkeypatch):
     assert cli_config().use_verifier is False          # override applied, unknown keys ignored
     monkeypatch.setenv("LEDGER_CONFIG", str(tmp_path / "missing.yaml"))
     assert cli_config() == LedgerConfig()               # no file: built-in defaults
+
+
+def test_ls_recall_config_is_the_cli_default_plus_ls_recall(monkeypatch):
+    """configs/ls_recall.yaml with --sleep runs LS-recall as evaluated (sleep_systems.yaml),
+    without shadow reads."""
+    path = repo_root() / "configs/ls_recall.yaml"
+    keys = set(yaml.safe_load(path.read_text())["ledger"])
+    assert keys <= set(LedgerConfig.__dataclass_fields__)      # no key silently ignored
+    monkeypatch.setenv("LEDGER_CONFIG", str(path))
+    assert cli_config() == replace(cli_config_default(), speculate=True, recall=True,
+                                   chain_support=True, rank_route=True)
+
+
+def cli_config_default() -> LedgerConfig:
+    keep = yaml.safe_load((repo_root() / "configs/experiments/keep.yaml").read_text())["ledger"]
+    return replace(LedgerConfig(), **keep, asof_markers=True, subject_guard=True)

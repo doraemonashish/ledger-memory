@@ -1,13 +1,34 @@
-# Ledger: evaluation
+# Ledger Sleeps and Ledger: evaluation
 
 Every number here is copied from `results/`, which the harness generates from the raw
 outputs in `runs/` (both committed). The protocol, the systems and my expectations in
 section 4 were written down before any test result existed, and nothing was tuned on a test
 split. The later ideas in section 11 came from reading the main test's failures, which is why
-they were judged on new questions instead.
+they were judged on new questions instead. Ledger Sleeps and LS-recall were each frozen by a
+git tag, with their predictions written down, before their held-out runs.
 
-**Summary.** On 150 LongMemEval-S test questions, with gpt-4o-mini as the reader for every
-system, Ledger answered **78.7%** correctly within an 8k-token context. The best baseline,
+**Reading guide.** The main result is Ledger Sleeps: section 15 (design, development, and
+the held-out results in 15.2). Section 16 is LS-recall, the next version, built after the
+freeze (results in 16.1). Sections 1 to 13 are Ledger, the memory Ledger Sleeps builds on;
+section 14 was planned and not run.
+
+**Ledger Sleeps (sections 15 and 16).** Between conversations, with no model call, the
+memory builds a graph of which value each attribute held when, ends beliefs whose support
+ended, audits them against the raw turns, and certifies (Learn-then-Test on build sets)
+when the graph may answer alone. Frozen, then run once end to end with a local 7B reader
+for every system, it answers **90.5%** of 84 fresh stress questions against 72.6% for
+Ledger and 69.0% for hybrid retrieval, and **71.7%** of the FactConsolidation sample
+against 42.0% and 60.0%, with about half the context; every prediction held. It ranks
+evidence worse than hybrid retrieval (LongMemEval MRR 0.66 against 0.74), and the
+retrieval adapter its sleep trains did not help. LS-recall, frozen separately before its
+runs, is better on both stress sets (94.0% on fresh2) and ranks above hybrid retrieval on
+LongMemEval (MRR 0.771 against 0.737) with the same evidence in context, but it is one
+question behind Ledger Sleeps on FactConsolidation, so its pre-registered rule fails:
+Ledger Sleeps stays the reported system, and LS-recall is the plan going ahead (16.1).
+
+**Ledger, the foundation (sections 1 to 13).** On 150 LongMemEval-S test questions, with
+gpt-4o-mini as the reader for every system, Ledger answered **78.7%** correctly within an
+8k-token context. The best baseline,
 hybrid retrieval, scored **70.7%**, and the whole ~106k-token history **56.0%**. Ledger is
 1.3 points below an oracle that sees only the evidence sessions. In **98.9%** of its audited
 correct answers, Ledger's citations include a labelled evidence turn (retrieval: 73.9%), and
@@ -32,20 +53,6 @@ advantage over overwrite memory and on counting does. Section 13 fixes two of th
 found there (questions that name a date, and facts about another person) and tests the fixes
 on fresh questions: 89.3% against 83.3% on 84 new stress questions (+50 points on the date
 questions), level on BEAM and LongMemEval-S. Both fixes are now on by default.
-
-Section 14 planned three read-time changes for BEAM and was not run. Section 15 adds Ledger
-Sleeps: between conversations, with no model call, the memory builds a graph of which value
-each attribute held when, ends beliefs whose support ended, audits them against the raw
-turns, and certifies (Learn-then-Test on build sets) when the graph may answer alone.
-Frozen, then run once end to end with a local 7B reader for every system, it answers
-**90.5%** of 84 fresh stress questions against 72.6% for Ledger and 69.0% for hybrid
-retrieval, and **71.7%** of the FactConsolidation sample against 42.0% and 60.0%, with
-about half the context; every prediction held. It ranks evidence worse than hybrid
-retrieval (LongMemEval MRR 0.66 against 0.74), and the retrieval adapter its sleep trains
-did not help. Section 16 adds LS-recall after the freeze: better on both stress sets (94.0%
-on fresh2) and ranking above hybrid retrieval on LongMemEval (MRR 0.771 against 0.737) with
-the same evidence in context, but one question behind Ledger Sleeps on FactConsolidation, so
-its pre-registered rule fails and Ledger Sleeps stays the frozen system.
 
 ## 1. Benchmark and protocol
 
@@ -533,7 +540,7 @@ Failure classes found while building, each with a fix and a regression test
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 168 tests, stub model, fake API
+make test                                        # offline: 169 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
 make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
 make judge-sheet                                 # optional: blind sheet; fill your_label, then
@@ -1518,14 +1525,16 @@ context. It does not rank evidence as well as hybrid retrieval (MRR 0.66 against
 LongMemEval test), it was not run end to end on LongMemEval, and its memory costs more to
 build than plain retrieval (extraction at ingestion, a sleep pass on the CPU).
 
-## 16. LS-recall: what Ledger Sleeps does not yet use (after the freeze)
+## 16. LS-recall: the next version, built after the freeze
 
 Written on 14 Nov after the tag sleep-frozen, on its own branch. LS stays exactly as
 frozen and is the system section 15 reports; LS-recall is a separate system whose
 additions are each behind a switch that is off in LS, so setting LS-recall aside (or
 checking out sleep-frozen) gives LS back. Development and build sets only; the ranking
 diagnosis below looked at the held-out LongMemEval lists after the freeze, so any held-out
-ranking result for LS-recall is a second look and is reported as one.
+ranking result for LS-recall is a second look and is reported as one. The code was frozen
+on 15 Nov at ed12758 (tag `recall-frozen`, published as branch `frozen-recall`), with the
+predictions below, before any run in 16.1.
 
 **Drafts built at question time.** A question names its attribute, so at question time
 every user slot whose key holds that attribute and the later sentences that change it go
@@ -1582,7 +1591,9 @@ error rate is above 10%.
 
 ### 16.1 Results (15 Nov, code ed12758)
 
-Run once on the stores, caches and sleeps of section 15, with the same local reader.
+Run once on the stores, caches and sleeps of section 15, with the same local reader. The new
+code gives every system a new config hash, so B4, L+, LS and LS-spec were answered again
+from the cache: every one of their answers scored exactly as in 15.2, question for question.
 
 **End to end** (correct by rule):
 
@@ -1639,4 +1650,25 @@ that section 15 reports, and LS-recall is reported as an extension. Its four add
 no question anywhere; they gain on every stress set, and belief-routed ranking takes Ledger's
 ranking from below hybrid retrieval to above it at no cost in evidence. What the
 FactConsolidation loss points to (a draft whose doubt is a later round about the same
-attribute should go to the full read) would need fresh questions to test.
+attribute should go to the full read) would need fresh questions to test (16.2).
+
+### 16.2 The plan going ahead
+
+LS-recall is where Ledger Sleeps goes next; it is not adopted yet because its own rule
+failed by one question. In order:
+
+1. **Fix the one loss.** A draft whose doubt is a later round about the same attribute goes
+   to the full read instead of the reader's short check: that doubt is exactly what the
+   audit exists to catch, and the reader's quick yes overrode it. This was found on a
+   held-out question, so it is a design change to be tested on new questions, not credited
+   on that one.
+2. **Make shadow reads a real alarm.** Judge disagreements by rule where the set allows it,
+   or with a reader stronger than the graph's certified answers, before a disagreement may
+   move a threshold.
+3. **Test once more, fresh.** Freeze, then run LS-recall end to end on stress questions no
+   run has used, and on LongMemEval and BEAM end to end when a strong judge is affordable.
+   It becomes the default if it is at least level with Ledger Sleeps there and ranks at
+   least as well as hybrid retrieval with Ledger's evidence in context.
+4. **Then build what is designed and not built**: a personal vocabulary for ranking, timed
+   and distinct counts as drafts, and world-fact chains, none of which the current
+   development or build questions ask for.
