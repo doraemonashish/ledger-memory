@@ -540,7 +540,7 @@ Failure classes found while building, each with a fix and a regression test
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 169 tests, stub model, fake API
+make test                                        # offline: 170 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
 make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
 make judge-sheet                                 # optional: blind sheet; fill your_label, then

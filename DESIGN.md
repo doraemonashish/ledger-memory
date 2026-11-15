@@ -149,7 +149,9 @@ does not test: injection defence, history and checked citations.
   make cost follow questions instead of history.
 - **Next.** A premise check before answering (gpt-4o-mini answered 4 of 9 unanswerable
   questions), then LS-recall's plan: fix the one stale draft it accepted, and test once more
-  on fresh questions with a stronger reader.
+  on fresh questions with a stronger reader. Then System One decision models (Laya, Jev)
+  for the typed decisions that rules or the 7B reader make today; the README costs the
+  system per user and lists further directions.
 
 ## Related systems and sources
 

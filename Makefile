@@ -6,7 +6,7 @@ RUNS = $(wildcard runs/*/run.json)
 SCENARIOS = $(firstword $(wildcard out/scenarios/openai/report.json) results/scenarios/openai/report.json)
 
 .PHONY: sleep-calibrate sleep-build sleep-dev sleep-dev-e2e sleep-freeze sleep-heldout sleep-fresh sleep-demo next-dev next-test general-dev general-test valset beam-subset-check hard-setup hard-check hard-cost hard-build hard-freeze hard-test hard-more
-.PHONY: keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
+.PHONY: cost keep-dev keep-plan audit judge-adversarial judge-sheet judge-score local-suite setup test fixture demo subset subset-check check-judge preflight scenarios estimate ingest-test subset-fresh subset-fresh-check ingest-fresh changes test2 eval-dev-smoke eval-dev freeze eval eval-main eval-ablations eval-sweep eval-reader eval-m eval-local eval-local-dev results clean
 
 setup:            ## install pinned deps (incl. local e5 embeddings) and download + hash-check the data
 	uv sync --extra dev --extra local
@@ -187,6 +187,10 @@ next-test:        ## once, after the tag next-frozen: 9 new BEAM conversations, 
 
 results:          ## rebuild every table and plot from runs/ with the network off
 	@for r in $(dir $(RUNS)); do LEDGER_OFFLINE=1 uv run python -m memeval.report $$r; done
+	@LEDGER_OFFLINE=1 uv run python scripts/cost_model.py > /dev/null
+
+cost:             ## what Ledger Sleeps would cost to run, from the stored runs (results/cost_model.md)
+	uv run python scripts/cost_model.py
 
 clean:
 	rm -rf out stores/fixture cache/fixture_cache.db

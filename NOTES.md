@@ -526,3 +526,16 @@ How the project moved, with the entries to read for each step:
   bound stays under 10%, but development alone would have raised a false alarm.
 - The context-only tables wrote CRLF line endings, so `make results` left those CSVs
   showing as changed on Linux (same content); now LF like the other tables.
+- Costed the system as a product would see it (`make cost`, results/cost_model.md), from
+  the stored runs only. Per 1,000 questions with gpt-4o-mini: LS $0.83, L+ $1.58, B4 $1.43
+  on fresh2. Extraction is $0.0013 a session and 55% of it is output tokens; a sleep is
+  about 40 CPU-seconds (~$0.001), repaid after one or two memory questions. For a light
+  user LS costs what Ledger costs and twice retrieval, because extraction is paid whether or
+  not memory is used; for a heavy user it is the cheapest. Levers, in order: skip
+  extraction for sessions with nothing lasting, batch extraction overnight, sleep by
+  demand and incrementally, drop the adapter from the sleep.
+- Why no System One model (Laya, Jev) yet: Laya needs fine-tuning per decision (0.362
+  zero-shot on its card), it would have shared one laptop with the Ollama reader during
+  every run, and Jev is waitlisted. Wrote down where each would go (README, "System One
+  models in the pipeline"); draft checks first, since the shadow reads show the 7B reader
+  is the weak judge.

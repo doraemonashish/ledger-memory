@@ -1,4 +1,4 @@
-"""The keep-or-drop rule, selective answering, judge validation helpers, config handoff."""
+"""The keep-or-drop rule, selective answering, judge validation helpers, config handoff, cost model."""
 
 import importlib.util
 import sys
@@ -84,3 +84,17 @@ def test_fresh_subset_is_disjoint_and_deterministic():
     assert not (set(a["dev2"]) & set(a["test2"]))
     assert not ((set(a["dev2"]) | set(a["test2"]) | set(a["spare"])) & used)
     assert len(a["dev2"]) + len(a["test2"]) + len(a["spare"]) == len(qs) - len(used)
+
+
+def test_cost_model_reads_the_stored_runs():
+    cm = _script("cost_model")
+    price = cm.prices()
+    assert price["gpt-4o-mini"] == (0.15, 0.60)
+    read = {(r["test"], r["system"]): r for r in cm.reading(price)}
+    ls, led = read[("stress fresh2 (84)", "Ledger Sleeps")], read[("stress fresh2 (84)", "Ledger")]
+    assert ls["n"] == led["n"] == 84
+    assert ls["tokens_in"] < led["tokens_in"] and ls["no_model_call"] > 0.4
+    ing = cm.ingestion(price)
+    assert ing["sessions"] == 7093 and 0.001 < ing["usd"] < 0.0015
+    secs = cm.sleep_seconds()
+    assert len(secs) == 300 and 30 < sorted(secs)[150] < 50
