@@ -1275,8 +1275,8 @@ right; and none of the 100 multi-hop questions (every chain left a word unexplai
 declined rather than guess). The thresholds are fixed with e5 by the calibration script
 before any development run.
 
-**Calibration with e5** (build sets only, no model call; `results/sleep_calibration/
-e5-small-v2.md`). Precision held at 94-100% over the whole grid; coverage rose as the slot
+**Calibration with e5** (build sets only, no model call;
+`results/sleep_calibration/e5-small-v2.md`). Precision held at 94-100% over the whole grid; coverage rose as the slot
 threshold went up (looser slots merge unrelated keys, and the graph then declines). The
 chosen setting, slot 0.92, fast 0.80, margin 0.05, answered 34 of the 102 build questions,
 33 right: stress chains 7 of 12 answered (all right), two-hop 4 of 6, injected claims 6 of
