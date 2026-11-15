@@ -22,7 +22,12 @@ stored facts with no model call (EVAL.md section 15).
 - Vetoes: stored update links that join two different people, or two clearly unrelated
   attributes, are ignored when answering.
 - The fast path (`fast_lookup`, `newer_mention`) answers a plain lookup from a one-value
-  slot only when the match is clear and nothing suggests a newer value was missed.
+  slot only when the match is clear and nothing suggests a newer value was missed;
+  `count_lookup` counts occasions across sessions.
+- Belief maintenance (`_maintain`) closes a slot when what it rests on ends, and the
+  dreaming audit (`audit`) marks beliefs that the raw turns do not support or later dispute.
+- LS-recall (EVAL.md section 16) adds drafts built at question time (`reconstruct`,
+  `absence`) and the belief witness for ranking (`belief_turns`).
 """
 
 from __future__ import annotations

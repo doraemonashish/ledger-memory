@@ -1,15 +1,20 @@
 """Sleep: between conversations, with no model call (EVAL.md section 15).
 
-    1. graph  - a temporal graph of entities, slots, versions and conflict states
-    2. exam   - every slot version becomes a retrieval test
-    3. study  - a per-user retriever adapter is trained on the study tests, with counterfactual
+    1. graph  - a temporal graph of entities, slots, versions and conflict states, from the
+                stored facts and a re-read of the user's raw turns (graph.build_graph), with
+                belief maintenance closing slots whose support ended (graph._maintain)
+    2. audit  - each current belief is checked against the raw turns; a contested one no
+                longer answers alone (graph.audit)
+    3. exam   - every slot version becomes a retrieval test
+    4. study  - a per-user retriever adapter is trained on the study tests, with counterfactual
                 near-misses from the graph as negatives (and inverse-cloze pairs)
-    4. gate   - the new adapter is kept only if the held-out exam improves and almost nothing
+    5. gate   - the new adapter is kept only if the held-out exam improves and almost nothing
                 that passed before now fails
 
-Every sleep is recorded (report, graph, exam, and the adapter if kept) per projection, so
-two systems that sleep differently never share state. Answering reads the latest graph and
-the latest kept adapter.
+Steps 3 to 5 are secondary: the adapter did not measurably help (EVAL.md 15.1); the graph
+and its read path carry the gains. Every sleep is recorded (report, graph, exam, and the
+adapter if kept) per projection, so two systems that sleep differently never share state.
+Answering reads the latest graph and the latest kept adapter.
 """
 
 from __future__ import annotations

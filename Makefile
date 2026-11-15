@@ -30,6 +30,10 @@ demo:             ## Asha demo: each step is a fresh process, so memory must com
 	$(DEMO) ask "What did I tell you about my cat?" --user asha --date 2026-11-07 --profile $(PROFILE)
 	$(DEMO) facts --user asha --all
 	$(DEMO) trace last --user asha --html out/demo/trace.html
+	@echo "---- Ledger Sleeps: the memory sleeps (no model call), then answers from its beliefs ----"
+	$(DEMO) sleep --user asha --profile $(PROFILE)
+	$(DEMO) graph --user asha --profile $(PROFILE)
+	$(DEMO) ask "Where do I live now?" --user asha --date 2026-11-07 --profile $(PROFILE) --sleep
 
 subset:           ## build data/subset_ids.json (50 dev / 150 test, seed 2026)
 	uv run python scripts/make_subset.py

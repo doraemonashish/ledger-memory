@@ -11,7 +11,8 @@ It is built on Ledger, a provenance-first memory: one SQLite database with each 
 separate, an append-only log of every turn, dated facts extracted from it, and citations
 checked before an answer goes out. Ledger beat the best retrieval baseline by 9 points on
 300 held-out LongMemEval questions ([below](#the-foundation-ledger)). The `memeval` harness
-in this repo compares both with nine baselines and an oracle.
+in this repo runs every comparison: Ledger against nine baselines and an oracle, Ledger
+Sleeps against Ledger and the strongest of those baselines.
 
 Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Lab notebook:
 [NOTES.md](NOTES.md) · Walkthrough video: _link_
@@ -65,8 +66,9 @@ day-by-day record, and EVAL.md the protocol and numbers for each step.
 ## Results
 
 Ledger Sleeps was frozen (tag `sleep-frozen`), then run once on two held-out tests, end to
-end, with the same local 7B reader (qwen2.5:7b) for every system (EVAL.md section 15). These
-runs cost nothing: the API budget had gone to Ledger's evaluation, so the reader is local.
+end, with the same local 7B reader (qwen2.5:7b) for every system (EVAL.md section 15). The
+API budget had gone to Ledger's evaluation, so the reader is local; the only cost was $0.87
+for gpt-4o-mini to extract the fresh2 stores.
 
 | Held-out test (questions) | Ledger Sleeps | Ledger | Hybrid retrieval |
 |---|---|---|---|
@@ -76,7 +78,7 @@ runs cost nothing: the API budget had gone to Ledger's evaluation, so the reader
 | FactConsolidation, 32k, single-hop (100)\* | **71.7%** | 42.0% | 60.0% |
 | of which facts that changed (63) | **60.3%** | 17.5% | 44.4% |
 
-Stress questions add a few written sessions (a fact that changes up to eight times, a
+Stress questions add a few written sessions (a fact that changes up to seven times, a
 look-alike fact about someone else, a pasted claim, occasions to count, a two-hop chain) to
 real 115k-token LongMemEval histories, so the right answer and the typical wrong ones are
 known and scored by rule (EVAL.md section 12; the six or seven answers per system that the
@@ -119,9 +121,9 @@ LongMemEval history, under two minutes at most) and changes nothing the user sai
    alone: 38 build answers, none wrong, error under 10% with 95% confidence.
 
 At question time there are three paths. A certified belief answers alone, with its
-citation; it also counts occasions across sessions in code. A belief the graph cannot
-certify becomes a draft that the reader accepts or rejects on a few hundred tokens.
-Everything else goes to a full read, with the graph's timelines in the context.
+citation, and so does a count of occasions across sessions, computed in code. A belief the
+graph cannot certify becomes a draft that the reader accepts or rejects on a few hundred
+tokens. Everything else goes to a full read, with the graph's timelines in the context.
 
 Each piece has a precedent (truth maintenance, the event calculus, Learn-then-Test); what is
 new is putting them together into a sleep pass with no model call whose answers carry a
@@ -162,8 +164,9 @@ reader. Its limits:
 ## What comes next: LS-recall
 
 LS-recall is the next version, built after the freeze to go after the ranking weakness and
-the remaining misses (EVAL.md section 16). It adds four parts to Ledger Sleeps, each behind a switch that is off in the
-frozen system, and was itself frozen (tag `recall-frozen`) before its runs:
+the remaining misses (EVAL.md section 16). It adds four parts to Ledger Sleeps, each behind
+a switch that is off in the frozen system, and was itself frozen (tag `recall-frozen`)
+before its runs:
 
 - **Drafts built at question time.** The question names its attribute, so every slot that
   holds it and the later sentences that change it go on one dated line: a chain the sleep
@@ -200,13 +203,13 @@ disagreed 8 times in 18, and the graph was right all 8 times.
 
 **The plan from here:**
 
-1. Send any draft that a later round doubts to the full read, which is the one
-   FactConsolidation loss.
+1. Send any draft that a later round doubts to the full read: that doubt was overruled in
+   the one FactConsolidation loss.
 2. Judge shadow reads by rule or with a stronger reader before they may move a threshold.
 3. Test LS-recall once more on questions no run has used, end to end, with gpt-4o-mini as
    the reader as well as the 7B one, and with LongMemEval and BEAM judged by a strong model
-   when credits allow. It becomes the default if it is level
-   with Ledger Sleeps there and ranks at least as well as hybrid retrieval.
+   when credits allow. It becomes the default if it is level with Ledger Sleeps there and
+   ranks at least as well as hybrid retrieval.
 4. Then build what is designed but not built: a personal vocabulary for ranking, and timed
    or distinct counts as drafts.
 
@@ -319,7 +322,7 @@ git clone -b recall https://github.com/doraemonashish/ledger-memory && cd ledger
 cp .env.example .env            # add OPENAI_API_KEY (or: uv run python scripts/set_key.py, input hidden)
 make setup                      # pinned deps + local e5 embeddings, downloads and hash-checks LongMemEval
 make test                       # offline tests (stub model and a fake OpenAI server)
-make demo                       # cross-session demo with restarts (gpt-4o-mini)
+make demo                       # cross-session demo with restarts, then a sleep (gpt-4o-mini)
 ```
 
 Without an API key everything also runs locally with [Ollama](https://ollama.com):
@@ -348,7 +351,7 @@ uv run python scripts/estimate_cost.py                  # projected $ and hours 
 ```bash
 make setup                        # pinned deps + hash-checked LongMemEval download
 make test                         # offline tests: persistence, provenance, supersession, dates
-make demo PROFILE=stub            # cross-session demo with restarts, deterministic stub model
+make demo PROFILE=stub            # the same demo with a deterministic stub model
 LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the raw outputs in runs/
 ```
 
@@ -437,7 +440,7 @@ and LS-recall, which need no API call apart from building the fresh2 stores.
 | 9 | `make hard-setup`, `make hard-cost`, `make hard-build`, `make hard-freeze`, `make hard-test` | The evaluations beyond LongMemEval-S (EVAL.md section 12): download and convert FactConsolidation and BEAM, check the stress tests, show the cost, run the build sets, freeze, run each test once. `make hard-more` runs the rest when more credits are available |
 | 10 | `make general-dev`, `git tag general-frozen`, `make general-test` | The two fixes of EVAL.md section 13: development on build sets and LongMemEval-S dev2, then the fresh test once |
 | 11 | `make next-dev`, `git tag next-frozen`, `make next-test` | Read-time changes for BEAM (EVAL.md section 14): written down but not run; its two untouched sets went to step 12 instead |
-| 12 | `make sleep-calibrate`, `make sleep-build`, `make sleep-dev`, `make sleep-dev-e2e`, `make sleep-freeze`, `make sleep-heldout`, `make sleep-fresh` | Ledger Sleeps and LS-recall (EVAL.md sections 15 and 16): thresholds and the certificate from the build sets, development runs, the freezes (tags `sleep-frozen` and `recall-frozen`, published as branches `frozen-sleep` and `frozen-recall`), then the held-out context runs and the end-to-end runs with the local reader (Ollama). The fresh2 stores are built once beforehand with `stress_fresh2.yaml --ingest-only` ($0.87) |
+| 12 | `make sleep-calibrate`, `make sleep-build`, `make sleep-dev`, `make sleep-dev-e2e`, `make sleep-freeze`, `make sleep-heldout`, `make sleep-fresh` | Ledger Sleeps and LS-recall (EVAL.md sections 15 and 16): thresholds and the certificate from the build sets, development runs, the freezes (tags `sleep-frozen` and `recall-frozen`, published as branches `frozen-sleep` and `frozen-recall`), then the held-out context runs and the end-to-end runs with the local reader (Ollama). The fresh2 stores are built once beforehand with `stress_fresh2.yaml --ingest-only` ($0.87). `make sleep-demo` shows four stress questions answered |
 
 Each run writes raw outputs to `runs/<name>/` (`answers.jsonl`, `judge.jsonl`,
 `ingest.jsonl`, `usage.jsonl`, `run.json`) and tables to `results/<name>/README.md`, plus
@@ -504,7 +507,7 @@ scripts/        data download, splits, preflight, cost estimate, scenario checks
 data/           split ids, pinned hashes, benchmark sources and subsets, stress tests
 tests/          unit, persistence, provenance, regression and end-to-end harness tests,
                 and a fake OpenAI server for the paid code paths
-demo/           the Asha sessions and 13 behaviour scenarios
+demo/           the Asha sessions, 13 behaviour scenarios, the Ledger Sleeps walkthrough output
 DESIGN.md       architecture and decisions        EVAL.md   protocol and results
 NOTES.md        lab notebook: what I tried, what failed, what changed
 runs/ results/  raw outputs and generated tables (committed)

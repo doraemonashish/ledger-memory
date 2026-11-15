@@ -68,8 +68,8 @@ is closed (`valid_to`, `superseded_by`), not deleted. Current-state questions se
 2026-09-01` replays memory as it stood on a date. One small LLM call per session labels
 candidate pairs (shared entity words or close embeddings) SAME or UPDATES. UPDATES requires
 that the old fact stops being true: a local test showed the linker treating "bought a
-monstera" as replacing "bought a fern". Two rules added after the harder evaluations (EVAL section 13):
-when the question names a date, code marks every version of a changing fact as in force,
+monstera" as replacing "bought a fern". Two rules were added after the harder evaluations
+(EVAL section 13): when the question names a date, code marks every version of a changing fact as in force,
 already replaced or not yet stated on that day, so the reader does not have to work out the
 windows; and a link where a relative's or another named person's fact would replace the
 user's own is kept in the store but ignored when answering.
@@ -132,7 +132,9 @@ the 50 dev questions switches each off in turn; `scripts/keep_plan.py` counts th
 it wins and loses and applies a rule committed before any paid run: a new feature must gain
 at least one question net; a safety feature may cost at most one; a cost-saving feature must
 not lose any; a core component stays unless removing it gains two or more. The decision goes
-to `configs/experiments/keep.yaml`, which every test experiment and the `mem` CLI read.
+to `configs/experiments/keep.yaml`, which every test experiment of EVAL.md sections 4 to 12
+reads; the `mem` CLI reads `configs/ledger.yaml`, the same file plus the two switches of
+EVAL.md section 13.
 
 On dev with gpt-4o-mini the rule dropped two components. **Query analysis** (rewrites, a time
 window, question-type flags) cost 3 questions net: without it Ledger went from 74% to 80%.
@@ -152,7 +154,8 @@ blunt for a strong reader; its confidence should flag, not delete.
 - **Reading is now the bottleneck, not memory.** Evidence recall is 99.8%, and 31 of 32 wrong
   answers had the evidence in context; most are counting across sessions or anchoring
   relative times. Next: aggregation in code over extracted facts (list distinct items with
-  dates, then count), and a premise check before abstaining (gpt-4o-mini answered 4 of 9
+  dates, then count; Ledger Sleeps now counts occasions this way, section 7), and a premise
+  check before abstaining (gpt-4o-mini answered 4 of 9
   unanswerable questions; gpt-4o none). Showing each date's distance from the question,
   computed in code, won 9 temporal and multi-session questions but lost every abstention it
   touched (EVAL section 11), so it waits for that premise check.
@@ -177,10 +180,12 @@ blunt for a strong reader; its confidence should flag, not delete.
   may be taking room the excerpts need. The share could follow the question type.
 - **Standing instructions.** Retrieval brings back what is similar to the question, so an
   instruction like "always show code with syntax highlighting" is missed when a later
-  question asks for code without mentioning it. BEAM tests exactly this (EVAL section 12),
-  and I expect Ledger to do badly there. The fix I would try: extract standing instructions
-  and preferences into a small profile that is always in the context, outside the budget
-  given to retrieval.
+  question asks for code without mentioning it. BEAM tests exactly this, and Ledger scored
+  35.9% on instruction following there (retrieval 39.1%; EVAL section 12). Putting the
+  user's standing instructions and preferences in every context (LS-orders, EVAL section
+  16) raised instruction evidence in context on BEAM development from 53.6% to 64.6% but
+  cost other abilities, so it is opt-in. A small profile kept outside the budget given to
+  retrieval is the next thing to try.
 
 ## 7. Ledger Sleeps (EVAL.md sections 15 and 16)
 
@@ -195,11 +200,11 @@ Between conversations, `ledger.sleep` reads what the day wrote and changes nothi
 builds a temporal graph (`graph.py`): cloze keys from the stored facts, entities, slots
 joined by key similarity and by the linker's own unvetoed links, versions with how each
 change happened, and a check of each value against the sentence of the turn it came from
-(a value the turn says of a relative is not the user's). It turns every version into a
-retrieval test (`exam.py`), trains a query-side adapter for this user on the study tests
-with the graph's near-misses as negatives (`adapter.py`, numpy), and keeps the adapter only
-if the held-out tests improve and almost nothing that passed breaks. State is stored per
-user, projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
+(a value the turn says of a relative is not the user's). As a secondary step it also turns
+every version into a retrieval test (`exam.py`) and trains a query-side adapter for this
+user (`adapter.py`, numpy), kept only if the held-out tests improve and almost nothing that
+passed breaks; it did not measurably help (EVAL.md 15.1). State is stored per user,
+projection and embedding model (`sleeps`, `sleep_blobs`); `forget` deletes it.
 
 ```text
  sleep, between conversations (no model call)     answer, per question

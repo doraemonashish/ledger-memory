@@ -6,6 +6,9 @@ Write path (per session, after it ends):
 Read path (per question):
   analyse query -> hybrid retrieval over rounds and facts -> expand facts to turns
   -> pack within budget (memories + dated excerpts) -> Chain-of-Note read -> verify.
+With a sleep (Ledger Sleeps, EVAL.md section 15), the graph comes first: a certified belief
+or count answers alone with its citation, an uncertified one can be drafted for the reader
+to accept or reject, and otherwise the full read runs with the graph's timelines.
 """
 
 from __future__ import annotations

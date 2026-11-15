@@ -99,8 +99,9 @@ gpt-4o-2024-08-06 for test, gpt-4o-mini for dev. Section 6 validates the judge.
 
 ## 2. Systems
 
-All systems answer through the same reader (gpt-4o-mini-2024-07-18, same prompt contract,
-temperature 0). Differences therefore come from what each system puts in front of the
+In sections 1 to 13, all systems answer through the same reader (gpt-4o-mini-2024-07-18,
+same prompt contract, temperature 0); Ledger Sleeps' systems and their local reader are in
+section 15 (`configs/experiments/sleep_systems.yaml`). Differences therefore come from what each system puts in front of the
 reader. The main budget is 8,000 tokens of context.
 
 | | System | Context given to the reader | Why it is a fair, standard comparison |
@@ -201,8 +202,7 @@ What the tables show:
   - At 150 questions this is strong evidence, not proof.
 - Every other comparison is significant after correction. That includes full context
   (+22.7 points, with a thirteenth of the context and about a tenth of the cost per
-  question) and
-  extract-and-overwrite memory (+19.3).
+  question) and extract-and-overwrite memory (+19.3).
 - Where the gains are:
   - multi-session +16.6 points over hybrid retrieval;
   - temporal reasoning +15.8;
@@ -523,7 +523,7 @@ Failure classes found while building, each with a fix and a regression test
 | Failure | Cause | Fix |
 |---|---|---|
 | Verifier dropped true claims | name guard counted "(Mon)" from our own headers and sentence-initial verbs as names; a 7B verifier rejected near-verbatim claims | names must be used as names in the conversation; near-verbatim claims accepted in code |
-| "last Sunday" stored 3 days off | model did the date arithmetic | literal time words resolved in code |
+| "last Sunday" said on a Wednesday stored seven days back | model did the date arithmetic | literal time words resolved in code |
 | "today" stored as 2023-04-15 | model invented an absolute date | absolute dates kept only if the conversation states them |
 | "13 days" for 44 days, "three" plants for four | reader arithmetic | answer programs |
 | a new purchase "replaced" an older one | linker over-supersession | UPDATES only if the old fact stops being true |
@@ -557,9 +557,9 @@ Every model call is cached by request hash. `LEDGER_OFFLINE=1 make results` rebu
 tables from stored outputs without calling a model.
 
 **Measured spend for sections 1 to 11: $41.17** (from `runs/*/usage.jsonl`; the log runs
-about 5% above the bill): $28.36 for sections 1–10 and $12.81 for section 11 (later: section 12
-$5.08, section 13 about $1.3, section 14 not run, sections 15 and 16 $0.87). The projection for the core plan
-was $24; the same items cost $21.33.
+about 5% above the bill): $28.36 for sections 1–10 and $12.81 for section 11. Later
+sections: 12 cost $5.08, 13 about $1.3, 14 was not run, and 15 and 16 cost $0.87. The
+projection for the core plan was $24; the same items cost $21.33.
 
 | Item | Cost |
 |---|---|
@@ -842,7 +842,8 @@ reading them; one fix to the data conversion did, described below.
 - Predictions: 7 of the 9 that could be checked held. Two missed: the oracle reached 86.3,
   not 90 (the misses are the date questions and counting to 8, both reading problems, not
   ambiguous items), and Ledger was 4.2 points behind retrieval on pasted messages instead of
-  level. The two that need recency and the supersession switch wait for those runs.
+  level. The two that need the recency baseline and the supersession switch were not run
+  (they needed more credits).
 
 *BEAM* (`results/beam_test`, 8 conversations, 160 questions, $1.92). Rubric score %:
 
