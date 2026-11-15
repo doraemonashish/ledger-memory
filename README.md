@@ -494,6 +494,11 @@ develop and test; section 14 was not run. Ledger Sleeps and LS-recall (sections 
 cost $0.87, for gpt-4o-mini to extract the fresh2 stores; everything else ran on a laptop
 (e5 embeddings on the CPU, qwen2.5:7b through Ollama). In all, about $48.4.
 
+Runtime for Ledger Sleeps on that laptop's CPU: a sleep takes a median 40 seconds per
+115k-token history (two minutes at most); a full read by qwen2.5:7b takes one to four
+minutes, while the graph's own answers take no reader time, so each end-to-end set (five
+systems on 50 to 100 questions) ran overnight. Context-only runs take minutes.
+
 ## Repository map
 
 ```text
