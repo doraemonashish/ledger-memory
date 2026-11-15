@@ -33,6 +33,20 @@ found there (questions that name a date, and facts about another person) and tes
 on fresh questions: 89.3% against 83.3% on 84 new stress questions (+50 points on the date
 questions), level on BEAM and LongMemEval-S. Both fixes are now on by default.
 
+Section 14 planned three read-time changes for BEAM and was not run. Section 15 adds Ledger
+Sleeps: between conversations, with no model call, the memory builds a graph of which value
+each attribute held when, ends beliefs whose support ended, audits them against the raw
+turns, and certifies (Learn-then-Test on build sets) when the graph may answer alone.
+Frozen, then run once end to end with a local 7B reader for every system, it answers
+**90.5%** of 84 fresh stress questions against 72.6% for Ledger and 69.0% for hybrid
+retrieval, and **71.7%** of the FactConsolidation sample against 42.0% and 60.0%, with
+about half the context; every prediction held. It ranks evidence worse than hybrid
+retrieval (LongMemEval MRR 0.66 against 0.74), and the retrieval adapter its sleep trains
+did not help. Section 16 adds LS-recall after the freeze: better on both stress sets (94.0%
+on fresh2) and ranking above hybrid retrieval on LongMemEval (MRR 0.771 against 0.737) with
+the same evidence in context, but one question behind Ledger Sleeps on FactConsolidation, so
+its pre-registered rule fails and Ledger Sleeps stays the frozen system.
+
 ## 1. Benchmark and protocol
 
 **Benchmark: LongMemEval-S, cleaned release** (Wu et al., ICLR 2025; cleaned Sep 2025).
@@ -519,7 +533,7 @@ Failure classes found while building, each with a fix and a regression test
 make setup                                       # dependencies (uv)
 uv run python scripts/download_data.py           # pinned data (SHA-256 checked)
 make subset-check                                # the exact 50/150 split
-make test                                        # offline: 89 tests, stub model, fake API
+make test                                        # offline: 168 tests, stub model, fake API
 make eval-dev-smoke && make keep-dev && make keep-plan   # dev only
 make freeze && make eval                         # every test experiment (incl. gpt-4o reader), then all tables
 make judge-sheet                                 # optional: blind sheet; fill your_label, then
@@ -529,11 +543,15 @@ make changes                                     # the three later ideas on dev,
 make test2                                       # the one test2 run (after `git tag test2-frozen`)
 ```
 
+Sections 12 and 13 are reproduced with the `hard-*` and `general-*` targets, and sections
+15 and 16 with the `sleep-*` targets (README, "Running the evaluation", step 12).
+
 Every model call is cached by request hash. `LEDGER_OFFLINE=1 make results` rebuilds all
 tables from stored outputs without calling a model.
 
-**Measured spend: $41.17** (from `runs/*/usage.jsonl`; the log runs about 5% above the
-bill): $28.36 for sections 1–10 and $12.81 for section 11. The projection for the core plan
+**Measured spend for sections 1 to 11: $41.17** (from `runs/*/usage.jsonl`; the log runs
+about 5% above the bill): $28.36 for sections 1–10 and $12.81 for section 11 (later: section 12
+$5.08, section 13 about $1.3, section 14 not run, sections 15 and 16 $0.87). The projection for the core plan
 was $24; the same items cost $21.33.
 
 | Item | Cost |
@@ -581,6 +599,10 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
 - Provenance detection is heuristic. Text the user pasted from their own writing ("here
   is my cover letter:") is also treated as pasted content.
 - Single runs at temperature 0. Run-to-run variance is not measured.
+- Ledger Sleeps (sections 15 and 16) was tested end to end only with a local 7B reader, on
+  stress questions generated from templates of my own and on one FactConsolidation history,
+  both scored by rule. It was not run end to end on LongMemEval or BEAM (they need a strong
+  judge), and its thresholds come from 102 build questions.
 
 ## 11. Fresh questions, and three more ideas
 
@@ -959,9 +981,13 @@ Every experiment in sections 4 to 12 still runs `keep.yaml`, unchanged. The over
 not significant on 84 questions (p = 0.18); the gain on date questions is large and is what
 the fix was built for. Cost: $1.06 for the fresh test, about $1.3 with development.
 
-## 14. Read-time changes for BEAM (development in progress)
+## 14. Read-time changes for BEAM (planned, not run)
 
-Written before any run of the changes below; results will be added under it.
+Written before any run of the changes below. None of it was run: the API credits were nearly
+used up before development started, and the next round (section 15) had to work without an API
+chat model. The plan is kept as written. Its two untouched sets were used by section 15
+instead (the 84 stress questions as fresh2, the nine BEAM conversations as a held-out
+context set), and `prefs_always` survives as section 16's opt-in LS-orders.
 
 **Where Ledger loses to hybrid retrieval on BEAM** (the 160 test questions of section 12,
 recomputed from the recorded runs, no model calls). Ledger scores lower on 41 questions and
@@ -1008,10 +1034,13 @@ points above L+ on BEAM and not more than 2 points behind L+ on the stress quest
 the LongMemEval-S development guard it loses no more than one question net to L+. Its
 comparison with hybrid retrieval is reported with the paired test either way.
 
-## 15. Ledger Sleeps: a memory that improves its own retrieval between conversations (final results in 15.2)
+## 15. Ledger Sleeps: a memory that works on itself between conversations (final results in 15.2)
 
-Written before any run on real data with a real embedding model; results will be added
-under it. Only the plumbing has been run so far (below).
+The plan below was written before any run on real data with a real embedding model and is
+kept as written, with the plumbing check that came before it; 15.1 records how the plan
+changed and the development results, and 15.2 the held-out results. The plan's title idea,
+a sleep that improves the user's own retrieval, turned out to be the part that did not
+help (15.1, rule 1); the graph and its read path carry the gains.
 
 **Idea.** Between conversations Ledger sleeps. One pass, with no call to a language model:
 
@@ -1049,8 +1078,9 @@ under it. Only the plumbing has been run so far (below).
 
 When answering, the kept adapter changes the query vector for dense retrieval, slots with
 more than one version are rendered as one timeline line, vetoed links are not followed, and
-(only where calibration allows it; with e5 it does not, see below) a plain lookup ("who is my tutor now", "which studio did I go to on 3 May") may be answered
-from the graph with its citation, without the reader: only from a one-value slot that
+(only where calibration allows it; with e5 it did not at first and did after the changes
+in 15.1) a plain lookup ("who is my tutor now", "which studio did I go to on 3 May") may be
+answered from the graph with its citation, without the reader: only from a one-value slot that
 clearly matches the question, whose value appears in a sentence the user said of themself,
 and, for questions about now, only if none of the ten best keyword-matched rounds dated
 after the value discusses the same attribute without naming it (the extractor may have
@@ -1440,7 +1470,7 @@ describes; B4+A used it on 55% of the questions.
 *Rule 2, counterfactual negatives:* not credited on LongMemEval. On questions about
 someone other than the user (14 and 17) LS and LS-ict are level; LS-hard, trained on hard
 negatives only, has the best recall on test (98.8%) and is level on test2. The stress
-look-alike part of the rule waits for fresh2.
+look-alike part of the rule waited for fresh2 (15.2).
 
 *Rule 3, the gate:* it kept 75% and 79% of the sleeps. Kept everywhere, the adapter breaks
 120 and 113 held-out exam tests instead of 115 and 106, recalls 1.5 and 0.2 points more
@@ -1449,7 +1479,7 @@ regressions and costs a little recall, a small effect either way.
 
 *Rule 5, adoption:* LS is at least level with L+ on held-out evidence recall on both
 LongMemEval sets (+0.1, +1.2). BEAM's held-out set has no facts, so it says nothing about
-LS; the stress fresh2 part waits for that run.
+LS; the stress fresh2 part waited for that run (15.2).
 
 ### 15.2 Final held-out results, end to end (15 Nov, frozen LS)
 
@@ -1500,8 +1530,9 @@ ranking result for LS-recall is a second look and is reported as one.
 **Drafts built at question time.** A question names its attribute, so at question time
 every user slot whose key holds that attribute and the later sentences that change it go
 on one dated line, for that question only (nothing is written back); the value in force on
-the asked day is a draft. A belief maintenance closed drafts its absence. The reader
-checks every draft on a short prompt, as in speculative answering. Stress development, no
+the asked day is a draft. A belief that maintenance closed is drafted as an absence ("none
+now: that ended on ..."). The reader checks every draft on a short prompt, as in
+speculative answering. Stress development, no
 model: 37 new drafts, 36 right by rule (24 reconstructions of questions LS reads in full,
 7 reconstructions that replace a doubted draft, 5 absences), where LS-spec's drafts were 1
 of 10 right. Certified answers and the build certificate are unchanged.
@@ -1530,8 +1561,8 @@ the threshold was set at the slot tau, decided on development.
 also read in full; the answer stays the graph's and the read is counted in its cost.
 ledger.bounds turns the disagreements into a bound that holds at every look (a
 Clopper-Pearson bound at level 0.05 / (n (n + 1))), and a deployment steps the fast
-threshold back only when the matching lower bound passes 10%. Measured on the next
-end-to-end runs.
+threshold back only when the matching lower bound passes 10%. Measured on the end-to-end
+runs (16.1).
 
 **Tried and dropped.** Packing by question shape (the best round of each session first for
 order and summary questions): BEAM development summaries -1.7 points of evidence, event
@@ -1548,3 +1579,64 @@ development and fresh2, and on the FactConsolidation sample, LS-recall at least 
 LS; on LongMemEval test and test2 (context only, a second look), MRR above B4's with
 evidence in context equal to LS's; the shadow reads find no evidence that the graph's
 error rate is above 10%.
+
+### 16.1 Results (15 Nov, code ed12758)
+
+Run once on the stores, caches and sleeps of section 15, with the same local reader.
+
+**End to end** (correct by rule):
+
+| Set (questions) | B4 | L+ | LS | LS-recall |
+|---|---|---|---|---|
+| Stress development (50) | 34.0% | 42.0% | 92.0% | **94.0%** |
+| Stress fresh2 (84) | 69.0% | 72.6% | 90.5% | **94.0%** [88.1, 98.8] |
+| FactConsolidation sample (100; LS systems 99 answered) | 60.0% | 42.0% | **71.7%** | 70.7% |
+
+Against LS, question by question: development 1 better (the withdrawal, now an absence
+draft) and none worse; fresh2 3 better (two dated chains rebuilt across split slots, one
+look-alike) and none worse; FactConsolidation none better and one worse. That one is the
+question LS-spec also loses: a lookup drafted at similarity 0.989 carried the doubt "a
+later round discusses the attribute", and the reader accepted the old value (English, where
+the latest statement says French). The loss is speculative answering's, which LS-recall
+includes, not one of its four additions. On fresh2 LS-recall is ahead of L+ by 21.4 points
+[+11.9, +31.0]. Of its 34 drafts there (28 reconstructions, 5 absences, 1 lookup) the reader
+accepted 19; with LS's 40 certified answers the graph answered 59 of the 84. Its reader
+read 298k input tokens in 103 calls, against 430k in 105 for LS and 810k in 198 for L+,
+shadow reads included, from a 2,373-token context (LS 4,174).
+
+**Ranking, context only** (MRR of the first round holding evidence, top 50; the
+LongMemEval sets are a second look, see above):
+
+| Set (questions) | B4 | L+ | LS | LS-recall | LS-recall against B4 | against LS |
+|---|---|---|---|---|---|---|
+| LongMemEval test (141) | 0.737 | 0.672 | 0.664 | **0.771** | +0.034 [-0.000, +0.068] | +0.107 [+0.057, +0.157] |
+| LongMemEval test2 (141) | 0.708 | 0.675 | 0.657 | **0.745** | +0.038 [-0.005, +0.079] | +0.088 [+0.037, +0.140] |
+| BEAM development (142) | 0.565 | 0.526 | 0.523 | **0.598** | +0.033 [-0.005, +0.073] | +0.075 [+0.032, +0.120] |
+
+Over the 282 LongMemEval questions LS-recall ranks above B4 by +0.036 [+0.010, +0.063].
+Evidence in context is identical to LS's on every question of all three sets, as it must
+be: the context is still packed from Ledger's order. LS-orders (opt-in) ranks at 0.786,
+0.739 and 0.587 and holds a little more evidence (98.1% of evidence turns on LongMemEval
+test against 97.7%; BEAM evidence sessions 88.0% against 87.2%).
+
+**Shadow reads.** 18 reads over the three end-to-end sets (8, 5 and 5). The reader
+disagreed with the graph 8 times, and all 18 graph answers were right by rule, so every
+disagreement was the reader's error (a count of 7 for 8 classes, "I don't have enough
+information", a wrong chief executive). Pooled, the anytime lower bound on disagreement is
+9.8%, so no step back; on development alone (5 of 8) it passes 10% and a deployment would
+have stepped back for nothing. Disagreement with a reader weaker than the graph's certified
+answers is not evidence that the graph is wrong: shadow reads need a stronger reader, or a
+tie-break by rule, before they can move the threshold.
+
+**Predictions.** LS-recall at least level with LS: held on stress development (+2.0) and
+fresh2 (+3.6), failed on FactConsolidation (-1.0, one question). MRR above B4's with
+evidence equal to LS's on LongMemEval test and test2: held on both. Shadow reads find no
+evidence that the graph's error rate is above 10%: held when pooled, with the false alarm on
+development described above.
+
+**Decision.** The rule for LS-recall fails by one question, so LS stays the frozen system
+that section 15 reports, and LS-recall is reported as an extension. Its four additions lost
+no question anywhere; they gain on every stress set, and belief-routed ranking takes Ledger's
+ranking from below hybrid retrieval to above it at no cost in evidence. What the
+FactConsolidation loss points to (a draft whose doubt is a later round about the same
+attribute should go to the full read) would need fresh questions to test.

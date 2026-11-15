@@ -311,7 +311,7 @@ def build_context_report(run_dir: str | Path) -> Path:
     keys = ["qid", "history", "score", "ev_turn_recall", "all_evidence", "ev_session_recall",
             "mrr", "hit10", "first_rank", "context_tokens", "adapter", "sleep_no"]
     with open(out / "per_question.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["system"] + keys + groups)
         for s in order:
             for r in rows[s].values():

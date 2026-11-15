@@ -58,7 +58,12 @@ def main() -> None:
     tau = G.default_taus(emb.name)["fast"]
     for qid in args.qids:
         q = items[qid]
-        store = Store(Path(args.stores) / f"{q['store']}.db")
+        path = Path(args.stores) / f"{q['store']}.db"
+        if not path.exists():
+            sys.exit(f"No store for {qid} at {path}. The stress stores are built by extraction "
+                     "(gpt-4o-mini): uv run python -m memeval.run "
+                     "configs/experiments/stress_test.yaml --ingest-only")
+        store = Store(path)
         ns = store.db.execute("select distinct ns from sessions").fetchone()[0]
         led = Ledger(store, llm, cfg, embedder=emb)
         n_sess = store.db.execute("select count(*) from sessions where ns = ?", (ns,)).fetchone()[0]
