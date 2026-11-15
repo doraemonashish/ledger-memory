@@ -91,8 +91,10 @@ def main() -> None:
                 print(f"   cites [{t}] {row['content'][:110]}")
             sl = g["slots"].get(hit.get("slot", ""), {})
             if sl.get("versions"):
-                print("   timeline: " + " -> ".join(
-                    f"{v['date'][:10]} {v['value'] or '(ended)'}" for v in sl["versions"][-4:]))
+                # one entry per (day, value): a value restated the same day shows once
+                shown = list(dict.fromkeys(f"{v['date'][:10]} {v['value'] or '(ended)'}"
+                                           for v in sl["versions"]))
+                print("   timeline: " + " -> ".join(shown[-4:]))
         else:
             draft = graph_answer(store, ns, g, q["question"], q["question_date"], qv, eq,
                                  tau - 0.04, cfg.fast_margin, draft=True, chain_support=True)

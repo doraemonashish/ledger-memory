@@ -609,7 +609,12 @@ Wall clock on a laptop (8 question workers, 6 extraction workers): the main test
 - Ledger Sleeps (sections 15 and 16) was tested end to end only with a local 7B reader, on
   stress questions generated from templates of my own and on one FactConsolidation history,
   both scored by rule. It was not run end to end on LongMemEval or BEAM (they need a strong
-  judge), and its thresholds come from 102 build questions.
+  judge), and its thresholds come from 102 build questions. Its graph is built by
+  hand-written English rules developed on the stress build and development sets; fresh2
+  comes from the same generator (new histories, same families), so FactConsolidation is
+  the only end-to-end check on text written by others. Its gain is concentrated on the
+  questions the graph answers alone (15.2), and whether a stronger reader would close it
+  is untested.
 
 ## 11. Fresh questions, and three more ideas
 
@@ -1208,7 +1213,11 @@ So far: no harm and no measurable gain from the adapter on the build sets. The d
 sets have more room (LongMemEval dev2 and BEAM test, where evidence is missed), and the
 graph's read path (timelines, someone else's values marked) can only show end to end.
 
-### 15.1 Adapted plan (13 Nov, after the build sets; still before any development run)
+### 15.1 Adapted plan, development and held-out context runs (13 and 14 Nov)
+
+The first paragraphs were written on 13 Nov after the build sets, before any development
+run. The dated paragraphs after them record development in order, then the held-out
+context runs made after the tag sleep-frozen.
 
 The build sets, read next to the earlier results with gpt-4o-mini as the reader, showed the
 plan aiming at the wrong bottleneck. On stress and FactConsolidation the 8k context already
@@ -1511,6 +1520,21 @@ versions) LS gets 60.3% against 44.4% and 17.5%; on facts stated once, 97.1% aga
 and 82.9%. The graph answered 45 of the 99 alone; LS declined 8.1% of questions against
 3.0% for B4. All three predictions held; LS-spec scored 70.7% (-1.0, within its 2 points).
 
+**Where the gain comes from** (counted from the same runs). All of it is on the questions
+the graph answers alone. Fresh2: on those 40 questions LS is right 40 times, L+ 25 and B4
+25; on the 44 LS sends to the reader, LS and L+ both get 36 and B4 33. FactConsolidation:
+on the graph's 45, LS 42, L+ 16, B4 25; on the 54 read questions LS 29, L+ 25, B4 34. So
+LS's full reads are level with Ledger's on fresh2 and behind hybrid retrieval's on
+FactConsolidation; the graph wins where the reader has to choose among versions. Every full read
+reached the 7B reader whole: the prompt tokens Ollama counted were 8.6k to 9.3k on the
+stress sets and 9.5k to 19.8k on FactConsolidation, so no baseline lost context to a short
+window. On fresh2 the rule could not decide 6 or 7 answers per system, which went to the
+qwen2.5:7b judge; it credited B4 5 of 7, L+ 4 of 7 and LS 3 of 6, so scoring by rule
+alone would widen LS's lead (FactConsolidation is all by rule). Whether a stronger reader
+closes the gap was not tested (no API budget). The one hint is on development data: on the 50 development stress questions gpt-4o-mini scored 62%
+as Ledger (without section 13's date markers) and 64% given exactly the evidence sessions
+(`results/stress_test`), against 92% for LS with the 7B reader.
+
 **Decision rules.** Rule 4 (LS against both baselines end to end on fresh data) holds on
 both tests. Rule 5 (adoption): LS is at least level with L+ on held-out evidence recall on
 both LongMemEval sets and ahead on fresh2; BEAM's held-out conversations have no facts, so
@@ -1527,7 +1551,9 @@ build than plain retrieval (extraction at ingestion, a sleep pass on the CPU).
 
 ## 16. LS-recall: the next version, built after the freeze
 
-Written on 14 Nov after the tag sleep-frozen, on its own branch. LS stays exactly as
+Written on 14 Nov after the tag sleep-frozen, on its own branch, before any fresh2 or
+FactConsolidation result existed (its code is from 14 Nov; those runs started that night and
+the next morning). LS stays exactly as
 frozen and is the system section 15 reports; LS-recall is a separate system whose
 additions are each behind a switch that is off in LS, so setting LS-recall aside (or
 checking out sleep-frozen) gives LS back. Development and build sets only; the ranking

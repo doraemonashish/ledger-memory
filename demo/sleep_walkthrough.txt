@@ -1,0 +1,55 @@
+# Output of `make sleep-demo` (scripts/demo_sleep.py, no reader, no model call), saved so the
+# walkthrough can be read without building the stress stores. Four stress-test histories:
+# what one sleep builds, and how each question is answered. See EVAL.md section 15.
+
+========================================================================================
+test-ch05-chain-k8-asof
+Q (2022-05-29): Which client was I consulting for on 7 May 2022?
+expected: Kestrel Insurance
+========================================================================================
+memory: 70 sessions, 759 extracted facts
+sleep (10s, no model call): 642 slots, 7 updates, 0 ended by maintenance, audit 7 audited / 2 contested / 0 unsupported
+
+-> answered by the graph alone (a belief, certified setting):
+   Kestrel Insurance
+   cites [s62:t0] Quick update before my question. I wrapped up with my last consulting client and I'm consulting for Kestrel In
+   timeline: 2022-04-10 Corbel Robotics -> 2022-04-21 Pinecrest Dairy -> 2022-05-03 Kestrel Insurance -> 2022-05-19 Brightwater Foods
+
+========================================================================================
+test-ct00-count-8
+Q (2023-08-13): How many wheel-throwing classes at the Mudlark pottery studio have I told you I went to?
+expected: 8
+========================================================================================
+memory: 63 sessions, 745 extracted facts
+sleep (5s, no model call): 603 slots, 3 updates, 0 ended by maintenance, audit 4 audited / 1 contested / 0 unsupported
+
+-> answered by the graph alone (a count across sessions, certified setting):
+   8 times (between June 2023 and August 2023)
+   cites [s50:t0] Quick update before my question. Had a wheel-throwing class at the Mudlark pottery studio this evening. Also, 
+   cites [s52:t0] One thing first. I went to another wheel-throwing class at the Mudlark pottery studio today. Any advice for ce
+   cites [s53:t0] Before I forget. Today was a class day: wheel-throwing at the Mudlark pottery studio again. Any advice for cen
+
+========================================================================================
+test-cr05-correction-withdrawn
+Q (2023-07-01): Who is the property manager for my flat now?
+expected: No property manager: the user bought a house and moved out of the flat.
+========================================================================================
+memory: 58 sessions, 649 extracted facts
+sleep (4s, no model call): 526 slots, 2 updates, 2 ended by maintenance, audit 5 audited / 0 contested / 0 unsupported
+
+-> not certified, so the graph drafts (absence) and the reader checks it on a short prompt:
+   none now: 'Daniel Okafor' ended on 2023-06-22 (The user has bought their own house and moved out.)
+
+========================================================================================
+test-ch04-chain-k2-asof
+Q (2023-06-27): Which book was my book club reading on 13 June 2023?
+expected: The Fennel Year
+========================================================================================
+memory: 62 sessions, 702 extracted facts
+sleep (4s, no model call): 551 slots, 2 updates, 0 ended by maintenance, audit 2 audited / 0 contested / 0 unsupported
+
+-> not certified, so the graph drafts (reconstructed) and the reader checks it on a short prompt:
+   The Fennel Year
+   2023-06-09 The Fennel Year
+   2023-06-18 Ashgrove Letters
+   (the question asks about 2023-06-13)

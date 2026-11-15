@@ -19,7 +19,8 @@ Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Lab notebook
 ## Results
 
 Ledger Sleeps was frozen (tag `sleep-frozen`), then run once on two held-out tests, end to
-end, with the same local 7B reader (qwen2.5:7b) for every system (EVAL.md section 15):
+end, with the same local 7B reader (qwen2.5:7b) for every system (EVAL.md section 15). These
+runs cost nothing: the API budget had gone to Ledger's evaluation, so the reader is local.
 
 | Held-out test (questions) | Ledger Sleeps | Ledger | Hybrid retrieval |
 |---|---|---|---|
@@ -29,23 +30,32 @@ end, with the same local 7B reader (qwen2.5:7b) for every system (EVAL.md sectio
 | FactConsolidation, 32k, single-hop (100)\* | **71.7%** | 42.0% | 60.0% |
 | of which facts that changed (63) | **60.3%** | 17.5% | 44.4% |
 
-\*One 32k history whose questions section 12 had used, never used to develop Ledger Sleeps,
-so a boundary check rather than a fresh test. The local reader stopped on a repeating
-output for one question, so Ledger Sleeps' score (and LS-recall's below) is over 99 (71.0%
-with that question counted wrong).
+Stress questions add a few written sessions (a fact that changes up to eight times, a
+look-alike fact about someone else, a pasted claim, occasions to count, a two-hop chain) to
+real 115k-token LongMemEval histories, so the right answer and the typical wrong ones are
+known and scored by rule (EVAL.md section 12; the six or seven answers per system that the
+rule cannot decide go to the 7B judge, which credited the baselines slightly more often
+than Ledger Sleeps). fresh2's 84 questions were committed on 12 Nov
+(`data/stress/fresh2.json`), the day before work on Ledger Sleeps began.
 
-Ledger Sleeps is ahead of Ledger by 17.9 points on fresh2 [+8.3, +27.4] and 30.3 on
-FactConsolidation [+20.2, +40.4], and ahead of hybrid retrieval by 21.4 [+11.9, +31.0] and
-12.1 [+2.0, +22.2]. Every prediction written before the runs held. The graph answered
-about half the questions alone, and the reader read about half as many tokens (430k
-against 810k for Ledger on fresh2). Ledger here is Ledger as the `mem` CLI runs it, with
-the two fixes described [below](#the-foundation-ledger); hybrid retrieval (BM25 and e5
-embeddings over question-answer rounds, fused) is the strongest baseline from Ledger's own
-evaluation.
+\*One 32k history whose questions section 12 had used, never used to develop Ledger
+Sleeps: a boundary check rather than a fresh test, and its intervals say nothing about other
+histories. The local reader stopped on a repeating output for one question, so Ledger
+Sleeps' score (and LS-recall's below) is over 99 (71.0% with that question counted wrong).
+
+Ledger Sleeps is ahead of Ledger by 17.9 points on fresh2 [+8.3, +27.4] (by history, +14.6
+[+2.8, +27.8]) and 30.3 on FactConsolidation [+20.2, +40.4], and ahead of hybrid retrieval
+by 21.4 [+11.9, +31.0] and 12.1 [+2.0, +22.2]. Every prediction written before these two
+runs held. The graph answered about half the questions alone, and the reader read about
+half as many tokens (430k against 810k for Ledger on fresh2). Ledger here is Ledger as the
+`mem` CLI runs it, with the two fixes described [below](#the-foundation-ledger); hybrid
+retrieval (BM25 and e5 embeddings over question-answer rounds, fused) is the strongest
+baseline from Ledger's own evaluation.
 
 ### How it works
 
-The sleep runs between conversations on a CPU (median 40 seconds for a 115k-token
+Facts are extracted at ingestion by gpt-4o-mini, as in Ledger. The sleep itself makes no
+model call: it runs between conversations on a CPU (median 40 seconds for a 115k-token
 LongMemEval history, under two minutes at most) and changes nothing the user said:
 
 1. **A temporal belief graph.** Every stored fact becomes a fill-in-the-blank slot ("The
@@ -67,19 +77,46 @@ citation; it also counts occasions across sessions in code. A belief the graph c
 certify becomes a draft that the reader accepts or rejects on a few hundred tokens.
 Everything else goes to a full read, with the graph's timelines in the context.
 
-### Where it is not better
+Each piece has a precedent (truth maintenance, the event calculus, Learn-then-Test); what is
+new is putting them together into a sleep pass with no model call whose answers carry a
+certificate (DESIGN.md section 7, with sources).
 
-On LongMemEval (held out, context only) it finds as much evidence as Ledger (97.7% of
-evidence turns against 97.6%) but ranks it worse than hybrid retrieval (MRR 0.66 against
-0.74). The per-user retrieval adapter the sleep also trains did not measurably help: the
-gains come from the graph, not from the learning. It was tested end to end only with a
-local 7B reader, on rule-scored sets. And its memory costs more to build than plain
-retrieval (extraction, then the sleep pass on the CPU).
+### Where the gain comes from, and where it is not better
+
+All of the gain is on the questions the graph answers itself. On fresh2 it answered 40
+alone, all right, where Ledger got 25 of the same 40; on the other 44, which go to the
+reader, Ledger Sleeps and Ledger both get 36. On FactConsolidation the graph's 45 answers
+are 42 right (Ledger 16, hybrid retrieval 25), and on the 54 read questions hybrid
+retrieval does better than Ledger Sleeps (34 against 29). So the graph wins where a reader
+must pick the right version among many, and adds nothing where it hands over to the
+reader. Its limits:
+
+- **A stronger reader was not tried.** Every Ledger Sleeps run used the 7B reader, because
+  the API budget had gone to Ledger's evaluation. With gpt-4o-mini, Ledger itself scored
+  89.3% on section 13's fresh stress questions (a different set of the same kind), about
+  where Ledger Sleeps is with the 7B reader. On the 50 development stress questions,
+  gpt-4o-mini scored 62% as Ledger and 64% given exactly the evidence sessions, against 92%
+  for Ledger Sleeps with the 7B reader, which suggests the graph would still add something
+  with a stronger reader. But that Ledger lacked section 13's date markers and these are
+  development questions, so it is a hint, not a result.
+- **Rules developed on one generator.** The graph is built by hand-written English rules
+  (cloze keys, change cues, endings), developed on the stress build and development sets.
+  fresh2 has new histories but comes from the same generator and question families.
+  FactConsolidation, written by others, is the check that the rules carry over.
+- **The certificate's scope.** "Error under 10% with 95% confidence" holds for questions
+  drawn like the build sets. Held out, the graph's own answers were right 40 of 40 on
+  fresh2 and 42 of 45 on FactConsolidation.
+- **Ranking.** On LongMemEval (held out, context only) it finds as much evidence as Ledger
+  (97.7% of evidence turns against 97.6%) but ranks it worse than hybrid retrieval (MRR
+  0.66 against 0.74); LS-recall, below, fixes this.
+- **The adapter and the cost.** The per-user retrieval adapter the sleep also trains did
+  not measurably help. And the memory costs more to build than plain retrieval: extraction
+  at ingestion (gpt-4o-mini, as for Ledger), then the sleep pass on the CPU.
 
 ## What comes next: LS-recall
 
-LS-recall is the next version, built after the freeze to go after those weaknesses (EVAL.md
-section 16). It adds four parts to Ledger Sleeps, each behind a switch that is off in the
+LS-recall is the next version, built after the freeze to go after the ranking weakness and
+the remaining misses (EVAL.md section 16). It adds four parts to Ledger Sleeps, each behind a switch that is off in the
 frozen system, and was itself frozen (tag `recall-frozen`) before its runs:
 
 - **Drafts built at question time.** The question names its attribute, so every slot that
@@ -120,8 +157,9 @@ disagreed 8 times in 18, and the graph was right all 8 times.
 1. Send any draft that a later round doubts to the full read, which is the one
    FactConsolidation loss.
 2. Judge shadow reads by rule or with a stronger reader before they may move a threshold.
-3. Test LS-recall once more on questions no run has used, end to end, with LongMemEval and
-   BEAM judged by a strong model when credits allow. It becomes the default if it is level
+3. Test LS-recall once more on questions no run has used, end to end, with gpt-4o-mini as
+   the reader as well as the 7B one, and with LongMemEval and BEAM judged by a strong model
+   when credits allow. It becomes the default if it is level
    with Ledger Sleeps there and ranks at least as well as hybrid retrieval.
 4. Then build what is designed but not built: a personal vocabulary for ranking, and timed
    or distinct counts as drafts.
@@ -231,7 +269,7 @@ is now done by the sleep's graph. Details in [EVAL.md](EVAL.md), sections 5, 8, 
 Needs [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 
 ```bash
-git clone https://github.com/doraemonashish/ledger-memory && cd ledger-memory
+git clone -b recall https://github.com/doraemonashish/ledger-memory && cd ledger-memory
 cp .env.example .env            # add OPENAI_API_KEY (or: uv run python scripts/set_key.py, input hidden)
 make setup                      # pinned deps + local e5 embeddings, downloads and hash-checks LongMemEval
 make test                       # offline tests (stub model and a fake OpenAI server)
@@ -271,6 +309,13 @@ LEDGER_OFFLINE=1 make results     # rebuilds every table in results/ from the ra
 The last command reproduces the committed tables exactly: from a clean checkout, `git
 status` shows nothing changed afterwards. The stub model only exercises the mechanics; for
 real answers use `make demo`.
+
+Ledger Sleeps needs real stores, which are not committed: a stress store is a copy of a
+LongMemEval history's store with the written sessions extracted on top by gpt-4o-mini (the
+ingest lines under "Runtime and cost"), and the end-to-end runs need Ollama with
+qwen2.5:7b. Without either, `demo/sleep_walkthrough.txt` is the output of `make
+sleep-demo` on four stress histories, and every answer, judgement and sleep report of every
+run is in `runs/` (one JSON line per question and system).
 
 ## Using the memory
 
