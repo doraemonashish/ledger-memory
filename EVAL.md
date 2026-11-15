@@ -1418,3 +1418,96 @@ move that ended it. Over the 50 questions LS sent the reader 135k input tokens i
 calls, against 494k in 120 for L+, with a 2,068-token context. LS-spec matched LS exactly:
 at the new threshold the two drafts of the earlier run are certified answers, and no
 question left a draft, so speculative answering is measured again on fresh2.
+
+**Held-out context runs (14 Nov, after the tag sleep-frozen, code ab2052f).** LongMemEval
+test (141 questions with evidence labels): evidence turns in context LS 97.7%, L+ 97.6%,
+LS-noA 97.6%, B4 94.0%; MRR LS 0.664, L+ 0.672, B4 0.737. LongMemEval test2: LS 97.3%, L+
+96.1%, LS-noA 96.1%, B4 92.8%; MRR LS 0.657, L+ 0.675, B4 0.708. Both Ledger systems
+recall more evidence than B4 on both sets (L+ against B4: +3.6 [1.4, 6.3] and +3.3 [0.5,
+6.2] points), and B4 ranks better.
+
+*Rule 1, sleep training helps:* not credited, as predicted. LS against LS-noA is +0.1
+[-1.1, +1.4] points on test and +1.2 [-0.2, +3.0] on test2, with MRR -0.008 and -0.018;
+B4+A against B4 is -0.4 and +0.1 points, MRR +0.000 and +0.007; on the nine unused BEAM
+conversations (B4 against B4+A only, no facts) +0.3 points and MRR -0.016. Of the
+predictions in the configs, written with the protocol, "the adapter adds 1 to 4 points"
+held on test2 and failed on test, "B4+A at least level with B4" held on test2 and BEAM and
+failed on test (-0.4), and "B4+A at least level on MRR" failed on BEAM. On four of the
+BEAM conversations the extractor-free stores still held one or two slots, so the exam had
+fewer than 10 tests and rejected the adapter instead of keeping it ungated as the config
+describes; B4+A used it on 55% of the questions.
+
+*Rule 2, counterfactual negatives:* not credited on LongMemEval. On questions about
+someone other than the user (14 and 17) LS and LS-ict are level; LS-hard, trained on hard
+negatives only, has the best recall on test (98.8%) and is level on test2. The stress
+look-alike part of the rule waits for fresh2.
+
+*Rule 3, the gate:* it kept 75% and 79% of the sleeps. Kept everywhere, the adapter breaks
+120 and 113 held-out exam tests instead of 115 and 106, recalls 1.5 and 0.2 points more
+evidence than LS and ranks a little worse (MRR -0.009 and -0.008): the gate removes a few
+regressions and costs a little recall, a small effect either way.
+
+*Rule 5, adoption:* LS is at least level with L+ on held-out evidence recall on both
+LongMemEval sets (+0.1, +1.2). BEAM's held-out set has no facts, so it says nothing about
+LS; the stress fresh2 part waits for that run.
+
+## 16. LS-recall: what Ledger Sleeps does not yet use (after the freeze)
+
+Written on 14 Nov after the tag sleep-frozen, on its own branch. LS stays exactly as
+frozen and is the system section 15 reports; LS-recall is a separate system whose
+additions are each behind a switch that is off in LS, so setting LS-recall aside (or
+checking out sleep-frozen) gives LS back. Development and build sets only; the ranking
+diagnosis below looked at the held-out LongMemEval lists after the freeze, so any held-out
+ranking result for LS-recall is a second look and is reported as one.
+
+**Drafts built at question time.** A question names its attribute, so at question time
+every user slot whose key holds that attribute and the later sentences that change it go
+on one dated line, for that question only (nothing is written back); the value in force on
+the asked day is a draft. A belief maintenance closed drafts its absence. The reader
+checks every draft on a short prompt, as in speculative answering. Stress development, no
+model: 37 new drafts, 36 right by rule (24 reconstructions of questions LS reads in full,
+7 reconstructions that replace a doubted draft, 5 absences), where LS-spec's drafts were 1
+of 10 right. Certified answers and the build certificate are unchanged.
+
+**The stepping-stone rule.** A chain whose first step's statement does not name that
+step's attribute is not answered alone ("The user has a professor in their department
+named Hugo Marchetti" does not say who the thesis advisor is). Development: the graph's
+two-hop answers go from 12 (2 wrong) to 10 (none wrong), the two wrong ones becoming
+drafts. Build sets with the rule (results/sleep_calibration/e5-small-v2-chain-support.md):
+the same setting is certified, 38 answers, none wrong.
+
+**Belief-routed ranking.** Gold evidence was in Ledger's top 50 for 99% of LongMemEval
+questions; the order was the problem. Three witnesses now rank the same rounds: the raw
+text as hybrid retrieval ranks it, Ledger's own order, and the rounds cited by the beliefs
+the question matches. A question about what the assistant said is led by the raw text; a
+belief matched at the slot tau (0.92) lets beliefs lead; anything else fuses raw text and
+Ledger's order. The context is still packed from Ledger's order, so evidence in context is
+unchanged by construction. MRR on LongMemEval development: 0.788, against 0.755 for B4 and
+0.638 for L+ (+0.150 [+0.097, +0.205] against L+); BEAM development: 0.595, against 0.565
+and 0.526 (+0.069 [+0.026, +0.113]); evidence in context identical to LS without the
+adapter on both. The first version let beliefs lead at the draft tau and scored 0.635: by
+match strength, belief-led ranking scored 0.89 at 0.90 or more and 0.33 to 0.65 below, so
+the threshold was set at the slot tau, decided on development.
+
+**Shadow reads.** A tenth of the graph's own answers (the same questions in every run) are
+also read in full; the answer stays the graph's and the read is counted in its cost.
+ledger.bounds turns the disagreements into a bound that holds at every look (a
+Clopper-Pearson bound at level 0.05 / (n (n + 1))), and a deployment steps the fast
+threshold back only when the matching lower bound passes 10%. Measured on the next
+end-to-end runs.
+
+**Tried and dropped.** Packing by question shape (the best round of each session first for
+order and summary questions): BEAM development summaries -1.7 points of evidence, event
+order +0.5, all evidence -0.5; not kept. **Opt-in only.** Standing orders (the user's
+instructions and preferences in every context, LS-orders): BEAM development instruction
+following 53.6% to 64.6%, preferences 77.1% to 80.2%, event order -2.6, multi-session
+-3.4, summaries -3.3, all evidence +0.9; it changes every prompt, so it is not part of
+LS-recall. **Not built.** The personal vocabulary (the ranking result above came without
+it), and timed or distinct counts and world-fact chains as drafts (no development or build
+question asks them).
+
+**Predictions for LS-recall, written before its first end-to-end run:** on stress
+development and fresh2, and on the FactConsolidation sample, LS-recall at least level with
+LS; on LongMemEval test and test2 (context only, a second look), MRR above B4's with
+evidence in context equal to LS's; the shadow reads find no evidence that the graph's
+error rate is above 10%.

@@ -758,7 +758,7 @@ def test_speculation_lets_the_reader_accept_or_reject_a_graph_draft(stub_ledger,
     tid = sorted(store.turns_by_id("asha", ["s2:t0", "s2:t2"]))[0]
     calls = []
 
-    def fake(store_, ns, graph, q, qd, qv, eq, tau, margin, draft=False):
+    def fake(store_, ns, graph, q, qd, qv, eq, tau, margin, draft=False, chain_support=False):
         calls.append((round(tau, 2), draft))
         if not draft:
             return None                                  # the certified setting declines
@@ -788,3 +788,144 @@ def test_the_fast_path_knows_what_a_which_question_asks_for():
     assert G._asked("Which vet clinic is Biscuit registered at now?") == {"vet", "clinic"}
     assert G._asked("In which building is my thesis advisor's office?") == {"building"}
     assert G._asked("What is my yoga studio now?") == set()        # nothing named: no check
+
+
+def _recall_graph():
+    def slot(sid, key, versions, functional=False, state="stable", current=None):
+        return {"slot": sid, "entity": "user", "family": "state", "key": key,
+                "question": key.replace("___", "what"), "functional": functional,
+                "state": state, "current": current, "versions": versions}
+
+    def ver(fid, value, day, src, text, status="listed", owner="self"):
+        return {"fid": fid, "value": value, "date": day, "src": [src], "text": text,
+                "status": status, "owner": owner, "valid_to": None}
+    return {"aliases": {}, "entities": {}, "slots": {
+        "k1": slot("k1", "The user's book club has picked the book '___",
+                   [ver("f1", "The Fennel Year'", "2023-06-09", "s1:t0",
+                        "The user's book club picked The Fennel Year.", owner="unknown")]),
+        "k2": slot("k2", "The user is currently reading the book ___ as part of their book club",
+                   [ver("f2", "Ashgrove Letters", "2023-06-18", "s2:t0",
+                        "The user is reading Ashgrove Letters for book club.")]),
+        "k3": slot("k3", "The user's property manager for their flat is ___",
+                   [ver("f3", "Daniel Okafor", "2023-06-11", "s3:t0",
+                        "The property manager for the user's flat is Daniel Okafor."),
+                    ver("f4", "", "2023-06-22", "s4:t0",
+                        "The user has bought their own house and moved out.", status="withdrawn")],
+                   functional=True, state="withdrawn")}}
+
+
+def test_recall_time_reconstruction_puts_differently_worded_slots_on_one_line():
+    import numpy as np
+    g = _recall_graph()
+    turns = [{"tid": "s1:t0", "date": "2023-06-09", "text": "Our book club picked The Fennel Year."},
+             {"tid": "s2:t0", "date": "2023-06-18", "text": "I'm reading Ashgrove Letters for book club."},
+             {"tid": "s5:t0", "date": "2023-07-02",
+              "text": "Quick update. Our book club switched to Nine Winters in Tallow."}]
+    unit = np.ones(4) / 2.0
+    vecs = lambda texts: np.tile(unit, (len(texts), 1))          # every form matches  # noqa: E731
+    q = "Which book was my book club reading on 13 June 2023?"
+    d = G.reconstruct(g, q, unit, vecs, "2023-06-13", turns, 0.76)
+    assert d["value"] == "The Fennel Year" and d["kind"] == "reconstructed"   # quote stripped
+    assert [p["value"] for p in d["timeline"]] == ["The Fennel Year", "Ashgrove Letters",
+                                                   "Nine Winters in Tallow"]
+    now = G.reconstruct(g, "Which book is my book club reading now?", unit, vecs, None, turns, 0.76)
+    assert now["value"] == "Nine Winters in Tallow" and now["timeline"][-1]["raw"]
+    assert G.reconstruct(g, q, unit, vecs, "2023-06-01", turns, 0.76) is None    # nothing yet
+
+
+def test_a_closed_belief_drafts_its_absence():
+    import numpy as np
+    g = _recall_graph()
+    unit = np.ones(4) / 2.0
+    vecs = lambda texts: np.tile(unit, (len(texts), 1))          # noqa: E731
+    d = G.absence(g, "Who is the property manager for my flat now?", unit, vecs, 0.76, 0.0)
+    assert d["kind"] == "absence" and d["ended"] == "Daniel Okafor"
+    assert d["src"] == ["s4:t0", "s3:t0"] and d["date"] == "2023-06-22"
+    assert G.absence(g, "Which book is my book club reading now?", unit, vecs, 0.76, 0.0) is None
+
+
+def test_recall_drafts_only_where_ls_declines_or_doubts(stub_ledger, demo_sessions, monkeypatch):
+    import ledger.graph as GG
+    led, store, _ = stub_ledger
+    later = {"value": "B", "surface": "B", "date": "2023-07-01", "doubts": [], "kind": "reconstructed"}
+    monkeypatch.setattr(GG, "reconstruct", lambda *a, **k: dict(later))
+    monkeypatch.setattr(GG, "absence", lambda *a, **k: {"kind": "absence", "surface": "none now"})
+    clean = {"surface": "A", "date": "2023-06-01", "doubts": []}
+    doubted = dict(clean, doubts=[{"why": "a later sentence names the attribute"}])
+    args = ("asha", {}, "Which X now?", "2023-08-01", None, None, 0.76, 0.05)
+    assert led._recall_draft(*args, clean)["surface"] == "A"        # nothing doubts it: kept
+    assert led._recall_draft(*args, doubted)["surface"] == "B"      # a later value replaces it
+    assert led._recall_draft(*args, None)["kind"] == "absence"      # now, no draft: absence
+    dated = ("asha", {}, "Which X on 1 June 2023?", "2023-08-01", None, None, 0.76, 0.05)
+    assert led._recall_draft(*dated, None)["surface"] == "B"
+
+
+def test_shadow_bound_holds_at_every_look_and_steps_back_only_on_real_trouble():
+    from ledger.bounds import anytime_upper, shadow_verdict, upper
+    assert anytime_upper(0, 0) == 1.0
+    assert upper(0, 40, 0.05) < anytime_upper(0, 40) < 0.25      # wider: valid at every n
+    assert not shadow_verdict(0, 40)["step_back"]
+    assert shadow_verdict(20, 40)["step_back"]                       # clearly above 10%
+    assert not shadow_verdict(1, 3)["step_back"]                     # too few reads to tell
+
+
+def test_a_shadow_read_records_agreement_and_keeps_the_graph_answer(stub_ledger, demo_sessions):
+    from ledger.memory import _shadow_pick
+    from ledger.types import Answer, Usage
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    hit = {"value": "zzz-not-said", "surface": "zzz-not-said"}
+    fast = Answer(text="zzz-not-said (most recently)", claims=[], abstain=False, context_ids=[],
+                  context_tokens=0, usage=Usage(), latency_ms=1.0, debug={"fast_path": hit})
+    out = led._shadow("asha", "Where do I live?", "2026-12-01", fast, None,
+                      replace(led.cfg, shadow=1.0), "")
+    assert out.text == "zzz-not-said (most recently)"              # still the graph's answer
+    assert out.debug["shadow"]["agree"] is False and out.usage.calls >= 1
+    picks = [_shadow_pick(f"q{i}", "2026-01-01", 0.1) for i in range(1000)]
+    assert 60 < sum(picks) < 140 and picks == [_shadow_pick(f"q{i}", "2026-01-01", 0.1)
+                                               for i in range(1000)]
+
+
+def test_belief_routed_ranking_changes_the_order_only(stub_ledger, demo_sessions, monkeypatch):
+    import ledger.graph as GG
+    led, store, _ = stub_ledger
+    led.ingest("asha", demo_sessions)
+    plain = led.answer("asha", "Where do I live now?", "2026-12-01", context_only=True)
+    routed = led.answer("asha", "Where do I live now?", "2026-12-01", context_only=True,
+                        config=replace(led.cfg, rank_route=True))
+    assert routed.context_ids == plain.context_ids                  # the context is the same
+    assert routed.debug["route"]["how"] == "plain"                  # no sleep: no beliefs
+    rounds = {r["rid"]: r for r in store.rounds("asha")}
+    order = list(rounds)
+    last = json.loads(rounds[order[-1]]["turn_ids"])
+    monkeypatch.setattr(GG, "belief_turns", lambda *a, **k: (0.9, last))
+
+    class State:
+        graph = {"slots": {}}
+    ranked, how = led._route_rank("asha", "Where do I live now?", "2026-12-01", order, rounds,
+                                  led.embedder.embed(["Where do I live now?"], kind="query"),
+                                  State(), led.cfg)
+    assert how["how"] == "belief" and ranked[0] == order[-1]       # the cited round leads
+    assert sorted(ranked) == sorted(order)
+    _, how = led._route_rank("asha", "What was the app you recommended?", "2026-12-01", order,
+                             rounds, led.embedder.embed(["x"], kind="query"), State(), led.cfg)
+    assert how["how"] == "assistant"
+
+
+def test_the_stepping_stone_rule_turns_a_weak_chain_into_a_draft(monkeypatch):
+    import ledger.memory as M
+    key = "The user has been assigned a thesis advisor named ___"
+    assert not G._names_attribute(key, "The user has a professor in their department named "
+                                       "Professor Hugo Marchetti.")
+    assert G._names_attribute(key, "The user's thesis advisor is Professor Tobias Arnesen.")
+    hit = {"value": "Whitcombe", "surface": "Whitcombe building", "path": [], "src": ["s1:t0"],
+           "date": "2023-05-01", "weak_first": ["s1:t0"]}
+    monkeypatch.setattr(G, "fast_lookup", lambda *a, **k: dict(hit))
+    monkeypatch.setattr(G, "count_lookup", lambda *a, **k: None)
+    monkeypatch.setattr(M, "_user_turns", lambda *a, **k: [])
+    args = (None, "ns", {"slots": {}}, "In which building is my thesis advisor's office "
+            "on 1 June 2023?", "2023-06-02", None, None, 0.8, 0.05)
+    assert M.graph_answer(*args)["surface"] == "Whitcombe building"     # LS: unchanged
+    assert M.graph_answer(*args, chain_support=True) is None            # LS-recall: no
+    d = M.graph_answer(*args, draft=True, chain_support=True)
+    assert d["doubts"][0]["why"].startswith("the chain's first step")

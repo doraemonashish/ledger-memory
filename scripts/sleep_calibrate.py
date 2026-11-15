@@ -64,7 +64,7 @@ def rule_correct(q, text: str) -> bool | None:
     return substring_match(text, answers)
 
 
-def calibrate(cfg_path: str, embedder, grid: str) -> dict:
+def calibrate(cfg_path: str, embedder, grid: str, chain_support: bool = False) -> dict:
     cfg = load_config(cfg_path)
     data = load_dataset(ROOT / cfg["dataset"])
     if cfg.get("where"):
@@ -116,7 +116,7 @@ def calibrate(cfg_path: str, embedder, grid: str) -> dict:
                                 row["n"] += 1
                             hit = graph_answer(store, ns, g, q.question, q.question_date,
                                                qvec, lambda t: embedder.embed(t, kind="query"),
-                                               ft, m)
+                                               ft, m, chain_support=chain_support)
                             if hit is None:
                                 continue
                             ok = rule_correct(q, hit["surface"])
@@ -219,6 +219,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("configs", nargs="*", default=DEFAULT_SETS)
     ap.add_argument("--profile", default="openai")
+    ap.add_argument("--chain-support", action="store_true",
+                    help="with the stepping-stone rule (LS-recall); results get their own file")
     args = ap.parse_args()
     load_dotenv()
     prof = load_profile(args.profile)
@@ -226,11 +228,11 @@ def main() -> None:
     llm.forbid_calls = "calibration makes no model call"
     embedder = make_embedder(prof.embedder, llm)
     grid = "e5" if embedder.name.startswith("e5") else "api"
-    results = [calibrate(c, embedder, grid) for c in args.configs]
+    results = [calibrate(c, embedder, grid, args.chain_support) for c in args.configs]
     rec = recommend(results, G.default_taus(embedder.name))
     out = ROOT / "results" / "sleep_calibration"
     out.mkdir(parents=True, exist_ok=True)
-    tag = embedder.name
+    tag = embedder.name + ("-chain-support" if args.chain_support else "")
     (out / f"{tag}.json").write_text(json.dumps({"embedder": tag, "sets": results,
                                                  "recommended": rec}, indent=2),
                                      encoding="utf-8", newline="\n")

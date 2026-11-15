@@ -15,7 +15,7 @@ name_with_embedder: true
 question_workers: 1
 extract_workers: 1
 systems_from: sleep_systems.yaml
-systems_only: [B4, L+, LS, LS-spec]
+systems_only: [B4, L+, LS, LS-spec, LS-recall]
 reference: L+
 predictions:
   - {text: "LS at least level with L+", a: LS, b: L+, op: ">=", value: 0}
@@ -23,3 +23,4 @@ predictions:
   - {text: "Look-alikes: LS at least level with L+", a: LS, b: L+, where: {family: lookalike}, op: ">=", value: 0}
   - {text: "LS ahead of L+ by at least 10 points (development: +50)", a: LS, b: L+, op: ">=", value: 10}
   - {text: "Speculative answering costs at most 2 points", a: LS-spec, b: LS, op: ">=", value: -2}
+  - {text: "LS-recall at least level with LS (written before LS-recall's first fresh run)", a: LS-recall, b: LS, op: ">=", value: 0}
