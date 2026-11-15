@@ -22,25 +22,25 @@ Design: [DESIGN.md](DESIGN.md) · Evaluation: [EVAL.md](EVAL.md) · Lab notebook
 Each step came out of what the one before it measured. [NOTES.md](NOTES.md) has the
 day-by-day record, and EVAL.md the protocol and numbers for each step.
 
-1. **Ledger (7 to 8 Nov; EVAL.md sections 1 to 10).** I started from provenance: keep every
+1. **Ledger (EVAL.md sections 1 to 10).** I started from provenance: keep every
    turn, extract dated facts, link newer facts to the ones they replace, and check every
    citation before an answer goes out. A keep-or-drop rule on development questions dropped
    query rewriting and answer programs. Frozen, then tested once: 78.7% on 150 LongMemEval-S
    questions against 70.7% for hybrid retrieval.
-2. **Checking the lead (10 Nov; section 11).** After correcting for nine comparisons the lead
+2. **Checking the lead (section 11).** After correcting for nine comparisons the lead
    was only suggestive (p = 0.071), so I drew 150 more questions and tested once more: +10
    points, +9.0 over all 300 (p = 0.0007). Of three ideas from the failures, the one that
    passed development (date distances) did not hold up on test and stayed off.
-3. **Finding where it breaks (11 to 12 Nov; section 12).** My own runs showed LongMemEval-S
+3. **Finding where it breaks (section 12).** My own runs showed LongMemEval-S
    no longer separates strong systems: 56 of 150 test questions are answered right by every
    strong variant, and a 3-point difference would need about 1,600 paired questions. So I
    built stress tests on real 115k-token histories and added BEAM and FactConsolidation.
    There Ledger only tied retrieval. Its misses were questions about an earlier date and
    facts about someone else taken as the user's.
-4. **Two fixes (12 Nov; section 13).** Date markers computed in code, and a rule that
+4. **Two fixes (section 13).** Date markers computed in code, and a rule that
    another person's fact cannot replace the user's, took dated questions from 33% to 83% on
    fresh stress questions.
-5. **Why Ledger Sleeps (13 Nov; section 15).** Those fixes worked, but each was a patch at
+5. **Why Ledger Sleeps (section 15).** Those fixes worked, but each was a patch at
    question time for one failure type, and the next round I had planned (section 14) was
    three more of the same. The misses had pointed at one thing since the first test: the
    evidence was in the context, and the reader picked the wrong version, followed a chain
@@ -48,14 +48,14 @@ day-by-day record, and EVAL.md the protocol and numbers for each step.
    what is true, and since when, between conversations, before a question arrives. With
    the API budget nearly spent, it had to do that without a language model, and it should
    answer on its own only where it can show it is reliable.
-6. **Building it (13 to 14 Nov; section 15.1).** My first version leaned on learning: the
+6. **Building it (section 15.1).** My first version leaned on learning: the
    sleep trained a per-user retrieval adapter on its own exam. The build sets showed that
-   retrieval was not where answers were lost, so within a day the sleep was turned toward
+   retrieval was not where answers were lost, so the sleep was turned toward
    answering: the belief graph, then belief maintenance, the dreaming audit, the
    certificate and speculative answering. On the way, generic keys chained dozens of facts
    into one slot, vetoed links cost BEAM evidence, and linked "updates" made a count read
-   as one; each was fixed on build and development data. Frozen on 14 Nov, then run once.
-7. **LS-recall (14 to 15 Nov; section 16).** The held-out context runs and the last
+   as one; each was fixed on build and development data. Then frozen and run once.
+7. **LS-recall (section 16).** The held-out context runs and the last
    development misses showed what Ledger Sleeps still lacked: it ranked evidence worse than
    retrieval, a chain split across two slots went to a full read, the reader could still
    name a fact the sleep had ended, and some two-hop chains went wrong. LS-recall addresses
@@ -83,8 +83,8 @@ look-alike fact about someone else, a pasted claim, occasions to count, a two-ho
 real 115k-token LongMemEval histories, so the right answer and the typical wrong ones are
 known and scored by rule (EVAL.md section 12; the six or seven answers per system that the
 rule cannot decide go to the 7B judge, which credited the baselines slightly more often
-than Ledger Sleeps). fresh2's 84 questions were committed on 12 Nov
-(`data/stress/fresh2.json`), the day before work on Ledger Sleeps began.
+than Ledger Sleeps). fresh2's 84 questions (`data/stress/fresh2.json`) were
+committed before work on Ledger Sleeps began, as the git history shows.
 
 \*One 32k history whose questions section 12 had used, never used to develop Ledger
 Sleeps: a boundary check rather than a fresh test, and its intervals say nothing about other
